@@ -364,58 +364,63 @@ html.dark [data-proforma-sheet='true'] svg [stroke] {
   stroke: #111111 !important;
 }
 
-/* Tous les boutons bleu nuit dans le contenu et les modales : lisibles et bien détachés sur fond sombre */
+/* Tous les boutons principaux en mode sombre : FOND BLANC PUR #FFFFFF + texte bleu nuit foncé #0F172A en gras (sur champs bleu nuit) */
 html.dark main button.bg-\[\#1b2a4a\],
 html.dark main a.bg-\[\#1b2a4a\],
 html.dark [role='dialog'] button.bg-\[\#1b2a4a\],
-html.dark [role='dialog'] a.bg-\[\#1b2a4a\] {
-  background-color: #243b67 !important;
-  border: 1.5px solid #c5a059 !important;
-  color: #ffffff !important;
+html.dark [role='dialog'] a.bg-\[\#1b2a4a\],
+html.dark [data-btn-primary='true'] {
+  background-color: #ffffff !important;
+  border: 1.5px solid #ffffff !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32) !important;
 }
 
 html.dark main button.bg-\[\#1b2a4a\]:hover,
 html.dark main a.bg-\[\#1b2a4a\]:hover,
 html.dark [role='dialog'] button.bg-\[\#1b2a4a\]:hover,
-html.dark [role='dialog'] a.bg-\[\#1b2a4a\]:hover {
-  background-color: #2e4a7f !important;
-}
-
-/* Pilules actives (Petit/Moyen/Grand, onglets Femme/Homme) en Or Champagne lumineux */
-html.dark [data-active-pill='true'] {
-  background-color: #c5a059 !important;
-  border-color: #c5a059 !important;
-  color: #0f172a !important;
-  font-weight: 700 !important;
-}
-
-/* Bouton principal en mode sombre : Or Champagne lumineux #C5A059 + texte bleu nuit foncé #0F172A en gras */
-html.dark [data-btn-primary='true'] {
-  background-color: #c5a059 !important;
-  border-color: #c5a059 !important;
-  color: #0f172a !important;
-  font-weight: 700 !important;
-  box-shadow: 0 6px 20px rgba(197, 160, 89, 0.28) !important;
-}
-
+html.dark [role='dialog'] a.bg-\[\#1b2a4a\]:hover,
 html.dark [data-btn-primary='true']:hover {
-  background-color: #d6b46b !important;
+  background-color: #f1f5f9 !important;
+  border-color: #c5a059 !important;
 }
 
+html.dark main button.bg-\[\#1b2a4a\] *,
+html.dark main a.bg-\[\#1b2a4a\] *,
+html.dark [role='dialog'] button.bg-\[\#1b2a4a\] *,
+html.dark [role='dialog'] a.bg-\[\#1b2a4a\] *,
+html.dark [data-btn-primary='true'] * {
+  color: #0f172a !important;
+}
+
+html.dark main button.bg-\[\#1b2a4a\] svg,
+html.dark main button.bg-\[\#1b2a4a\] svg [stroke],
+html.dark [data-btn-primary='true'] svg,
+html.dark [data-btn-primary='true'] svg [stroke],
 html.dark [data-btn-primary='true'] svg path,
 html.dark [data-btn-primary='true'] svg circle {
+  color: #0f172a !important;
   stroke: #0f172a !important;
 }
 
-/* Bouton secondaire en mode sombre : bordure Or Champagne #C5A059 + texte blanc pur + fond semi-transparent */
+/* Pilules actives (Petit/Moyen/Grand, onglets Femme/Homme) en Blanc Pur + texte bleu nuit foncé */
+html.dark [data-active-pill='true'] {
+  background-color: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+/* Bouton secondaire en mode sombre : bordure blanche/or bien visible + texte blanc pur */
 html.dark [data-btn-secondary='true'] {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border-color: #c5a059 !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: #ffffff !important;
   color: #ffffff !important;
 }
 
 html.dark [data-btn-secondary='true']:hover {
-  background-color: rgba(197, 160, 89, 0.16) !important;
+  background-color: rgba(255, 255, 255, 0.18) !important;
 }
 
 /* Sur les fonds dorés, garder un texte bleu nuit foncé très contrasté */
