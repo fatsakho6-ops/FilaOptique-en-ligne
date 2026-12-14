@@ -1,0 +1,528 @@
+import {
+  FaceLandmarker,
+  FilesetResolver,
+  type NormalizedLandmark,
+} from '@mediapipe/tasks-vision'
+import type { FrameProduct } from '../data/accueilData'
+
+export interface FaceContourPoint {
+  x: number
+  y: number
+}
+
+export interface FaceMetrics {
+  bridgeX: number
+  bridgeY: number
+  noseTopX: number
+  noseTopY: number
+  noseSaddleX: number
+  noseSaddleY: number
+  leftEyeX: number
+  leftEyeY: number
+  rightEyeX: number
+  rightEyeY: number
+  leftTempleX: number
+  leftTempleY: number
+  rightTempleX: number
+  rightTempleY: number
+  /** Ordered outer temple/cheek boundary points for realistic 3D temple-arm occlusion */
+  leftTempleContour: FaceContourPoint[]
+  rightTempleContour: FaceContourPoint[]
+  ipdPx: number
+  faceWidthPx: number
+  pxPerMm: number
+  estimatedFaceWidthMm: number
+  rollRad: number
+  yawRad: number
+  pitchRad: number
+  yawRatio: number
+  framingStatus: 'ok' | 'too-far' | 'too-close'
+}
+
+export interface SceneLighting {
+  brightness: number
+  ambientR: number
+  ambientG: number
+  ambientB: number
+  shadowR: number
+  shadowG: number
+  shadowB: number
+}
+
+export const DEFAULT_SCENE_LIGHTING: SceneLighting = {
+  brightness: 1.0,
+  ambientR: 225,
+  ambientG: 214,
+  ambientB: 204,
+  shadowR: 62,
+  shadowG: 38,
+  shadowB: 26,
+}
+
+export type FitVerdictStatus = 'ideal' | 'too-small' | 'too-large'
+
+export interface FitVerdict {
+  status: FitVerdictStatus
+  shortBadge: string
+  headline: string
+  detail: string
+  faceWidthMm: number
+  frameWidthMm: number
+  diffMm: number
+  recommendations: FrameProduct[]
+}
+
+const AVERAGE_ADULT_IPD_MM = 63
+const AVERAGE_OUTER_CANTHUS_MM = 92
+
+let imageLandmarkerPromise: Promise<FaceLandmarker> | null = null
+let videoLandmarkerPromise: Promise<FaceLandmarker> | null = null
+
+async function createLandmarker(runningMode: 'IMAGE' | 'VIDEO'): Promise<FaceLandmarker> {
+  const vision = await FilesetResolver.forVisionTasks('/mediapipe/wasm')
+
+  const baseConfig = {
+    runningMode,
+    numFaces: 2, // Detect up to 2 faces so we always lock onto the closest foreground person!
+    outputFacialTransformationMatrixes: true,
+    minFaceDetectionConfidence: 0.45,
+    minFacePresenceConfidence: 0.45,
+    minTrackingConfidence: 0.45,
+  } as const
+
+  try {
+    return await FaceLandmarker.createFromOptions(vision, {
+      ...baseConfig,
+      baseOptions: {
+        modelAssetPath: '/mediapipe/face_landmarker.task',
+        delegate: 'GPU',
+      },
+    })
+  } catch {
+    return await FaceLandmarker.createFromOptions(vision, {
+      ...baseConfig,
+      baseOptions: {
+        modelAssetPath: '/mediapipe/face_landmarker.task',
+        delegate: 'CPU',
+      },
+    })
+  }
+}
+
+export function getImageFaceLandmarker(): Promise<FaceLandmarker> {
+  if (!imageLandmarkerPromise) {
+    imageLandmarkerPromise = createLandmarker('IMAGE')
+  }
+  return imageLandmarkerPromise
+}
+
+export function getVideoFaceLandmarker(): Promise<FaceLandmarker> {
+  if (!videoLandmarkerPromise) {
+    videoLandmarkerPromise = createLandmarker('VIDEO')
+  }
+  return videoLandmarkerPromise
+}
+
+/**
+ * Picks the largest (closest foreground) face when multiple people appear in frame.
+ */
+export function selectPrimaryFaceIndex(allFaces: NormalizedLandmark[][]): number {
+  if (!allFaces || allFaces.length === 0) return -1
+  if (allFaces.length === 1) return 0
+
+  let bestIndex = 0
+  let bestSpan = -1
+  for (let i = 0; i < allFaces.length; i++) {
+    const lm = allFaces[i]
+    if (!lm || lm.length < 468) continue
+    const span = Math.hypot(lm[454].x - lm[234].x, lm[454].y - lm[234].y)
+    if (span > bestSpan) {
+      bestSpan = span
+      bestIndex = i
+    }
+  }
+  return bestIndex
+}
+
+export function extractFaceMetrics(
+  landmarks: NormalizedLandmark[],
+  canvasWidth: number,
+  canvasHeight: number,
+  mirrored = false,
+  transformationMatrix?: { data: number[] } | null,
+): FaceMetrics | null {
+  if (!landmarks || landmarks.length < 468) return null
+
+  const mapX = (x: number) => (mirrored ? (1 - x) * canvasWidth : x * canvasWidth)
+  const mapY = (y: number) => y * canvasHeight
+
+  // 478-point Face Landmarker iris centers (468 = left iris, 473 = right iris)
+  const hasIris = landmarks.length >= 478
+  const rawLeftEye = hasIris
+    ? landmarks[468]
+    : {
+        x: (landmarks[33].x + landmarks[133].x) / 2,
+        y: (landmarks[159].y + landmarks[145].y) / 2,
+      }
+  const rawRightEye = hasIris
+    ? landmarks[473]
+    : {
+        x: (landmarks[362].x + landmarks[263].x) / 2,
+        y: (landmarks[386].y + landmarks[374].y) / 2,
+      }
+
+  const rawLeftOuterCorner = landmarks[33]
+  const rawRightOuterCorner = landmarks[263]
+  const rawLeftTemple = landmarks[234]
+  const rawRightTemple = landmarks[454]
+  const rawLeftUpperTemple = landmarks[127]
+  const rawRightUpperTemple = landmarks[356]
+  // Nasal bridge landmarks: 168 (glabella / top of bridge) and 6 (nasal saddle where bridge rests!)
+  const rawNoseTop = landmarks[168]
+  const rawNoseSaddle = landmarks[6]
+  const rawNoseTip = landmarks[1]
+  const rawForehead = landmarks[10]
+  const rawChin = landmarks[152]
+
+  let lx = mapX(rawLeftEye.x)
+  let ly = mapY(rawLeftEye.y)
+  let rx = mapX(rawRightEye.x)
+  let ry = mapY(rawRightEye.y)
+
+  let ltX = mapX(rawLeftTemple.x)
+  let rtX = mapX(rawRightTemple.x)
+  let ltY = mapY(rawLeftUpperTemple.y) * 0.62 + mapY(rawLeftTemple.y) * 0.38
+  let rtY = mapY(rawRightUpperTemple.y) * 0.62 + mapY(rawRightTemple.y) * 0.38
+
+  // Extract outer temple/ear-side contour points for 3D temple-arm masking (behind ears/hair/hijab)
+  let leftContourIndices = [162, 127, 234, 93, 132]
+  let rightContourIndices = [389, 356, 454, 323, 361]
+
+  if (lx > rx) {
+    ;[lx, rx] = [rx, lx]
+    ;[ly, ry] = [ry, ly]
+  }
+  if (ltX > rtX) {
+    ;[ltX, rtX] = [rtX, ltX]
+    ;[ltY, rtY] = [rtY, ltY]
+    ;[leftContourIndices, rightContourIndices] = [rightContourIndices, leftContourIndices]
+  }
+
+  const leftTempleContour: FaceContourPoint[] = leftContourIndices.map((idx) => ({
+    x: mapX(landmarks[idx].x),
+    y: mapY(landmarks[idx].y),
+  }))
+  const rightTempleContour: FaceContourPoint[] = rightContourIndices.map((idx) => ({
+    x: mapX(landmarks[idx].x),
+    y: mapY(landmarks[idx].y),
+  }))
+
+  const eyeMidX = (lx + rx) / 2
+  const eyeMidY = (ly + ry) / 2
+  const noseTopX = mapX(rawNoseTop.x)
+  const noseTopY = mapY(rawNoseTop.y)
+  const noseSaddleX = mapX(rawNoseSaddle.x)
+  const noseSaddleY = mapY(rawNoseSaddle.y)
+
+  const ipdPx = Math.hypot(rx - lx, ry - ly)
+  const outerCanthusPx = Math.hypot(
+    mapX(rawRightOuterCorner.x) - mapX(rawLeftOuterCorner.x),
+    mapY(rawRightOuterCorner.y) - mapY(rawLeftOuterCorner.y),
+  )
+  const faceWidthPx = Math.hypot(rtX - ltX, rtY - ltY)
+
+  if (ipdPx < 12 || faceWidthPx < 30) return null
+
+  // Dual anatomical calibration (pupil-to-pupil 468/473 IPD + outer eye corners) for exact mm sizing
+  const pxPerMmIpd = ipdPx / AVERAGE_ADULT_IPD_MM
+  const pxPerMmCanthus = outerCanthusPx / AVERAGE_OUTER_CANTHUS_MM
+  const pxPerMm = pxPerMmIpd * 0.68 + pxPerMmCanthus * 0.32
+
+  // Exact anatomical optical bridge anchor combining nasal saddle (6), top bridge (168), and pupil line
+  const bridgeX = noseSaddleX * 0.56 + noseTopX * 0.16 + eyeMidX * 0.28
+  const bridgeY = noseSaddleY * 0.54 + noseTopY * 0.14 + eyeMidY * 0.32 + ipdPx * 0.015
+
+  // Roll from exact iris centers (468 & 473)
+  const rollRad = Math.atan2(ry - ly, rx - lx)
+
+  // True 3D Head Yaw & Pitch: prefer MediaPipe 4x4 facialTransformationMatrix when available
+  const span = Math.max(1, rtX - ltX)
+  const noseTipX = mapX(rawNoseTip.x)
+  const yawRatio = (noseTipX - ltX) / span - 0.5
+  let yawRad = Math.max(-0.85, Math.min(0.85, yawRatio * 2.15))
+
+  const foreheadY = mapY(rawForehead.y)
+  const chinY = mapY(rawChin.y)
+  const faceHeightPx = Math.max(1, chinY - foreheadY)
+  const eyeVerticalRatio = (eyeMidY - foreheadY) / faceHeightPx
+  let pitchRad = Math.max(-0.55, Math.min(0.55, (eyeVerticalRatio - 0.46) * 2.2))
+
+  if (transformationMatrix && transformationMatrix.data && transformationMatrix.data.length === 16) {
+    // Row-major 4x4 rotation matrix from MediaPipe FaceLandmarker
+    const m = transformationMatrix.data
+    const r02 = m[2]
+    const r12 = m[6]
+    const r22 = m[10]
+    const matYaw = Math.atan2(r02, Math.max(0.001, Math.hypot(r12, r22)))
+    const matPitch = Math.atan2(-r12, Math.max(0.001, r22))
+    const signedMatYaw = mirrored ? -matYaw : matYaw
+    if (Number.isFinite(signedMatYaw)) {
+      yawRad = Math.max(-0.85, Math.min(0.85, signedMatYaw * 0.65 + yawRad * 0.35))
+    }
+    if (Number.isFinite(matPitch)) {
+      pitchRad = Math.max(-0.55, Math.min(0.55, matPitch * 0.6 + pitchRad * 0.4))
+    }
+  }
+
+  // Compensate faceWidthPx for yaw foreshortening so face mm stays rock-steady as head turns
+  const yawCompensatedFacePx = faceWidthPx / Math.max(0.75, Math.cos(yawRad))
+  const rawFaceWidthMm = yawCompensatedFacePx / pxPerMm
+  const estimatedFaceWidthMm = Math.max(118, Math.min(158, Math.round(rawFaceWidthMm)))
+
+  let framingStatus: FaceMetrics['framingStatus'] = 'ok'
+  if (faceWidthPx < canvasWidth * 0.2) {
+    framingStatus = 'too-far'
+  } else if (faceWidthPx > canvasWidth * 0.78) {
+    framingStatus = 'too-close'
+  }
+
+  return {
+    bridgeX,
+    bridgeY,
+    noseTopX,
+    noseTopY,
+    noseSaddleX,
+    noseSaddleY,
+    leftEyeX: lx,
+    leftEyeY: ly,
+    rightEyeX: rx,
+    rightEyeY: ry,
+    leftTempleX: ltX,
+    leftTempleY: ltY,
+    rightTempleX: rtX,
+    rightTempleY: rtY,
+    leftTempleContour,
+    rightTempleContour,
+    ipdPx,
+    faceWidthPx,
+    pxPerMm,
+    estimatedFaceWidthMm,
+    rollRad,
+    yawRad,
+    pitchRad,
+    yawRatio,
+    framingStatus,
+  }
+}
+
+export function smoothFaceMetrics(
+  prev: FaceMetrics | null,
+  next: FaceMetrics,
+  alpha = 0.42,
+): FaceMetrics {
+  if (!prev) return next
+  const lerp = (a: number, b: number) => a + (b - a) * alpha
+  const lerpContour = (a: FaceContourPoint[], b: FaceContourPoint[]): FaceContourPoint[] =>
+    b.map((pt, i) => ({
+      x: lerp(a[i]?.x ?? pt.x, pt.x),
+      y: lerp(a[i]?.y ?? pt.y, pt.y),
+    }))
+  return {
+    bridgeX: lerp(prev.bridgeX, next.bridgeX),
+    bridgeY: lerp(prev.bridgeY, next.bridgeY),
+    noseTopX: lerp(prev.noseTopX, next.noseTopX),
+    noseTopY: lerp(prev.noseTopY, next.noseTopY),
+    noseSaddleX: lerp(prev.noseSaddleX, next.noseSaddleX),
+    noseSaddleY: lerp(prev.noseSaddleY, next.noseSaddleY),
+    leftEyeX: lerp(prev.leftEyeX, next.leftEyeX),
+    leftEyeY: lerp(prev.leftEyeY, next.leftEyeY),
+    rightEyeX: lerp(prev.rightEyeX, next.rightEyeX),
+    rightEyeY: lerp(prev.rightEyeY, next.rightEyeY),
+    leftTempleX: lerp(prev.leftTempleX, next.leftTempleX),
+    leftTempleY: lerp(prev.leftTempleY, next.leftTempleY),
+    rightTempleX: lerp(prev.rightTempleX, next.rightTempleX),
+    rightTempleY: lerp(prev.rightTempleY, next.rightTempleY),
+    leftTempleContour: lerpContour(prev.leftTempleContour, next.leftTempleContour),
+    rightTempleContour: lerpContour(prev.rightTempleContour, next.rightTempleContour),
+    ipdPx: lerp(prev.ipdPx, next.ipdPx),
+    faceWidthPx: lerp(prev.faceWidthPx, next.faceWidthPx),
+    pxPerMm: lerp(prev.pxPerMm, next.pxPerMm),
+    estimatedFaceWidthMm: Math.round(
+      lerp(prev.estimatedFaceWidthMm, next.estimatedFaceWidthMm),
+    ),
+    rollRad: lerp(prev.rollRad, next.rollRad),
+    yawRad: lerp(prev.yawRad, next.yawRad),
+    pitchRad: lerp(prev.pitchRad, next.pitchRad),
+    yawRatio: lerp(prev.yawRatio, next.yawRatio),
+    framingStatus: next.framingStatus,
+  }
+}
+
+/**
+ * Samples ambient scene brightness, room color temperature, and warm skin shadow tint
+ * around the user's face so glasses, reflections, and contact shadows blend organically.
+ */
+export function sampleSceneLighting(
+  ctx: CanvasRenderingContext2D,
+  metrics: FaceMetrics,
+): SceneLighting {
+  try {
+    const sampleSize = 36
+    const sx = Math.max(0, Math.round(metrics.bridgeX - sampleSize / 2))
+    const sy = Math.max(0, Math.round(metrics.bridgeY - sampleSize * 0.8))
+    const data = ctx.getImageData(sx, sy, sampleSize, sampleSize).data
+    let rSum = 0
+    let gSum = 0
+    let bSum = 0
+    let lumSum = 0
+    const count = Math.max(1, data.length / 4)
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i]
+      const g = data[i + 1]
+      const b = data[i + 2]
+      rSum += r
+      gSum += g
+      bSum += b
+      lumSum += (0.299 * r + 0.587 * g + 0.114 * b) / 255
+    }
+    const avgR = rSum / count
+    const avgG = gSum / count
+    const avgB = bSum / count
+    const avgLum = lumSum / count
+
+    // Normalize ambient color tint around neutral so it softly warms/cools the frame
+    const maxCh = Math.max(1, avgR, avgG, avgB)
+    const ambientR = Math.round(180 + (avgR / maxCh) * 75)
+    const ambientG = Math.round(180 + (avgG / maxCh) * 75)
+    const ambientB = Math.round(180 + (avgB / maxCh) * 75)
+
+    // Warm organic skin shadow color (darker, slightly warmer version of skin undertone)
+    const shadowR = Math.max(24, Math.min(88, Math.round(avgR * 0.36)))
+    const shadowG = Math.max(16, Math.min(64, Math.round(avgG * 0.28)))
+    const shadowB = Math.max(12, Math.min(54, Math.round(avgB * 0.24)))
+
+    const brightness = Math.max(0.74, Math.min(1.26, 0.62 + avgLum * 0.88))
+
+    return { brightness, ambientR, ambientG, ambientB, shadowR, shadowG, shadowB }
+  } catch {
+    return DEFAULT_SCENE_LIGHTING
+  }
+}
+
+export function sampleSceneBrightness(
+  ctx: CanvasRenderingContext2D,
+  metrics: FaceMetrics,
+): number {
+  return sampleSceneLighting(ctx, metrics).brightness
+}
+
+export type FaceSizeCategory = 'Petit' | 'Moyen' | 'Grand'
+
+export function getFaceSizeCategory(faceWidthMm: number): FaceSizeCategory {
+  if (faceWidthMm <= 132) return 'Petit'
+  if (faceWidthMm >= 141) return 'Grand'
+  return 'Moyen'
+}
+
+export function getDefaultMmForFaceCategory(category: FaceSizeCategory): number {
+  if (category === 'Petit') return 129
+  if (category === 'Grand') return 144
+  return 136
+}
+
+/**
+ * Measures real temple-to-temple face width (in mm) directly from a portrait image
+ * using the local 478-point MediaPipe Face Landmarker.
+ */
+export async function measureFaceWidthFromImageUrl(imageUrl: string): Promise<number | null> {
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image()
+      el.crossOrigin = 'anonymous'
+      el.onload = () => resolve(el)
+      el.onerror = () => reject(new Error('Image non lisible'))
+      el.src = imageUrl
+    })
+
+    const landmarker = await getImageFaceLandmarker()
+    const detection = landmarker.detect(img)
+    const faces = detection.faceLandmarks
+    if (!faces || faces.length === 0) return null
+
+    const bestIdx = selectPrimaryFaceIndex(faces)
+    if (bestIdx < 0) return null
+
+    const matrix = detection.facialTransformationMatrixes?.[bestIdx] ?? null
+    const metrics = extractFaceMetrics(
+      faces[bestIdx],
+      img.naturalWidth,
+      img.naturalHeight,
+      false,
+      matrix,
+    )
+    if (!metrics) return null
+    return Math.max(120, Math.min(156, Math.round(metrics.estimatedFaceWidthMm)))
+  } catch {
+    return null
+  }
+}
+
+export function evaluateFrameFit(
+  faceWidthMm: number,
+  frame: FrameProduct,
+  catalogPool: FrameProduct[],
+): FitVerdict {
+  const frameWidthMm = frame.optical.frameWidthMm
+  const diffMm = frameWidthMm - faceWidthMm
+  const faceCat = getFaceSizeCategory(faceWidthMm)
+
+  const recommendations = catalogPool
+    .filter((candidate) => {
+      if (candidate.id === frame.id) return false
+      const d = candidate.optical.frameWidthMm - faceWidthMm
+      return d >= -4 && d <= 5
+    })
+    .sort(
+      (a, b) =>
+        Math.abs(a.optical.frameWidthMm - faceWidthMm) -
+        Math.abs(b.optical.frameWidthMm - faceWidthMm),
+    )
+    .slice(0, 3)
+
+  if (diffMm < -4) {
+    return {
+      status: 'too-small',
+      shortBadge: 'Trop petite',
+      headline: 'Cette monture est trop petite pour votre visage',
+      detail: `Votre visage mesure environ ${faceWidthMm} mm (${faceCat}) alors que ce modèle fait ${frameWidthMm} mm (${frame.optical.sizeLabel}). Les branches risquent de serrer aux tempes : privilégiez un modèle plus large.`,
+      faceWidthMm,
+      frameWidthMm,
+      diffMm,
+      recommendations,
+    }
+  }
+
+  if (diffMm > 5) {
+    return {
+      status: 'too-large',
+      shortBadge: 'Trop grande',
+      headline: 'Cette monture est trop grande pour votre visage',
+      detail: `Votre visage mesure environ ${faceWidthMm} mm (${faceCat}) alors que ce modèle fait ${frameWidthMm} mm (${frame.optical.sizeLabel}). Elle risque de dépasser aux tempes et de glisser sur le nez : essayez un modèle plus fin.`,
+      faceWidthMm,
+      frameWidthMm,
+      diffMm,
+      recommendations,
+    }
+  }
+
+  return {
+    status: 'ideal',
+    shortBadge: 'Taille adaptée',
+    headline: 'Taille idéale pour votre visage',
+    detail: `Votre visage (~${faceWidthMm} mm · ${faceCat}) s’accorde très bien avec cette monture de ${frameWidthMm} mm (${frame.optical.sizeLabel}). Le maintien sur le nez et aux tempes est équilibré.`,
+    faceWidthMm,
+    frameWidthMm,
+    diffMm,
+    recommendations,
+  }
+}
