@@ -176,16 +176,11 @@ export function geminiTryOnServerPlugin(): Plugin {
   let rootDir = process.cwd()
   let serverEnvKey = ''
 
-  const resolveApiKey = (req: IncomingMessage): { provider: 'openrouter' | 'google'; key: string } => {
+  const resolveApiKey = (): { provider: 'openrouter' | 'google'; key: string } => {
     const freshEnv = loadEnv('development', rootDir, '')
     const openRouterEnv = (freshEnv.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '').trim()
     if (openRouterEnv) {
       return { provider: 'openrouter', key: openRouterEnv }
-    }
-    const headerVal = req.headers['x-gemini-api-key']
-    if (typeof headerVal === 'string' && headerVal.trim()) {
-      const cleaned = headerVal.trim()
-      return { provider: cleaned.startsWith('sk-or-') ? 'openrouter' : 'google', key: cleaned }
     }
     const geminiEnv = (freshEnv.GEMINI_API_KEY || process.env.GEMINI_API_KEY || serverEnvKey || '').trim()
     if (geminiEnv) {
@@ -234,7 +229,7 @@ export function geminiTryOnServerPlugin(): Plugin {
       }
 
       try {
-        const { provider, key: apiKey } = resolveApiKey(req)
+        const { provider, key: apiKey } = resolveApiKey()
         if (!apiKey) {
           sendJson(res, 400, {
             error:

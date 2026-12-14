@@ -13,6 +13,7 @@ import {
 } from '../../data/proformaTypes'
 import { FactureProformaDocument } from '../FactureProformaDocument'
 import { IconBell, IconCheck } from './EquipeIcons'
+import { ProtectedRxImage } from './ProtectedRxImage'
 
 interface EquipeProformaViewProps {
   mode: InvoiceCategory
@@ -80,7 +81,7 @@ function buildDirectInvoice(
     verre: 'Traiter Anti-Lumière Bleu',
     dateLivraison:
       category === 'definitive' ? formatFrenchDeliveryDate() : 'Maximum 05 jours',
-    gerantName: 'MANGONÉ BITÉYE',
+    gerantName: 'MAGNONE BITEYE',
     status: 'Brouillon',
   }
 }
@@ -437,7 +438,7 @@ export function EquipeProformaView({
                 </button>
               </div>
               <div className="flex justify-center overflow-hidden rounded-[8px] bg-white p-[6px]">
-                <img
+                <ProtectedRxImage
                   src={activeRx.photoUrl}
                   alt={`Ordonnance de ${activeRx.clientName}`}
                   className={`object-contain transition-all duration-200 ${
@@ -511,7 +512,7 @@ export function EquipeProformaView({
                 type="tel"
                 value={draft.phone}
                 onChange={(e) => updateField('phone', e.target.value)}
-                placeholder="77 412 18 09"
+                placeholder="77 000 00 00"
                 className="h-[40px] w-full rounded-[10px] border border-[#cbd5e1] bg-white px-[12px] font-sans text-[14px] text-[#1b2a4a] focus:border-[#1b2a4a] focus:outline-none"
               />
             </label>

@@ -13,7 +13,7 @@ interface FactureProformaDocumentProps {
  * Gabarit officiel des factures Fila Optique (Pikine Nord, en face SAF Bar) :
  * - Facture Proforma (Simple ou Progressive)
  * - Facture Définitive (Simple ou Progressive avec ligne Addition)
- * Fidèle aux modèles papier officiels utilisés par le gérant Mangoné Bitéye.
+ * Fidèle aux modèles papier officiels utilisés par le gérant Magnone Biteye.
  */
 export function FactureProformaDocument({
   proforma,
@@ -237,12 +237,12 @@ export function FactureProformaDocument({
         <p>
           <span className="font-bold underline underline-offset-4">Le Gérant:</span>{' '}
           <span className="ml-[8px] uppercase tracking-[0.02em]">
-            {proforma.gerantName || 'MANGONÉ BITÉYE'}
+            {proforma.gerantName || 'MAGNONE BITEYE'}
           </span>
         </p>
         <img
           src="/assets/cachet-fila-optique.png"
-          alt="Cachet officiel et signature — Fila Optique Mangoné Bitéye"
+          alt="Cachet officiel et signature — Fila Optique Magnone Biteye"
           className="pointer-events-none mr-[4px] h-auto w-[190px] object-contain opacity-95 select-none sm:w-[215px]"
           style={{ mixBlendMode: 'multiply' }}
         />

@@ -18,7 +18,7 @@ export interface PrescriptionFlowData {
 
 function getFrameThumb(frame: FrameProduct): string {
   if (FULL_SHEET_360_IDS.has(frame.id)) {
-    return `/assets/360/${frame.id}-trois-quarts.png`
+    return `/assets/360/${frame.id}-trois-quarts.webp`
   }
   return frame.image
 }
@@ -217,8 +217,8 @@ export function VerifierOrdonnancePage({
             },
             {
               code: '04',
-              title: 'Lunettes prêtes sous 48 h',
-              desc: 'Livraison 2 000 FCFA ou retrait gratuit à Pikine',
+              title: 'Préparation & remise',
+              desc: 'Le délai dépend de la commande · livraison 2 000 FCFA ou retrait gratuit à Pikine',
               state: 'pending',
             },
           ].map((step) => (
@@ -313,7 +313,7 @@ export function OrdonnanceEnvoyeePage({
           <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-3">
             {[
               { code: '01', title: 'Ordonnance reçue', subtitle: data.sentTimeLabel, status: 'Validé' },
-              { code: '02', title: 'Vérification opticien', subtitle: 'Mangoné Bitéye · Pikine', status: 'Validé' },
+              { code: '02', title: 'Vérification opticien', subtitle: 'Magnone Biteye · Pikine', status: 'Validé' },
               { code: '03', title: 'Devis prêt', subtitle: 'Envoyé par SMS & WhatsApp', status: 'En cours' },
             ].map((step) => (
               <div
@@ -356,7 +356,7 @@ export function OrdonnanceEnvoyeePage({
             </p>
             <p className="font-sans text-[13px] text-[#49556e]">
               {hasProformaReady
-                ? `Établie par Mangoné Bitéye pour ${activeProforma?.firstName} ${activeProforma?.lastName}. Cliquez ci-dessous pour la consulter.`
+                ? `Établie par Magnone Biteye pour ${activeProforma?.firstName} ${activeProforma?.lastName}. Cliquez ci-dessous pour la consulter.`
                 : 'Votre photo d’ordonnance a bien été transmise à l’espace opticien. Cette page s’actualise automatiquement dès que votre facture proforma est prête.'}
             </p>
           </div>
@@ -414,7 +414,7 @@ export function OrdonnanceEnvoyeePage({
             Monture choisie + verres correcteurs selon votre ordonnance
           </p>
           <p className="font-sans text-[13px] leading-[1.4] text-[#49556e]">
-            Lunettes prêtes sous 48 h après l’avance, puis livraison ou retrait à Pikine.
+            Le délai dépend de la commande après l’avance, puis livraison ou retrait à Pikine.
           </p>
         </aside>
       </div>
@@ -595,7 +595,7 @@ export function MonDevisPage({
           </button>
 
           <p className="font-sans text-[13px] leading-[1.4] text-[#49556e]">
-            Lunettes prêtes sous 48 h après l’avance, puis livraison (2 000 FCFA) ou retrait
+            Le délai dépend de la commande après l’avance, puis livraison (2 000 FCFA) ou retrait
             gratuit à Pikine.
           </p>
         </aside>
@@ -634,7 +634,7 @@ export function FactureProformaPage({
             Votre facture proforma est en cours de préparation
           </h1>
           <p className="font-sans text-[15px] leading-[1.55] text-[#49556e]">
-            Dès que l’opticien Mangoné Bitéye aura lu votre ordonnance et cliqué sur « Envoyer la
+            Dès que l’opticien Magnone Biteye aura lu votre ordonnance et cliqué sur « Envoyer la
             facture proforma au client », votre document officiel avec le cachet de la boutique
             s’affichera automatiquement ici.
           </p>

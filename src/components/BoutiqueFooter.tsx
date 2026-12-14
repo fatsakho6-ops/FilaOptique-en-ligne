@@ -243,8 +243,8 @@ export function BoutiqueFooter({
               <span className="inline-flex items-center gap-[6px] rounded-[8px] bg-white/10 px-[10px] py-[5px] font-sans text-[12px] font-semibold text-white/95">
                 <img
                   src="/assets/checkout/logo-wave.png"
-                  alt=""
-                  aria-hidden="true"
+                  alt="Logo Wave"
+                  loading="lazy"
                   className="size-[16px] rounded-full bg-white object-contain"
                 />
                 Wave
@@ -252,8 +252,8 @@ export function BoutiqueFooter({
               <span className="inline-flex items-center gap-[6px] rounded-[8px] bg-white/10 px-[10px] py-[5px] font-sans text-[12px] font-semibold text-white/95">
                 <img
                   src="/assets/checkout/logo-orange-money.png"
-                  alt=""
-                  aria-hidden="true"
+                  alt="Logo Orange Money"
+                  loading="lazy"
                   className="size-[16px] rounded-[4px] bg-white object-contain"
                 />
                 Orange Money
@@ -270,7 +270,7 @@ export function BoutiqueFooter({
       <div className="border-t border-white/12">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col items-start justify-between gap-[10px] px-[20px] pt-[16px] pb-[92px] font-sans text-[12.5px] text-white/65 sm:flex-row sm:items-center lg:px-[40px] lg:py-[18px]">
           <p>
-            © Fila Optique · Pikine, Dakar · Mangoné Bitéye · NINEA 010039510
+            © Fila Optique · Pikine, Dakar · Magnone Biteye · NINEA 010039510
           </p>
           <div className="flex flex-wrap items-center gap-[18px]">
             <button

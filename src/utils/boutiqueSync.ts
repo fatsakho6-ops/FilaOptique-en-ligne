@@ -8,6 +8,13 @@ import type {
 import { formatFcfa, type PlacedOrder } from '../data/orderTypes'
 import type { ProformaInvoiceData } from '../data/proformaTypes'
 
+export interface TeamMemberSession {
+  id: string
+  name: string
+  role: string
+  phone: string
+}
+
 export interface LiveBoutiqueSyncState {
   updatedAt: number
   orders: TeamOrder[]
@@ -18,16 +25,128 @@ export interface LiveBoutiqueSyncState {
   activeClientProforma: ProformaInvoiceData | null
 }
 
-const LOCAL_SYNC_KEY = 'fila_optique_live_sync_v2'
+const TEAM_TOKEN_KEY = 'fila_team_bearer_v1'
+const TEAM_MEMBER_KEY = 'fila_team_member_v1'
+const CLIENT_DOSSIER_TOKEN_KEY = 'fila_client_dossier_token_v1'
 
-function getSyncEndpoint(): string {
+export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
     const host = window.location.hostname
     if (host.endsWith('.vercel.app')) {
-      return 'https://fila-optique-en-ligne.vercel.app/api/boutique-sync'
+      return 'https://fila-optique-en-ligne.vercel.app'
     }
   }
-  return '/api/boutique-sync'
+  return ''
+}
+
+export function getTeamAuthToken(): string {
+  if (typeof window === 'undefined') return ''
+  return window.sessionStorage.getItem(TEAM_TOKEN_KEY) || ''
+}
+
+export function getStoredTeamMember(): TeamMemberSession | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.sessionStorage.getItem(TEAM_MEMBER_KEY)
+    return raw ? (JSON.parse(raw) as TeamMemberSession) : null
+  } catch {
+    return null
+  }
+}
+
+export function clearTeamSessionStorage() {
+  if (typeof window === 'undefined') return
+  window.sessionStorage.removeItem(TEAM_TOKEN_KEY)
+  window.sessionStorage.removeItem(TEAM_MEMBER_KEY)
+  window.sessionStorage.removeItem('fila_equipe_auth')
+}
+
+export async function loginTeamServer(
+  phone: string,
+  password: string,
+): Promise<{ ok: true; member: TeamMemberSession } | { ok: false; error: string }> {
+  try {
+    const resp = await fetch(`${getApiBaseUrl()}/api/team-auth`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, password }),
+    })
+    const json = (await resp.json().catch(() => null)) as {
+      ok?: boolean
+      token?: string
+      member?: TeamMemberSession
+      error?: string
+    } | null
+
+    if (!resp.ok || !json?.ok || !json.token || !json.member) {
+      return {
+        ok: false,
+        error: json?.error || 'Téléphone ou mot de passe incorrect.',
+      }
+    }
+
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem(TEAM_TOKEN_KEY, json.token)
+      window.sessionStorage.setItem(TEAM_MEMBER_KEY, JSON.stringify(json.member))
+    }
+    return { ok: true, member: json.member }
+  } catch {
+    return {
+      ok: false,
+      error: 'Impossible de joindre le serveur d’authentification. Réessayez.',
+    }
+  }
+}
+
+export async function verifyTeamSessionServer(): Promise<TeamMemberSession | null> {
+  const token = getTeamAuthToken()
+  if (!token) return null
+  try {
+    const resp = await fetch(`${getApiBaseUrl()}/api/team-auth`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    })
+    if (!resp.ok) {
+      clearTeamSessionStorage()
+      return null
+    }
+    const json = (await resp.json()) as { authenticated?: boolean; member?: TeamMemberSession }
+    if (json.authenticated && json.member) {
+      window.sessionStorage.setItem(TEAM_MEMBER_KEY, JSON.stringify(json.member))
+      return json.member
+    }
+    clearTeamSessionStorage()
+    return null
+  } catch {
+    return getStoredTeamMember()
+  }
+}
+
+export async function logoutTeamServer(): Promise<void> {
+  clearTeamSessionStorage()
+  try {
+    await fetch(`${getApiBaseUrl()}/api/team-auth`, {
+      method: 'DELETE',
+      credentials: 'include',
+    })
+  } catch {
+    // ignore
+  }
+}
+
+function getOrCreateClientDossierToken(): string {
+  if (typeof window === 'undefined') return ''
+  let tok = window.localStorage.getItem(CLIENT_DOSSIER_TOKEN_KEY) || ''
+  if (!tok || tok.length < 16) {
+    const bytes = new Uint8Array(18)
+    crypto.getRandomValues(bytes)
+    tok = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+    window.localStorage.setItem(CLIENT_DOSSIER_TOKEN_KEY, tok)
+  }
+  return tok
 }
 
 function formatNowTime(): string {
@@ -45,81 +164,150 @@ function formatNowDateShort(): string {
   return `${dd}/${mo}/${yyyy}`
 }
 
-function readLocalSync(): LiveBoutiqueSyncState {
+export function cleanLegacyTestLocalStorage() {
+  if (typeof window === 'undefined') return
+  const MIGRATION_KEY = 'fila_optique_clean_migration_v4'
+  if (window.localStorage.getItem(MIGRATION_KEY) === 'done') return
+
+  const legacyKeys = [
+    'fila_optique_live_sync_v1',
+    'fila_optique_live_sync_v2',
+    'fila_optique_proformas_v1',
+    'fila_optique_proformas_v2',
+    'fila_optique_active_client_proforma_v1',
+    'fila_optique_active_client_proforma_v2',
+    'fila_optique_invoices_list_v1',
+    'fila_optique_invoices_list_v2',
+    'fila_optique_client_invoice_v1',
+    'fila_optique_client_invoice_v2',
+    'fila_optique_gemini_api_key',
+  ]
+  for (const k of legacyKeys) {
+    window.localStorage.removeItem(k)
+  }
+  window.localStorage.setItem(MIGRATION_KEY, 'done')
+}
+
+export async function fetchAuthorizedRxPhotoBlobUrl(photoPath: string): Promise<string | null> {
+  if (!photoPath) return null
+  if (photoPath.startsWith('data:image/')) return photoPath
+  const token = getTeamAuthToken()
+  if (!token) return null
+  const fullUrl = photoPath.startsWith('http')
+    ? photoPath
+    : `${getApiBaseUrl()}${photoPath.startsWith('/') ? '' : '/'}${photoPath}`
+
   try {
-    const raw = window.localStorage.getItem(LOCAL_SYNC_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<LiveBoutiqueSyncState>
-      return {
-        updatedAt: parsed.updatedAt ?? 0,
-        orders: Array.isArray(parsed.orders) ? parsed.orders : [],
-        prescriptions: Array.isArray(parsed.prescriptions) ? parsed.prescriptions : [],
-        callbacks: Array.isArray(parsed.callbacks) ? parsed.callbacks : [],
-        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
-        proformas: Array.isArray(parsed.proformas) ? parsed.proformas : [],
-        activeClientProforma: parsed.activeClientProforma ?? null,
-      }
+    const resp = await fetch(fullUrl, {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+      cache: 'no-store',
+    })
+    if (!resp.ok) return null
+    const blob = await resp.blob()
+    return URL.createObjectURL(blob)
+  } catch {
+    return null
+  }
+}
+
+export async function fetchTeamLiveSync(): Promise<LiveBoutiqueSyncState | null> {
+  const token = getTeamAuthToken()
+  if (!token) return null
+  try {
+    const resp = await fetch(`${getApiBaseUrl()}/api/boutique-sync?t=${Date.now()}`, {
+      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
+      cache: 'no-store',
+    })
+    if (resp.status === 401) {
+      clearTeamSessionStorage()
+      return null
+    }
+    if (!resp.ok) return null
+    const remote = (await resp.json()) as Partial<LiveBoutiqueSyncState>
+    return {
+      updatedAt: remote.updatedAt ?? 0,
+      orders: Array.isArray(remote.orders) ? remote.orders : [],
+      prescriptions: Array.isArray(remote.prescriptions) ? remote.prescriptions : [],
+      callbacks: Array.isArray(remote.callbacks) ? remote.callbacks : [],
+      notifications: Array.isArray(remote.notifications) ? remote.notifications : [],
+      proformas: Array.isArray(remote.proformas) ? remote.proformas : [],
+      activeClientProforma: remote.activeClientProforma ?? null,
     }
   } catch {
-    // ignore storage errors
-  }
-  return {
-    updatedAt: 0,
-    orders: [],
-    prescriptions: [],
-    callbacks: [],
-    notifications: [],
-    proformas: [],
-    activeClientProforma: null,
+    return null
   }
 }
 
-function writeLocalSync(state: LiveBoutiqueSyncState) {
+export async function fetchClientOwnProforma(): Promise<ProformaInvoiceData | null> {
+  if (typeof window === 'undefined') return null
+  const clientToken = window.localStorage.getItem(CLIENT_DOSSIER_TOKEN_KEY) || ''
+  if (!clientToken || clientToken.length < 16) return null
   try {
-    window.localStorage.setItem(LOCAL_SYNC_KEY, JSON.stringify(state))
+    const resp = await fetch(
+      `${getApiBaseUrl()}/api/boutique-sync?clientToken=${encodeURIComponent(clientToken)}&t=${Date.now()}`,
+      { cache: 'no-store' },
+    )
+    if (!resp.ok) return null
+    const json = (await resp.json()) as { activeClientProforma?: ProformaInvoiceData | null }
+    return json.activeClientProforma ?? null
   } catch {
-    // ignore quota errors
+    return null
   }
 }
 
-async function postSyncEvent(payload: Record<string, unknown>): Promise<void> {
+async function postPublicClientEvent(payload: Record<string, unknown>): Promise<void> {
   try {
-    await fetch(getSyncEndpoint(), {
+    await fetch(`${getApiBaseUrl()}/api/boutique-sync`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
   } catch {
-    // Local fallback already saved
+    // ignore network outage
   }
 }
 
-export async function fetchLiveBoutiqueSync(): Promise<LiveBoutiqueSyncState> {
-  const local = readLocalSync()
+async function postAuthenticatedTeamEvent(payload: Record<string, unknown>): Promise<boolean> {
+  const token = getTeamAuthToken()
+  if (!token) return false
   try {
-    const resp = await fetch(`${getSyncEndpoint()}?t=${Date.now()}`, {
-      cache: 'no-store',
+    const resp = await fetch(`${getApiBaseUrl()}/api/boutique-sync`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
     })
-    if (!resp.ok) return local
-    const remote = (await resp.json()) as Partial<LiveBoutiqueSyncState>
-    const merged: LiveBoutiqueSyncState = {
-      updatedAt: remote.updatedAt ?? local.updatedAt,
-      orders: Array.isArray(remote.orders) ? remote.orders : local.orders,
-      prescriptions: Array.isArray(remote.prescriptions)
-        ? remote.prescriptions
-        : local.prescriptions,
-      callbacks: Array.isArray(remote.callbacks) ? remote.callbacks : local.callbacks,
-      notifications: Array.isArray(remote.notifications)
-        ? remote.notifications
-        : local.notifications,
-      proformas: Array.isArray(remote.proformas) ? remote.proformas : local.proformas,
-      activeClientProforma: remote.activeClientProforma ?? local.activeClientProforma,
-    }
-    writeLocalSync(merged)
-    return merged
+    return resp.ok
   } catch {
-    return local
+    return false
   }
+}
+
+export async function uploadPrivatePrescriptionPhoto(dataUrl: string): Promise<string> {
+  if (!dataUrl || !dataUrl.startsWith('data:image/')) return ''
+  try {
+    const resp = await fetch(`${getApiBaseUrl()}/api/boutique-sync`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'upload-rx-photo', dataUrl }),
+    })
+    if (resp.ok) {
+      const json = (await resp.json()) as { privateUrl?: string }
+      if (json.privateUrl) return json.privateUrl
+    }
+  } catch {
+    // ignore
+  }
+  return ''
+}
+
+export async function resetAllBoutiqueSyncData(): Promise<boolean> {
+  return postAuthenticatedTeamEvent({ action: 'reset-all' })
 }
 
 export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
@@ -154,7 +342,7 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     createdAtLabel: `aujourd’hui à ${timeStr}`,
     modelName,
     modelSubtitle: primary ? `${primary.frame.brand} · ${primary.frame.type}` : undefined,
-    modelImage: primary?.frame.image ?? '/assets/cartier-soleil-ronde.png',
+    modelImage: primary?.frame.image ?? '/assets/cartier-soleil-ronde.webp',
     hasPrescription,
     prescriptionStatus: hasPrescription ? 'À vérifier' : 'Sans ordonnance',
     reception: isDelivery ? 'Livraison' : 'Retrait boutique',
@@ -171,9 +359,7 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
         subtitle: `${it.frame.brand} · ${it.frame.type}`,
         amount: it.frame.priceNumeric * it.quantity,
       })),
-      ...(order.shippingFee > 0
-        ? [{ label: 'Livraison Dakar', amount: order.shippingFee }]
-        : []),
+      ...(order.shippingFee > 0 ? [{ label: 'Livraison Dakar (livreur)', amount: order.shippingFee }] : []),
     ],
     isToday: true,
   }
@@ -189,55 +375,7 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     targetId: order.orderNumber,
   }
 
-  const local = readLocalSync()
-  local.orders = [teamOrder, ...local.orders.filter((o) => o.id !== teamOrder.id)]
-  local.notifications = [notification, ...local.notifications]
-  local.updatedAt = Date.now()
-  writeLocalSync(local)
-
-  await postSyncEvent({ action: 'add-order', order: teamOrder, notification })
-}
-
-export async function uploadPrescriptionPhotoToCloud(dataUrl: string): Promise<string> {
-  if (!dataUrl || !dataUrl.startsWith('data:image/')) {
-    return dataUrl
-  }
-  try {
-    const resp = await fetch(getSyncEndpoint(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'upload-rx-photo', dataUrl }),
-    })
-    if (resp.ok) {
-      const json = (await resp.json()) as { url?: string }
-      if (json.url) return json.url
-    }
-  } catch {
-    // Fallback to inline compressed Data URL if network hiccups
-  }
-  return dataUrl
-}
-
-export async function resetAllBoutiqueSyncData(): Promise<void> {
-  const empty: LiveBoutiqueSyncState = {
-    updatedAt: Date.now(),
-    orders: [],
-    prescriptions: [],
-    callbacks: [],
-    notifications: [],
-    proformas: [],
-    activeClientProforma: null,
-  }
-  writeLocalSync(empty)
-  try {
-    window.localStorage.removeItem('fila_optique_proformas_v2')
-    window.localStorage.removeItem('fila_optique_active_client_proforma_v2')
-    window.localStorage.removeItem('fila_optique_proformas_v1')
-    window.localStorage.removeItem('fila_optique_active_client_proforma_v1')
-  } catch {
-    // ignore storage errors
-  }
-  await postSyncEvent({ action: 'reset-all' })
+  await postPublicClientEvent({ action: 'add-order', order: teamOrder, notification })
 }
 
 export async function syncClientPrescriptionToTeam(params: {
@@ -251,22 +389,24 @@ export async function syncClientPrescriptionToTeam(params: {
   const timeStr = formatNowTime()
   const rxId = `rx-${Date.now()}`
   const orderId = params.quoteNumber || `D-${Math.floor(1030 + Math.random() * 890)}`
+  const clientToken = getOrCreateClientDossierToken()
 
-  // Upload real prescription photo to Vercel Blob so the optician sees the exact crisp image on any device!
-  const permanentPhotoUrl = params.previewUrl
-    ? await uploadPrescriptionPhotoToCloud(params.previewUrl)
+  // Chiffre et stocke la photo d'ordonnance sur un stockage privé accessible uniquement par l'équipe
+  const privatePhotoPath = params.previewUrl
+    ? await uploadPrivatePrescriptionPhoto(params.previewUrl)
     : ''
 
-  const teamRx: TeamPrescription = {
+  const teamRx: TeamPrescription & { clientToken?: string } = {
     id: rxId,
     orderId,
+    clientToken,
     clientName: params.fullName || 'Client boutique',
     phone: params.phone || '77 000 00 00',
     receivedLabel: `Aujourd’hui, ${timeStr}`,
     frameName: params.frameName || 'Cartier carrée',
     framePrice: params.framePrice || 15000,
     status: 'À vérifier',
-    photoUrl: permanentPhotoUrl,
+    photoUrl: privatePhotoPath,
     odSphere: 'À lire',
     odCylinder: '—',
     odAxis: '—',
@@ -275,7 +415,7 @@ export async function syncClientPrescriptionToTeam(params: {
     ogAxis: '—',
     pupillaryDistance: 'À lire',
     recommendedLens: 'Correcteurs antireflet',
-    recommendedLensNote: 'Ordonnance reçue depuis la boutique en ligne · lisez la photo ci-dessus pour établir la proforma',
+    recommendedLensNote: 'Ordonnance reçue en ligne · lecture directe par l’opticien',
     clinicLabel: `Reçue en ligne · ${formatNowDateShort()}`,
     defaultLensPrice: 25000,
   }
@@ -291,13 +431,7 @@ export async function syncClientPrescriptionToTeam(params: {
     targetId: rxId,
   }
 
-  const local = readLocalSync()
-  local.prescriptions = [teamRx, ...local.prescriptions.filter((p) => p.id !== teamRx.id)]
-  local.notifications = [notification, ...local.notifications]
-  local.updatedAt = Date.now()
-  writeLocalSync(local)
-
-  await postSyncEvent({ action: 'add-prescription', prescription: teamRx, notification })
+  await postPublicClientEvent({ action: 'add-prescription', prescription: teamRx, notification })
   return teamRx
 }
 
@@ -332,33 +466,16 @@ export async function syncClientCallbackToTeam(params: {
     targetId: cbId,
   }
 
-  const local = readLocalSync()
-  local.callbacks = [teamCb, ...local.callbacks.filter((c) => c.id !== teamCb.id)]
-  local.notifications = [notification, ...local.notifications]
-  local.updatedAt = Date.now()
-  writeLocalSync(local)
-
-  await postSyncEvent({ action: 'add-callback', callback: teamCb, notification })
+  await postPublicClientEvent({ action: 'add-callback', callback: teamCb, notification })
 }
 
-export async function syncAgentProformaToClient(proforma: ProformaInvoiceData): Promise<void> {
-  const local = readLocalSync()
-  local.activeClientProforma = proforma
-  local.proformas = [proforma, ...local.proformas.filter((p) => p.id !== proforma.id)]
-  local.updatedAt = Date.now()
-  writeLocalSync(local)
-
-  await postSyncEvent({ action: 'send-proforma', proforma })
+export async function syncAgentProformaToClient(proforma: ProformaInvoiceData): Promise<boolean> {
+  return postAuthenticatedTeamEvent({ action: 'send-proforma', proforma })
 }
 
 export async function syncAgentOrderStatus(
   orderId: string,
   status: TeamOrderStatus,
-): Promise<void> {
-  const local = readLocalSync()
-  local.orders = local.orders.map((o) => (o.id === orderId ? { ...o, status } : o))
-  local.updatedAt = Date.now()
-  writeLocalSync(local)
-
-  await postSyncEvent({ action: 'update-order-status', orderId, status })
+): Promise<boolean> {
+  return postAuthenticatedTeamEvent({ action: 'update-order-status', orderId, status })
 }

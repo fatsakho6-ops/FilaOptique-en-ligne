@@ -89,7 +89,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: true,
-    image: '/assets/monture-boss-ronde-ecaille.png',
+    image: '/assets/monture-boss-ronde-ecaille.webp',
     description:
       'Monture ronde en acétate écaille légère et équilibrée, compatible verres de vue et photogray.',
     colors: ['Noir Mat', 'Écaille Miel', 'Bleu Marine'],
@@ -116,7 +116,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     price: '25 000 FCFA',
     priceNumeric: 25000,
     inStock: true,
-    image: '/assets/monture-ferragamo-papillon.png',
+    image: '/assets/monture-ferragamo-papillon.webp',
     description:
       'Silhouette papillon élégante avec finitions dorées sur les branches, pensée pour sublimer le regard.',
     colors: ['Noir', 'Écaille Marron', 'Ivoire / Crème'],
@@ -141,7 +141,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: true,
-    image: '/assets/monture-cartier-soleil-ronde.png',
+    image: '/assets/monture-cartier-soleil-ronde.webp',
     imageCustomCrop: true,
     description:
       'Solaires rondes au pont métallique raffiné, protection UV optimale pour le soleil de Dakar.',
@@ -168,7 +168,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     price: '10 000 FCFA',
     priceNumeric: 10000,
     inStock: true,
-    image: '/assets/monture-puma-carree-noire.png',
+    image: '/assets/monture-puma-carree-noire.webp',
     description:
       'Monture carrée noire sobre et robuste, idéale pour un port quotidien confortable.',
     colors: ['Noir & Vert', 'Gris Anthracite', 'Bleu Sport'],
@@ -193,7 +193,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     price: '25 000 FCFA',
     priceNumeric: 25000,
     inStock: true,
-    image: '/assets/monture-prada-papillon.png',
+    image: '/assets/monture-prada-papillon.webp',
     description:
       'Ligne papillon contemporaine signée Prada, disponible immédiatement à la boutique de Pikine.',
     colors: ['Noir', 'Écaille Tortoise', 'Gris Fumé'],
@@ -223,7 +223,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: false,
-    image: '/assets/monture-cartier-carree.png',
+    image: '/assets/monture-cartier-carree.webp',
     description:
       'Monture carrée noire rehaussée de branches dorées délicates, disponible sur commande auprès de notre opticien.',
     colors: ['Noir & Or', 'Écaille Foncé', 'Argent Métal'],
@@ -248,7 +248,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: true,
-    image: '/assets/monture-dior-hexagonale.png',
+    image: '/assets/monture-dior-hexagonale.webp',
     description:
       'Forme géométrique hexagonale lumineuse aux détails dorés, compatible verres correcteurs et photogray.',
     colors: ['Noir Onyx', 'Écaille Blonde', 'Rose Cristal'],
@@ -273,7 +273,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: true,
-    image: '/assets/monture-gucci-carree.png',
+    image: '/assets/monture-gucci-carree.webp',
     description:
       'Monture carrée iconique au style affirmé, livrée avec son étui et prête au montage de vos verres.',
     colors: ['Noir Brillant', 'Écaille Havane', 'Bordeaux'],
@@ -298,7 +298,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: true,
-    image: '/assets/monture-oeil-de-chat-strass.png',
+    image: '/assets/monture-oeil-de-chat-strass.webp',
     description:
       'Ligne œil-de-chat féminine soulignée d’une touche lumineuse sur les tempes, légère et agréable à porter.',
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
@@ -324,7 +324,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: false,
-    image: '/assets/monture-oeil-de-chat-dore.png',
+    image: '/assets/monture-oeil-de-chat-dore.webp',
     description:
       'Monture œil-de-chat noire aux finitions or champagne, disponible rapidement sur commande à Pikine.',
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
@@ -349,7 +349,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '10 000 FCFA',
     priceNumeric: 10000,
     inStock: true,
-    image: '/assets/monture-oeil-de-chat-noir.png',
+    image: '/assets/monture-oeil-de-chat-noir.webp',
     imageContain: true,
     description:
       'Classique œil-de-chat noir épuré, idéal au quotidien avec un excellent rapport qualité-prix.',
@@ -376,7 +376,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '10 000 FCFA',
     priceNumeric: 10000,
     inStock: true,
-    image: '/assets/monture-moscot-soleil.png',
+    image: '/assets/monture-moscot-soleil.webp',
     description:
       'Solaires d’inspiration vintage signées Moscot, confortables et protectrices pour les journées ensoleillées.',
     colors: ['Noir Classique', 'Écaille Vintage', 'Cristal / Transparent'],
@@ -402,7 +402,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: true,
-    image: '/assets/monture-hexagonale-bordeaux.png',
+    image: '/assets/monture-hexagonale-bordeaux.webp',
     description:
       'Monture hexagonale teinte bordeaux chaleureuse, parfaite pour apporter une note d’originalité élégante.',
     colors: ['Noir Onyx', 'Écaille Blonde', 'Rose Cristal'],
@@ -428,7 +428,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: false,
-    image: '/assets/monture-fine-metal.png',
+    image: '/assets/monture-fine-metal.webp',
     description:
       'Structure aérienne en métal fin doré, discrète sur le visage et disponible sur commande.',
     colors: ['Argent Métal', 'Écaille Foncé', 'Doré Métal'],
@@ -482,7 +482,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '10 000 FCFA',
     priceNumeric: 10000,
     inStock: false,
-    image: '/assets/monture-boss-ronde-grise.png',
+    image: '/assets/monture-boss-ronde-grise.webp',
     description:
       'Acétate gris translucide moderne signé Boss, disponible rapidement sur commande à la boutique de Pikine.',
     colors: ['Noir Mat', 'Écaille Miel', 'Bleu Marine'],
@@ -508,7 +508,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '15 000 FCFA',
     priceNumeric: 15000,
     inStock: false,
-    image: '/assets/monture-carree-ecaille.png',
+    image: '/assets/monture-carree-ecaille.webp',
     description:
       'Ligne carrée en écaille foncée intemporelle, disponible sur commande et adaptable à votre ordonnance.',
     colors: ['Écaille Foncé', 'Noir Mat', 'Bleu Marine'],
@@ -535,7 +535,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '13 000 FCFA',
     priceNumeric: 13000,
     inStock: true,
-    image: '/assets/monture-lv-soleil.png',
+    image: '/assets/monture-lv-soleil.webp',
     description:
       'Solaires structurées noires au style affirmé, verres teintés protecteurs pour la lumière intense.',
     colors: ['Noir & Ruthenium', 'Écaille Ambre', 'Doré Métal'],
@@ -561,7 +561,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '13 000 FCFA',
     priceNumeric: 13000,
     inStock: true,
-    image: '/assets/monture-lv-vert.png',
+    image: '/assets/monture-lv-vert.webp',
     description:
       'Solaires homme au profil vert foncé contemporain, disponibles immédiatement en boutique ou livraison Dakar.',
     colors: ['Noir & Ruthenium', 'Écaille Ambre', 'Doré Métal'],
@@ -587,7 +587,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '13 000 FCFA',
     priceNumeric: 13000,
     inStock: true,
-    image: '/assets/monture-soleil-ronde-vintage.png',
+    image: '/assets/monture-soleil-ronde-vintage.webp',
     description:
       'Solaires rondes rétro au pont métal fin, légères et équilibrées pour un look chic décontracté.',
     colors: ['Écaille Vintage', 'Noir Classique', 'Gris Fumé'],
@@ -613,7 +613,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '13 000 FCFA',
     priceNumeric: 13000,
     inStock: true,
-    image: '/assets/monture-photogray-carre.png',
+    image: '/assets/monture-photogray-carre.webp',
     description:
       'Monture carrée équipée de verres photogray qui s’adaptent automatiquement à la luminosité extérieure.',
     colors: ['Noir Mat', 'Gris Anthracite', 'Bleu Sport'],
@@ -639,7 +639,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     price: '13 000 FCFA',
     priceNumeric: 13000,
     inStock: true,
-    image: '/assets/monture-rectangle-bleu-nuit.png',
+    image: '/assets/monture-rectangle-bleu-nuit.webp',
     description:
       'Monture rectangulaire bleu nuit discrète et soignée, parfaite pour un usage professionnel quotidien.',
     colors: ['Bleu Marine', 'Noir Mat', 'Gris Anthracite'],
@@ -677,7 +677,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 'livraison',
     title: 'Livraison · 2 000 FCFA',
-    subtitle: 'À Dakar en 3 h max',
+    subtitle: 'Le délai dépend de la commande',
     icon: '/assets/icon-truck.svg',
     iconAlt: 'Camion de livraison rapide',
     action: 'boutique',
@@ -696,7 +696,7 @@ export const COLLECTIONS = [
   {
     id: 'femme' as const,
     title: 'Femme',
-    image: '/assets/monture-prada-papillon.png',
+    image: '/assets/monture-prada-papillon.webp',
     imageAlt: 'Collection de lunettes Femme Fila Optique',
     buttonLabel: 'Voir les modèles',
   },

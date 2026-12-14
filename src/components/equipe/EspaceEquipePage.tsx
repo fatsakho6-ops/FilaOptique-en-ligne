@@ -55,10 +55,16 @@ import {
   type ProformaInvoiceData,
 } from '../../data/proformaTypes'
 import {
-  fetchLiveBoutiqueSync,
+  fetchTeamLiveSync,
+  getStoredTeamMember,
+  getTeamAuthToken,
+  loginTeamServer,
+  logoutTeamServer,
   resetAllBoutiqueSyncData,
   syncAgentOrderStatus,
   syncAgentProformaToClient,
+  verifyTeamSessionServer,
+  type TeamMemberSession,
 } from '../../utils/boutiqueSync'
 
 function playTeamNotificationChime() {
@@ -110,14 +116,32 @@ export function EspaceEquipePage({
   onPreviewClientCallback,
   onSendProformaToClient,
 }: EspaceEquipePageProps) {
-  // Login state (starts on Screen 12 Connexion équipe, remembers session in sessionStorage)
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false
-    return window.sessionStorage.getItem('fila_equipe_auth') === '1'
-  })
-  const [loginPhone, setLoginPhone] = useState('77 243 58 22')
-  const [loginCode, setLoginCode] = useState('243582')
+  // Authentification vérifiée côté serveur (/api/team-auth)
+  const [teamMember, setTeamMember] = useState<TeamMemberSession | null>(() =>
+    getTeamAuthToken() ? getStoredTeamMember() : null,
+  )
+  const isAuthenticated = Boolean(teamMember)
+  const [checkingSession, setCheckingSession] = useState<boolean>(() => Boolean(getTeamAuthToken()))
+  const [loginPhone, setLoginPhone] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
+  const [loginLoading, setLoginLoading] = useState(false)
   const [loginError, setLoginError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!getTeamAuthToken()) {
+      setCheckingSession(false)
+      return
+    }
+    let cancelled = false
+    void verifyTeamSessionServer().then((member) => {
+      if (cancelled) return
+      setTeamMember(member)
+      setCheckingSession(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   // Core workspace navigation
   const [activeSection, setActiveSection] = useState<EquipeSection>('commandes')
@@ -160,11 +184,19 @@ export function EspaceEquipePage({
   const hasInitialSyncRef = useRef(false)
 
   useEffect(() => {
+    if (!isAuthenticated) return
     let cancelled = false
 
     const pullRemote = async () => {
-      const synced = await fetchLiveBoutiqueSync()
+      const synced = await fetchTeamLiveSync()
       if (cancelled) return
+      if (!synced) {
+        if (!getTeamAuthToken()) {
+          setTeamMember(null)
+          setLoginError('Session expirée. Veuillez vous reconnecter.')
+        }
+        return
+      }
 
       if (synced.orders.length > 0) {
         setOrders((prev) => {
@@ -234,7 +266,7 @@ export function EspaceEquipePage({
       cancelled = true
       window.clearInterval(intervalId)
     }
-  }, [])
+  }, [isAuthenticated])
 
   useEffect(() => {
     if (!toast) return
@@ -242,31 +274,38 @@ export function EspaceEquipePage({
     return () => window.clearTimeout(timer)
   }, [toast])
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!loginPhone.trim() || loginCode.trim().length < 4) {
-      setLoginError('Veuillez saisir votre téléphone et votre code d’accès équipe.')
+    if (!loginPhone.trim() || loginPassword.trim().length < 6) {
+      setLoginError('Veuillez saisir votre téléphone et votre mot de passe équipe.')
       return
     }
     setLoginError(null)
-    setIsAuthenticated(true)
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem('fila_equipe_auth', '1')
-      if ('Notification' in window && Notification.permission === 'default') {
-        void Notification.requestPermission().catch(() => {})
-      }
+    setLoginLoading(true)
+    const result = await loginTeamServer(loginPhone, loginPassword)
+    setLoginLoading(false)
+    if (!result.ok) {
+      setLoginError(result.error)
+      return
+    }
+    setTeamMember(result.member)
+    setLoginPassword('')
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      void Notification.requestPermission().catch(() => {})
     }
   }
 
   const handleLogout = () => {
-    setIsAuthenticated(false)
+    void logoutTeamServer()
+    setTeamMember(null)
     setSelectedOrderId(null)
     setQuotingRx(null)
     setProductEditorMode('none')
     setNotificationsOpen(false)
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.removeItem('fila_equipe_auth')
-    }
+    setOrders([])
+    setPrescriptions([])
+    setCallbacks([])
+    setNotifications([])
   }
 
   // Live counts for sidebar badges
@@ -343,7 +382,11 @@ export function EspaceEquipePage({
     setOrders((prev) =>
       prev.map((o) =>
         o.id === rx.orderId
-          ? { ...o, prescriptionStatus: 'Vérifiée', prescriptionVerifiedBy: 'Mangoné Bitéye' }
+          ? {
+              ...o,
+              prescriptionStatus: 'Vérifiée',
+              prescriptionVerifiedBy: teamMember?.name || 'Magnone Biteye',
+            }
           : o,
       ),
     )
@@ -405,7 +448,7 @@ export function EspaceEquipePage({
             ? {
                 ...o,
                 prescriptionStatus: 'Vérifiée',
-                prescriptionVerifiedBy: 'Mangoné Bitéye',
+                prescriptionVerifiedBy: teamMember?.name || 'Magnone Biteye',
                 total: total + (o.reception === 'Livraison' ? 2000 : 0),
                 remainingAmount: Math.max(
                   0,
@@ -472,7 +515,7 @@ export function EspaceEquipePage({
               ...c,
               status: 'Rappelé',
               note,
-              recalledBy: 'Magnone Biteye',
+              recalledBy: teamMember?.name || 'Magnone Biteye',
               recalledAtLabel: 'Aujourd’hui à l’instant',
             }
           : c,
@@ -501,15 +544,23 @@ export function EspaceEquipePage({
   }
 
   // ==============================================================
-  // SCREEN 12 · CONNEXION ÉQUIPE (Figma 64:968)
+  // SCREEN 12 · CONNEXION ÉQUIPE (vérifiée côté serveur)
   // ==============================================================
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa] font-sans text-[15px] text-[#49556e]">
+        Vérification de votre session équipe…
+      </div>
+    )
+  }
+
   if (!isAuthenticated) {
     return (
       <div className="grid min-h-screen w-full grid-cols-1 bg-[#f8f9fa] lg:grid-cols-2">
         {/* Left Navy Visual Panel */}
         <div className="relative flex min-h-[340px] flex-col justify-between overflow-hidden bg-[#1b2a4a] px-[32px] py-[40px] text-white md:px-[64px] md:py-[56px]">
           <img
-            src="/assets/hero-collection.png"
+            src="/assets/hero-collection.webp"
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 size-full object-cover opacity-30 mix-blend-luminosity"
@@ -554,13 +605,13 @@ export function EspaceEquipePage({
 
         {/* Right Login Form Panel */}
         <div className="flex items-center justify-center px-[24px] py-[48px] md:px-[56px]">
-          <form onSubmit={handleLogin} className="w-full max-w-[400px] space-y-[20px]">
+          <form onSubmit={(e) => void handleLogin(e)} className="w-full max-w-[400px] space-y-[20px]">
             <div>
               <h2 className="font-serif text-[34px] font-bold leading-[1.15] text-[#1b2a4a]">
                 Connexion
               </h2>
               <p className="mt-[6px] font-sans text-[15.5px] text-[#49556e]">
-                Réservé à l’équipe de la boutique.
+                Accès sécurisé réservé à l’équipe de la boutique.
               </p>
             </div>
 
@@ -574,6 +625,8 @@ export function EspaceEquipePage({
               <input
                 id="equipe-phone"
                 type="tel"
+                autoComplete="username"
+                placeholder="77 000 00 00"
                 value={loginPhone}
                 onChange={(e) => setLoginPhone(e.target.value)}
                 className="h-[48px] w-full rounded-[8px] border-2 border-[#1b2a4a] bg-white px-[14px] font-sans text-[16px] text-[#1b2a4a] outline-none transition-colors focus:border-[#c5a059]"
@@ -582,17 +635,19 @@ export function EspaceEquipePage({
 
             <div className="space-y-[6px]">
               <label
-                htmlFor="equipe-code"
+                htmlFor="equipe-password"
                 className="block font-sans text-[14px] font-semibold text-[#1b2a4a]"
               >
-                Code d’accès
+                Mot de passe
               </label>
               <input
-                id="equipe-code"
+                id="equipe-password"
                 type="password"
-                value={loginCode}
-                onChange={(e) => setLoginCode(e.target.value)}
-                className="h-[48px] w-full rounded-[8px] border-2 border-[#1b2a4a] bg-white px-[14px] font-sans text-[16px] tracking-[2px] text-[#1b2a4a] outline-none transition-colors focus:border-[#c5a059]"
+                autoComplete="current-password"
+                placeholder="Mot de passe personnel"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                className="h-[48px] w-full rounded-[8px] border-2 border-[#1b2a4a] bg-white px-[14px] font-sans text-[16px] text-[#1b2a4a] outline-none transition-colors focus:border-[#c5a059]"
               />
             </div>
 
@@ -604,13 +659,14 @@ export function EspaceEquipePage({
 
             <button
               type="submit"
-              className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[16px] font-bold text-white shadow-[0_4px_10px_rgba(27,42,74,0.22)] transition-all hover:bg-[#24365c] active:scale-[0.99]"
+              disabled={loginLoading}
+              className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[16px] font-bold text-white shadow-[0_4px_10px_rgba(27,42,74,0.22)] transition-all hover:bg-[#24365c] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              Se connecter
+              {loginLoading ? 'Vérification en cours…' : 'Se connecter'}
             </button>
 
             <p className="font-sans text-[13px] text-[#49556e]">
-              Code oublié ? Demandez au gérant.
+              Mot de passe oublié ? Demandez au gérant Magnone Biteye.
             </p>
           </form>
         </div>
@@ -802,8 +858,8 @@ export function EspaceEquipePage({
         {/* Bottom Logged-in User & Boutique link */}
         <div className="space-y-[10px] border-t border-white/12 px-[6px] pt-[16px]">
           <div className="font-sans text-[12.5px] leading-[1.45] text-white/85">
-            <p>Connecté : Mangoné Bitéye,</p>
-            <p>opticien et gérant</p>
+            <p>Connecté : {teamMember?.name || 'Magnone Biteye'},</p>
+            <p>{teamMember?.role || 'opticien et gérant'}</p>
           </div>
           <div className="flex flex-col items-start gap-[6px]">
             <button

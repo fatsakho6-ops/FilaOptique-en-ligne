@@ -14,6 +14,7 @@ import {
   IconPhone,
   IconUpload,
 } from './EquipeIcons'
+import { ProtectedRxImage } from './ProtectedRxImage'
 
 export function EquipeOrdonnancesView({
   prescriptions,
@@ -167,7 +168,7 @@ export function EquipeOrdonnancesView({
                 className="group relative cursor-zoom-in overflow-hidden rounded-[8px]"
                 title="Cliquer pour agrandir ou réduire l’ordonnance"
               >
-                <img
+                <ProtectedRxImage
                   src={selected.photoUrl}
                   alt={`Ordonnance de ${selected.clientName}`}
                   className={`object-contain transition-all duration-200 ${
@@ -297,7 +298,7 @@ export function EquipeFaireDevisView({
     rx.recommendedLens,
   )
   const [lensPrice, setLensPrice] = useState(String(rx.defaultLensPrice))
-  const [delayLabel, setDelayLabel] = useState('48 h')
+  const [delayLabel, setDelayLabel] = useState('Selon la commande')
   const [channel, setChannel] = useState<'SMS' | 'WhatsApp'>('WhatsApp')
   const [message, setMessage] = useState(
     `Bonjour ${rx.clientName.split(' ')[0]}, j’ai bien lu votre ordonnance (OD ${rx.odSphere} · OG ${rx.ogSphere}). Je vous propose des verres ${rx.recommendedLens.toLowerCase()} avec antireflet, adaptés à votre vue.`,
@@ -403,7 +404,7 @@ export function EquipeFaireDevisView({
             </h2>
 
             <div className="mt-[12px] flex justify-center overflow-hidden rounded-[10px] border border-[#e6e8ec] bg-[#f8f9fa] p-[8px]">
-              <img
+              <ProtectedRxImage
                 src={rx.photoUrl}
                 alt={`Ordonnance de ${rx.clientName}`}
                 className="max-h-[168px] object-contain"
@@ -532,8 +533,8 @@ export function EquipeFaireDevisView({
                 <p className="font-sans text-[13px] font-semibold text-[#1b2a4a]">
                   Délai (lunettes de vue)
                 </p>
-                <div className="mt-[8px] flex gap-[8px]">
-                  {['48 h', '72 h'].map((d) => (
+                <div className="mt-[8px] flex flex-wrap gap-[8px]">
+                  {['Selon la commande', 'À confirmer'].map((d) => (
                     <button
                       key={d}
                       type="button"
@@ -846,7 +847,7 @@ export function EquipeAjouterModeleView({
   const [dimensions, setDimensions] = useState(editingProduct?.dimensions ?? '50 □ 20 – 145')
   const [inStock, setInStock] = useState(editingProduct ? editingProduct.inStock : true)
   const [photos, setPhotos] = useState<string[]>([
-    editingProduct?.image ?? '/assets/monture-carree-ecaille.png',
+    editingProduct?.image ?? '/assets/monture-carree-ecaille.webp',
     ...(editingProduct?.extraPhotos ?? []),
   ])
   const [activePhotoIdx, setActivePhotoIdx] = useState(0)
@@ -893,7 +894,7 @@ export function EquipeAjouterModeleView({
         price: parsedPrice,
         stock: parsedStock,
         inStock: parsedStock > 0 ? inStock : false,
-        image: photos[0] ?? '/assets/monture-carree-ecaille.png',
+        image: photos[0] ?? '/assets/monture-carree-ecaille.webp',
         extraPhotos: photos.slice(1),
       },
       Boolean(editingProduct),

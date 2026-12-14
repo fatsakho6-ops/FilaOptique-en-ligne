@@ -421,7 +421,7 @@ export function AccueilModals({
             <div className="grid grid-cols-1 gap-[12px] rounded-[12px] bg-[#f8f9fa] p-[16px] text-[14px] text-[#1b2a4a] sm:grid-cols-2">
               <div>
                 <p className="font-semibold">Livraison Dakar</p>
-                <p className="text-[#49556e]">2 000 FCFA · en 3 h max</p>
+                <p className="text-[#49556e]">2 000 FCFA · Le délai dépend de la commande</p>
               </div>
               <div>
                 <p className="font-semibold">Paiement accepté</p>
@@ -456,7 +456,7 @@ export function AccueilModals({
               <li>• Prix et stock affichés en direct sur chaque modèle</li>
               <li>• Essai miroir avec caméra ou photo + vérification de la taille</li>
               <li>• Ordonnance vérifiée par notre opticien avant montage</li>
-              <li>• Livraison à Dakar en 3 h max (2 000 FCFA) ou retrait à Pikine</li>
+              <li>• Livraison à Dakar (2 000 FCFA — le délai dépend de la commande) ou retrait à Pikine</li>
             </ul>
             <div className="flex flex-wrap gap-[12px] pt-[8px]">
               <a

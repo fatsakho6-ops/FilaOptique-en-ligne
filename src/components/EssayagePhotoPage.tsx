@@ -7,8 +7,6 @@ import {
 import {
   checkGeminiServerStatus,
   generatePhotorealisticAITryOn,
-  getSavedGeminiApiKey,
-  saveGeminiApiKey,
   type GeminiServerStatus,
 } from '../utils/geminiTryOn'
 import { getTryOnFrontPngUrl, preloadFrame360Views } from '../data/frame360Views'
@@ -119,13 +117,14 @@ export function EssayagePhotoPage({
   const [cameraStarting, setCameraStarting] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
 
-  // Server Gemini / OpenRouter try-on state
-  const [serverStatus, setServerStatus] = useState<GeminiServerStatus>({
+  // Server Gemini / OpenRouter try-on state (zero client-side API key)
+  const [, setServerStatus] = useState<GeminiServerStatus>({
     configured: false,
     sdk: '@google/genai',
     models: [],
   })
-  const [sessionApiKey] = useState<string>(() => getSavedGeminiApiKey())
+  const [aiPrivacyConsent, setAiPrivacyConsent] = useState(false)
+  const [consentWarning, setConsentWarning] = useState(false)
   const [isGenerating, setIsGenerating] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -242,8 +241,8 @@ export function EssayagePhotoPage({
 
   const defaultPortraitUrl =
     selectedFrame.category === 'Homme'
-      ? '/assets/essayage-demo-homme.jpg'
-      : '/assets/essayage-demo-portrait.png'
+      ? '/assets/essayage-demo-homme.webp'
+      : '/assets/essayage-demo-portrait.webp'
 
   const runTryOn = useCallback(
     async (
@@ -253,11 +252,14 @@ export function EssayagePhotoPage({
         openModalAfter?: boolean
       },
     ) => {
-      const cleanSessionKey = sessionApiKey.trim()
-
-      if (cleanSessionKey) {
-        saveGeminiApiKey(cleanSessionKey)
+      if (!aiPrivacyConsent) {
+        setConsentWarning(true)
+        setErrorMessage(
+          'Veuillez d’abord cocher votre accord ci-dessous avant d’envoyer votre photo au service d’essayage IA (elle n’est jamais conservée).',
+        )
+        return
       }
+      setConsentWarning(false)
 
       const cacheKey = frame.id
 
@@ -275,7 +277,6 @@ export function EssayagePhotoPage({
         let finalImageDataUrl: string | null = null
         try {
           const { imageDataUrl } = await generatePhotorealisticAITryOn({
-            apiKey: serverStatus.configured ? undefined : cleanSessionKey || undefined,
             userFaceDataUrl: sourcePhoto,
             frame,
           })
@@ -326,8 +327,7 @@ export function EssayagePhotoPage({
       }
     },
     [
-      serverStatus.configured,
-      sessionApiKey,
+      aiPrivacyConsent,
       userPhotoDataUrl,
       defaultPortraitUrl,
       onOpenResultModal,
@@ -906,10 +906,11 @@ export function EssayagePhotoPage({
                     }`}
                   >
                     <img
-                      src={`/images/montures/${frame.id}.png`}
+                      src={`/images/montures/${frame.id}.webp`}
                       alt={frame.name}
                       width={64}
                       height={40}
+                      loading="lazy"
                       decoding="async"
                       style={{ imageRendering: '-webkit-optimize-contrast' }}
                       className="h-[40px] w-[64px] object-contain transition-all duration-200"
@@ -919,6 +920,36 @@ export function EssayagePhotoPage({
               })}
             </div>
           </div>
+
+          {/* Consentement vie privée explicite avant tout envoi de photo à l'IA (OpenRouter / Gemini) */}
+          <label
+            className={`flex w-full cursor-pointer items-start gap-[10px] rounded-[12px] border p-[14px] transition-colors ${
+              consentWarning
+                ? 'border-[#b42318] bg-[#fef3f2]'
+                : aiPrivacyConsent
+                  ? 'border-[#6b8e78] bg-[#f4f8f5]'
+                  : 'border-[#cbd5e1] bg-[#f8f9fa]'
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={aiPrivacyConsent}
+              onChange={(e) => {
+                const checked = e.target.checked
+                setAiPrivacyConsent(checked)
+                if (checked) {
+                  setConsentWarning(false)
+                  setErrorMessage(null)
+                }
+              }}
+              className="mt-[3px] size-[18px] shrink-0 cursor-pointer accent-[#1b2a4a]"
+            />
+            <span className="font-sans text-[12.5px] leading-[1.45] text-[#1b2a4a]">
+              <strong>Accord confidentialité :</strong> j’accepte que ma photo soit transmise
+              temporairement au service d’IA (OpenRouter / Gemini) uniquement pour afficher cet
+              essayage. <strong>Ma photo n’est ni conservée ni stockée.</strong>
+            </span>
+          </label>
 
           {/* Bloc beige exact Figma (783:5351) */}
           <div className="w-full rounded-[12px] bg-[#f3ecde] p-[16px]">

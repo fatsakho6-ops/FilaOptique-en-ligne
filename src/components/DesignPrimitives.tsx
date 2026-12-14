@@ -63,6 +63,7 @@ export function BadgeSurCommande({ label = 'Sur commande' }: { label?: string })
       <img
         src="/assets/badge-point-commande.svg"
         alt=""
+        aria-hidden="true"
         className="block shrink-0"
       />
       <span className="font-sans text-[13px] font-semibold leading-[1.4] text-[#7a5c1e] whitespace-nowrap">

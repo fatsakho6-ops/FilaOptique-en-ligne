@@ -1,10 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { list, put } from '@vercel/blob'
+import { encryptRxBuffer, setSecureCors, verifyTeamRequest } from './_lib/teamAuth.js'
 
-const BLOB_PATHNAME = 'fila-optique-live-sync.json'
+const BLOB_PATHNAME = 'fila-optique-live-sync-v2.json'
 
 interface SyncRecord {
   id: string
+  clientToken?: string
   [key: string]: unknown
 }
 
@@ -32,15 +34,8 @@ let memoryFallbackState: BoutiqueSyncState = { ...EMPTY_STATE }
 
 type VercelReq = IncomingMessage & { body?: unknown }
 
-function setCors(res: ServerResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
-  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
-}
-
-function sendJson(res: ServerResponse, statusCode: number, payload: unknown) {
-  setCors(res)
+function sendJson(req: IncomingMessage, res: ServerResponse, statusCode: number, payload: unknown) {
+  setSecureCors(req, res)
   res.statusCode = statusCode
   res.setHeader('Content-Type', 'application/json; charset=utf-8')
   res.end(JSON.stringify(payload))
@@ -54,8 +49,15 @@ async function readBody(req: VercelReq): Promise<Record<string, unknown>> {
     return JSON.parse(req.body) as Record<string, unknown>
   }
   const chunks: Buffer[] = []
+  let total = 0
+  const maxBytes = 6 * 1024 * 1024
   for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk))
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)
+    total += buf.length
+    if (total > maxBytes) {
+      throw new Error('Fichier trop volumineux.')
+    }
+    chunks.push(buf)
   }
   const raw = Buffer.concat(chunks).toString('utf8')
   return raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
@@ -111,7 +113,7 @@ function upsertFront(listItems: SyncRecord[], item: SyncRecord, maxItems = 40): 
 
 export default async function handler(req: VercelReq, res: ServerResponse) {
   if (req.method === 'OPTIONS') {
-    setCors(res)
+    setSecureCors(req, res)
     res.statusCode = 204
     res.end()
     return
@@ -119,56 +121,128 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
 
   try {
     if (req.method === 'GET') {
-      const state = await loadState()
-      sendJson(res, 200, state)
+      const reqUrl = new URL(req.url || '/', 'https://fila-optique-en-ligne.vercel.app')
+      const clientToken = (reqUrl.searchParams.get('clientToken') || '').trim()
+
+      // 1. Requête authentifiée équipe (opticien / gérant uniquement) -> renvoie tout l'espace équipe
+      const teamMember = verifyTeamRequest(req)
+      if (teamMember) {
+        const state = await loadState()
+        sendJson(req, res, 200, state)
+        return
+      }
+
+      // 2. Client authentifié par son jeton privé de dossier -> renvoie UNIQUEMENT sa propre proforma
+      if (clientToken && clientToken.length >= 16) {
+        const state = await loadState()
+        const matched =
+          state.proformas.find((p) => p.clientToken === clientToken) ??
+          (state.activeClientProforma?.clientToken === clientToken
+            ? state.activeClientProforma
+            : null)
+        sendJson(req, res, 200, { activeClientProforma: matched })
+        return
+      }
+
+      // 3. Toute autre lecture non authentifiée est strictement refusée (401)
+      sendJson(req, res, 401, {
+        error: 'Accès protégé. Connectez-vous à l’espace équipe pour consulter les commandes et ordonnances.',
+      })
       return
     }
 
     if (req.method !== 'POST') {
-      sendJson(res, 405, { error: 'Méthode non autorisée.' })
+      sendJson(req, res, 405, { error: 'Méthode non autorisée.' })
       return
     }
 
     const body = await readBody(req)
     const action = typeof body.action === 'string' ? body.action : ''
 
+    // =========================================================================
+    // ACTIONS RÉSERVÉES À L'ÉQUIPE CONNECTÉE (Vérification serveur obligatoire)
+    // =========================================================================
+    if (action === 'update-order-status' || action === 'send-proforma' || action === 'reset-all') {
+      const teamMember = verifyTeamRequest(req)
+      if (!teamMember) {
+        sendJson(req, res, 401, {
+          error: 'Action réservée à l’équipe connectée.',
+        })
+        return
+      }
+
+      if (action === 'reset-all') {
+        const fresh: BoutiqueSyncState = {
+          updatedAt: Date.now(),
+          orders: [],
+          prescriptions: [],
+          callbacks: [],
+          notifications: [],
+          proformas: [],
+          activeClientProforma: null,
+        }
+        await saveState(fresh)
+        sendJson(req, res, 200, { ok: true, updatedAt: fresh.updatedAt })
+        return
+      }
+
+      const state = await loadState()
+
+      if (action === 'update-order-status' && typeof body.orderId === 'string' && typeof body.status === 'string') {
+        state.orders = state.orders.map((o) =>
+          o.id === body.orderId ? { ...o, status: body.status } : o,
+        )
+        await saveState(state)
+        sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
+        return
+      }
+
+      if (action === 'send-proforma' && body.proforma && typeof body.proforma === 'object') {
+        const pf = body.proforma as SyncRecord
+        // Rattacher le clientToken de l'ordonnance correspondante pour que seul ce client voie sa proforma
+        if (!pf.clientToken && typeof pf.orderId === 'string') {
+          const matchingRx = state.prescriptions.find((r) => r.orderId === pf.orderId)
+          if (matchingRx?.clientToken) {
+            pf.clientToken = matchingRx.clientToken
+          }
+        }
+        state.activeClientProforma = pf
+        state.proformas = upsertFront(state.proformas, pf)
+        await saveState(state)
+        sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
+        return
+      }
+    }
+
+    // =========================================================================
+    // ACTIONS PUBLIQUES CLIENT (Écriture seule — ne retourne aucune donnée d'autres clients)
+    // =========================================================================
     if (action === 'upload-rx-photo' && typeof body.dataUrl === 'string') {
       const match = body.dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/)
       if (!match) {
-        sendJson(res, 400, { error: 'Format de photo d’ordonnance invalide.' })
+        sendJson(req, res, 400, { error: 'Format de photo d’ordonnance invalide.' })
         return
       }
-      const mimeType = match[1]
-      const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg'
-      const fileBuf = Buffer.from(match[2], 'base64')
+      const rawBuf = Buffer.from(match[2], 'base64')
+      const encryptedBuf = encryptRxBuffer(rawBuf)
+      const privatePath = `rx-private/rx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.enc`
 
       if (!process.env.BLOB_READ_WRITE_TOKEN) {
-        // Local dev fallback: return the compressed Data URL directly
-        sendJson(res, 200, { ok: true, url: body.dataUrl })
+        sendJson(req, res, 200, { ok: true, privateUrl: body.dataUrl })
         return
       }
 
-      const uploaded = await put(`rx-photos/rx-${Date.now()}.${ext}`, fileBuf, {
+      await put(privatePath, encryptedBuf, {
         access: 'public',
-        contentType: mimeType,
-        addRandomSuffix: true,
+        contentType: 'application/octet-stream',
+        addRandomSuffix: false,
       })
-      sendJson(res, 200, { ok: true, url: uploaded.url })
-      return
-    }
 
-    if (action === 'reset-all') {
-      const fresh: BoutiqueSyncState = {
-        updatedAt: Date.now(),
-        orders: [],
-        prescriptions: [],
-        callbacks: [],
-        notifications: [],
-        proformas: [],
-        activeClientProforma: null,
-      }
-      await saveState(fresh)
-      sendJson(res, 200, { ok: true, updatedAt: fresh.updatedAt })
+      // Retourne UNIQUEMENT l'endpoint proxy authentifié /api/rx-photo?id=... (illisible sans session équipe)
+      sendJson(req, res, 200, {
+        ok: true,
+        privateUrl: `/api/rx-photo?id=${encodeURIComponent(privatePath)}`,
+      })
       return
     }
 
@@ -180,7 +254,7 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      sendJson(res, 200, { ok: true, updatedAt: state.updatedAt })
+      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
       return
     }
 
@@ -190,7 +264,7 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      sendJson(res, 200, { ok: true, updatedAt: state.updatedAt })
+      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
       return
     }
 
@@ -200,31 +274,13 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      sendJson(res, 200, { ok: true, updatedAt: state.updatedAt })
+      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
       return
     }
 
-    if (action === 'update-order-status' && typeof body.orderId === 'string' && typeof body.status === 'string') {
-      state.orders = state.orders.map((o) =>
-        o.id === body.orderId ? { ...o, status: body.status } : o,
-      )
-      await saveState(state)
-      sendJson(res, 200, { ok: true, updatedAt: state.updatedAt })
-      return
-    }
-
-    if (action === 'send-proforma' && body.proforma && typeof body.proforma === 'object') {
-      const pf = body.proforma as SyncRecord
-      state.activeClientProforma = pf
-      state.proformas = upsertFront(state.proformas, pf)
-      await saveState(state)
-      sendJson(res, 200, { ok: true, updatedAt: state.updatedAt })
-      return
-    }
-
-    sendJson(res, 400, { error: 'Action de synchronisation inconnue.' })
+    sendJson(req, res, 400, { error: 'Action de synchronisation inconnue.' })
   } catch (err: unknown) {
-    sendJson(res, 500, {
+    sendJson(req, res, 500, {
       error: err instanceof Error ? err.message : 'Erreur serveur de synchronisation.',
     })
   }

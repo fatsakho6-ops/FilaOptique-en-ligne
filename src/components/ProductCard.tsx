@@ -45,8 +45,8 @@ export function ProductCard({
           <div className="pointer-events-none absolute inset-0 overflow-hidden">
             <img
               src={hdCardSrc}
-              srcSet={`${hdCardSrc} 1x, ${hdCardSrc} 2x`}
               alt={frame.name}
+              loading="lazy"
               decoding="async"
               className="absolute top-0 left-[-6.53%] h-[119.05%] w-[113.06%] max-w-none transition-transform duration-300 group-hover:scale-[1.03]"
             />
@@ -54,8 +54,8 @@ export function ProductCard({
         ) : useContain ? (
           <img
             src={hdCardSrc}
-            srcSet={`${hdCardSrc} 1x, ${hdCardSrc} 2x`}
             alt={frame.name}
+            loading="lazy"
             decoding="async"
             style={{ imageRendering: 'high-quality' as React.CSSProperties['imageRendering'] }}
             className="pointer-events-none absolute inset-0 size-full object-contain p-2 transition-transform duration-300 group-hover:scale-[1.03]"
@@ -63,8 +63,8 @@ export function ProductCard({
         ) : (
           <img
             src={hdCardSrc}
-            srcSet={`${hdCardSrc} 1x, ${hdCardSrc} 2x`}
             alt={frame.name}
+            loading="lazy"
             decoding="async"
             className="pointer-events-none absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />

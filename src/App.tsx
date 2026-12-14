@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import {
   ALL_FRAMES,
   BRANDS,
@@ -22,29 +22,8 @@ import {
 import { ProductCard } from './components/ProductCard'
 import { AccueilModals, type ModalKind } from './components/AccueilModals'
 import { BoutiqueFooter } from './components/BoutiqueFooter'
-import {
-  CataloguePage,
-  INITIAL_CATALOG_STATE,
-  type CatalogGender,
-  type CatalogState,
-} from './components/CataloguePage'
-import { FicheProduitPage } from './components/FicheProduitPage'
-import { Vue360Page } from './components/Vue360Page'
-import { StudioPhotosModal } from './components/StudioPhotosModal'
-import { EssayagePhotoPage } from './components/EssayagePhotoPage'
-import { MonOrdonnancePage } from './components/MonOrdonnancePage'
-import { MonPanierPage } from './components/MonPanierPage'
-import { CommandePage } from './components/CommandePage'
-import { ConfirmationEtSuiviPage } from './components/ConfirmationEtSuiviPage'
-import {
-  FactureProformaPage,
-  MonDevisPage,
-  OrdonnanceEnvoyeePage,
-  VerifierOrdonnancePage,
-  type PrescriptionFlowData,
-} from './components/OrdonnanceDevisFlowPages'
-import { EtreRappelePage, GuideDesVerresPage } from './components/GuideEtRappelPages'
-import { EspaceEquipePage } from './components/equipe/EspaceEquipePage'
+import type { CatalogGender, CatalogState } from './components/CataloguePage'
+import type { PrescriptionFlowData } from './components/OrdonnanceDevisFlowPages'
 import {
   MobileBottomNavBar,
   MobileHeaderBar,
@@ -61,11 +40,93 @@ import {
   type ProformaInvoiceData,
 } from './data/proformaTypes'
 import {
-  fetchLiveBoutiqueSync,
+  cleanLegacyTestLocalStorage,
+  fetchClientOwnProforma,
   syncClientCallbackToTeam,
   syncClientOrderToTeam,
   syncClientPrescriptionToTeam,
 } from './utils/boutiqueSync'
+
+// Découpage du bundle JS par route (React.lazy) — l'Espace équipe est 100 % séparé du site client
+const CataloguePage = lazy(() =>
+  import('./components/CataloguePage').then((m) => ({ default: m.CataloguePage })),
+)
+const FicheProduitPage = lazy(() =>
+  import('./components/FicheProduitPage').then((m) => ({ default: m.FicheProduitPage })),
+)
+const Vue360Page = lazy(() =>
+  import('./components/Vue360Page').then((m) => ({ default: m.Vue360Page })),
+)
+const StudioPhotosModal = lazy(() =>
+  import('./components/StudioPhotosModal').then((m) => ({ default: m.StudioPhotosModal })),
+)
+const EssayagePhotoPage = lazy(() =>
+  import('./components/EssayagePhotoPage').then((m) => ({ default: m.EssayagePhotoPage })),
+)
+const MonOrdonnancePage = lazy(() =>
+  import('./components/MonOrdonnancePage').then((m) => ({ default: m.MonOrdonnancePage })),
+)
+const MonPanierPage = lazy(() =>
+  import('./components/MonPanierPage').then((m) => ({ default: m.MonPanierPage })),
+)
+const CommandePage = lazy(() =>
+  import('./components/CommandePage').then((m) => ({ default: m.CommandePage })),
+)
+const ConfirmationEtSuiviPage = lazy(() =>
+  import('./components/ConfirmationEtSuiviPage').then((m) => ({
+    default: m.ConfirmationEtSuiviPage,
+  })),
+)
+const FactureProformaPage = lazy(() =>
+  import('./components/OrdonnanceDevisFlowPages').then((m) => ({
+    default: m.FactureProformaPage,
+  })),
+)
+const MonDevisPage = lazy(() =>
+  import('./components/OrdonnanceDevisFlowPages').then((m) => ({ default: m.MonDevisPage })),
+)
+const OrdonnanceEnvoyeePage = lazy(() =>
+  import('./components/OrdonnanceDevisFlowPages').then((m) => ({
+    default: m.OrdonnanceEnvoyeePage,
+  })),
+)
+const VerifierOrdonnancePage = lazy(() =>
+  import('./components/OrdonnanceDevisFlowPages').then((m) => ({
+    default: m.VerifierOrdonnancePage,
+  })),
+)
+const EtreRappelePage = lazy(() =>
+  import('./components/GuideEtRappelPages').then((m) => ({ default: m.EtreRappelePage })),
+)
+const GuideDesVerresPage = lazy(() =>
+  import('./components/GuideEtRappelPages').then((m) => ({ default: m.GuideDesVerresPage })),
+)
+const EspaceEquipePage = lazy(() =>
+  import('./components/equipe/EspaceEquipePage').then((m) => ({ default: m.EspaceEquipePage })),
+)
+const NotFoundPage = lazy(() =>
+  import('./components/NotFoundPage').then((m) => ({ default: m.NotFoundPage })),
+)
+
+const DEFAULT_CATALOG_STATE: CatalogState = {
+  category: 'all',
+  price: 'all',
+  availability: 'all',
+  brand: null,
+  sort: 'selection',
+}
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[55vh] w-full items-center justify-center px-[20px] py-[48px] font-sans text-[14.5px] font-medium text-[#475569]"
+    >
+      Chargement de la page…
+    </div>
+  )
+}
 
 type PageView =
   | { kind: 'accueil' }
@@ -86,6 +147,7 @@ type PageView =
   | { kind: 'confirmation' }
   | { kind: 'suivi' }
   | { kind: 'equipe' }
+  | { kind: 'not-found'; path: string }
 
 const IS_AGENT_BUILD = import.meta.env.VITE_APP_MODE === 'agent'
 const DEFAULT_TRYON_FRAME = WOMEN_CATALOG_FRAMES[2] // Cartier carrée (matches Figma 783:4666)
@@ -119,88 +181,156 @@ function createDefaultOrder(): PlacedOrder {
   }
 }
 
-function getPageFromHash(): PageView {
-  if (typeof window !== 'undefined') {
-    const hash = window.location.hash
-    if (hash === '#/catalogue/femme') return { kind: 'catalogue-femme' }
-    if (hash === '#/catalogue/homme') return { kind: 'catalogue-homme' }
-    if (hash.startsWith('#/produit/')) {
-      const rest = hash.slice('#/produit/'.length)
-      if (rest.endsWith('/360')) {
-        const frameId = decodeURIComponent(rest.slice(0, -'/360'.length))
-        if (findFrameById(frameId)) {
-          return { kind: 'produit-360', frameId }
-        }
-      }
-      const frameId = decodeURIComponent(rest)
-      if (findFrameById(frameId)) {
-        return { kind: 'produit', frameId }
-      }
-    }
-    if (hash === '#/essayage') {
-      return { kind: 'essayage', frameId: DEFAULT_TRYON_FRAME.id }
-    }
-    if (hash.startsWith('#/essayage/')) {
-      const raw = hash.slice('#/essayage/'.length).split('?')[0]
-      const frameId = decodeURIComponent(raw)
-      return {
-        kind: 'essayage',
-        frameId: findFrameById(frameId)?.id ?? DEFAULT_TRYON_FRAME.id,
-      }
-    }
-    if (hash === '#/ordonnance') {
-      return { kind: 'ordonnance' }
-    }
-    if (hash === '#/ordonnance/verifier') return { kind: 'ordonnance-verifier' }
-    if (hash === '#/ordonnance/envoyee') return { kind: 'ordonnance-envoyee' }
-    if (hash.startsWith('#/ordonnance/')) {
-      const frameId = decodeURIComponent(hash.slice('#/ordonnance/'.length))
-      return {
-        kind: 'ordonnance',
-        frameId: findFrameById(frameId)?.id,
-      }
-    }
-    if (hash === '#/devis') return { kind: 'devis' }
-    if (hash === '#/facture-proforma') return { kind: 'facture-proforma' }
-    if (hash === '#/guide-des-verres') return { kind: 'guide-verres' }
-    if (hash === '#/rappel') return { kind: 'rappel' }
-    if (hash === '#/panier') return { kind: 'panier' }
-    if (hash === '#/commande') return { kind: 'commande' }
-    if (hash === '#/confirmation') return { kind: 'confirmation' }
-    if (hash === '#/suivi') return { kind: 'suivi' }
-    if (hash === '#/equipe' || hash.startsWith('#/equipe/')) return { kind: 'equipe' }
-  }
-  return IS_AGENT_BUILD ? { kind: 'equipe' } : { kind: 'accueil' }
+function normalizeRoutePath(raw: string): string {
+  const withoutQuery = raw.split('?')[0].split('#')[0]
+  if (!withoutQuery || withoutQuery === '/') return '/'
+  const withLeadingSlash = withoutQuery.startsWith('/') ? withoutQuery : `/${withoutQuery}`
+  return withLeadingSlash.length > 1 ? withLeadingSlash.replace(/\/+$/, '') : '/'
 }
 
-function pageToHash(target: PageView): string {
-  if (target.kind === 'catalogue-femme') return '#/catalogue/femme'
-  if (target.kind === 'catalogue-homme') return '#/catalogue/homme'
-  if (target.kind === 'produit') return `#/produit/${encodeURIComponent(target.frameId)}`
-  if (target.kind === 'produit-360') return `#/produit/${encodeURIComponent(target.frameId)}/360`
-  if (target.kind === 'essayage') return `#/essayage/${encodeURIComponent(target.frameId)}`
-  if (target.kind === 'ordonnance') {
-    return target.frameId ? `#/ordonnance/${encodeURIComponent(target.frameId)}` : '#/ordonnance'
+function parseRoutePath(rawPath: string): PageView {
+  const p = normalizeRoutePath(rawPath)
+  if (p === '/') {
+    return IS_AGENT_BUILD ? { kind: 'equipe' } : { kind: 'accueil' }
   }
-  if (target.kind === 'ordonnance-verifier') return '#/ordonnance/verifier'
-  if (target.kind === 'ordonnance-envoyee') return '#/ordonnance/envoyee'
-  if (target.kind === 'devis') return '#/devis'
-  if (target.kind === 'facture-proforma') return '#/facture-proforma'
-  if (target.kind === 'guide-verres') return '#/guide-des-verres'
-  if (target.kind === 'rappel') return '#/rappel'
-  if (target.kind === 'panier') return '#/panier'
-  if (target.kind === 'commande') return '#/commande'
-  if (target.kind === 'confirmation') return '#/confirmation'
-  if (target.kind === 'suivi') return '#/suivi'
-  if (target.kind === 'equipe') return '#/equipe'
-  return '#/'
+  if (p === '/catalogue/femme') return { kind: 'catalogue-femme' }
+  if (p === '/catalogue/homme') return { kind: 'catalogue-homme' }
+  if (p.startsWith('/produit/')) {
+    const rest = p.slice('/produit/'.length)
+    if (rest.endsWith('/360')) {
+      const frameId = decodeURIComponent(rest.slice(0, -'/360'.length))
+      if (findFrameById(frameId)) {
+        return { kind: 'produit-360', frameId }
+      }
+      return { kind: 'not-found', path: p }
+    }
+    const frameId = decodeURIComponent(rest)
+    if (findFrameById(frameId)) {
+      return { kind: 'produit', frameId }
+    }
+    return { kind: 'not-found', path: p }
+  }
+  if (p === '/essayage') {
+    return { kind: 'essayage', frameId: DEFAULT_TRYON_FRAME.id }
+  }
+  if (p.startsWith('/essayage/')) {
+    const frameId = decodeURIComponent(p.slice('/essayage/'.length))
+    return {
+      kind: 'essayage',
+      frameId: findFrameById(frameId)?.id ?? DEFAULT_TRYON_FRAME.id,
+    }
+  }
+  if (p === '/ordonnance') return { kind: 'ordonnance' }
+  if (p === '/ordonnance/verifier') return { kind: 'ordonnance-verifier' }
+  if (p === '/ordonnance/envoyee') return { kind: 'ordonnance-envoyee' }
+  if (p.startsWith('/ordonnance/')) {
+    const frameId = decodeURIComponent(p.slice('/ordonnance/'.length))
+    if (findFrameById(frameId)) {
+      return { kind: 'ordonnance', frameId }
+    }
+    return { kind: 'not-found', path: p }
+  }
+  if (p === '/devis') return { kind: 'devis' }
+  if (p === '/facture-proforma') return { kind: 'facture-proforma' }
+  if (p === '/guide-des-verres') return { kind: 'guide-verres' }
+  if (p === '/rappel') return { kind: 'rappel' }
+  if (p === '/panier') return { kind: 'panier' }
+  if (p === '/commande') return { kind: 'commande' }
+  if (p === '/confirmation') return { kind: 'confirmation' }
+  if (p === '/suivi') return { kind: 'suivi' }
+  if (p === '/equipe' || p.startsWith('/equipe/')) return { kind: 'equipe' }
+
+  return { kind: 'not-found', path: p }
+}
+
+function getPageFromLocation(): PageView {
+  if (typeof window === 'undefined') {
+    return IS_AGENT_BUILD ? { kind: 'equipe' } : { kind: 'accueil' }
+  }
+  // Redirection douce des anciens liens en #/... vers de vraies URLs propres
+  const hash = window.location.hash
+  if (hash && hash.startsWith('#/')) {
+    const upgradedPath = normalizeRoutePath(hash.slice(1))
+    window.history.replaceState(null, '', upgradedPath)
+    return parseRoutePath(upgradedPath)
+  }
+  return parseRoutePath(window.location.pathname)
+}
+
+function pageToPath(target: PageView): string {
+  if (target.kind === 'catalogue-femme') return '/catalogue/femme'
+  if (target.kind === 'catalogue-homme') return '/catalogue/homme'
+  if (target.kind === 'produit') return `/produit/${encodeURIComponent(target.frameId)}`
+  if (target.kind === 'produit-360') return `/produit/${encodeURIComponent(target.frameId)}/360`
+  if (target.kind === 'essayage') return `/essayage/${encodeURIComponent(target.frameId)}`
+  if (target.kind === 'ordonnance') {
+    return target.frameId ? `/ordonnance/${encodeURIComponent(target.frameId)}` : '/ordonnance'
+  }
+  if (target.kind === 'ordonnance-verifier') return '/ordonnance/verifier'
+  if (target.kind === 'ordonnance-envoyee') return '/ordonnance/envoyee'
+  if (target.kind === 'devis') return '/devis'
+  if (target.kind === 'facture-proforma') return '/facture-proforma'
+  if (target.kind === 'guide-verres') return '/guide-des-verres'
+  if (target.kind === 'rappel') return '/rappel'
+  if (target.kind === 'panier') return '/panier'
+  if (target.kind === 'commande') return '/commande'
+  if (target.kind === 'confirmation') return '/confirmation'
+  if (target.kind === 'suivi') return '/suivi'
+  if (target.kind === 'equipe') return '/equipe'
+  if (target.kind === 'not-found') return target.path || '/404'
+  return '/'
+}
+
+function getDocumentTitleForPage(target: PageView): string {
+  switch (target.kind) {
+    case 'accueil':
+      return 'Fila Optique — Votre opticien à Pikine, Dakar'
+    case 'catalogue-femme':
+      return 'Catalogue Femme · Fila Optique'
+    case 'catalogue-homme':
+      return 'Catalogue Homme · Fila Optique'
+    case 'produit': {
+      const f = findFrameById(target.frameId)
+      return f ? `${f.name} (${f.price}) · Fila Optique` : 'Monture · Fila Optique'
+    }
+    case 'produit-360': {
+      const f = findFrameById(target.frameId)
+      return f ? `Vue 360° ${f.name} · Fila Optique` : 'Vue 360° · Fila Optique'
+    }
+    case 'essayage':
+      return 'Essayage virtuel avec votre photo · Fila Optique'
+    case 'ordonnance':
+    case 'ordonnance-verifier':
+    case 'ordonnance-envoyee':
+      return 'Envoyer mon ordonnance · Fila Optique'
+    case 'devis':
+      return 'Mon devis optique · Fila Optique'
+    case 'facture-proforma':
+      return 'Ma facture proforma · Fila Optique'
+    case 'guide-verres':
+      return 'Guide des verres · Fila Optique'
+    case 'rappel':
+      return 'Être rappelé par un opticien · Fila Optique'
+    case 'panier':
+      return 'Mon panier · Fila Optique'
+    case 'commande':
+      return 'Finaliser ma commande · Fila Optique'
+    case 'confirmation':
+      return 'Commande confirmée · Fila Optique'
+    case 'suivi':
+      return 'Suivi de commande · Fila Optique'
+    case 'equipe':
+      return 'Espace équipe · Fila Optique'
+    case 'not-found':
+      return 'Page introuvable (404) · Fila Optique'
+  }
 }
 
 export default function App() {
-  const [page, setPage] = useState<PageView>(getPageFromHash)
+  const [page, setPage] = useState<PageView>(getPageFromLocation)
   const [searchQuery, setSearchQuery] = useState('')
-  const [womenCatalog, setWomenCatalog] = useState<CatalogState>(INITIAL_CATALOG_STATE)
-  const [menCatalog, setMenCatalog] = useState<CatalogState>(INITIAL_CATALOG_STATE)
+  const [womenCatalog, setWomenCatalog] = useState<CatalogState>(DEFAULT_CATALOG_STATE)
+  const [menCatalog, setMenCatalog] = useState<CatalogState>(DEFAULT_CATALOG_STATE)
   const [favorites, setFavorites] = useState<Record<string, boolean>>({})
   const [cartLineItems, setCartLineItems] = useState<CartLineItem[]>([])
   const [lastOrder, setLastOrder] = useState<PlacedOrder>(createDefaultOrder)
@@ -232,23 +362,29 @@ export default function App() {
   }, [quickAddToast])
 
   useEffect(() => {
+    cleanLegacyTestLocalStorage()
     void initCustomFrameAssets()
   }, [])
 
-  // Synchronise en temps réel les factures proforma / définitives envoyées par l'Espace Agent
+  // Met à jour dynamiquement le titre de l'onglet selon la page affichée
+  useEffect(() => {
+    document.title = getDocumentTitleForPage(page)
+  }, [page])
+
+  // Synchronise uniquement la facture proforma personnelle du client (via jeton privé)
   useEffect(() => {
     if (IS_AGENT_BUILD) return
     let cancelled = false
     const pullClientSync = () => {
-      void fetchLiveBoutiqueSync().then((synced) => {
+      void fetchClientOwnProforma().then((proforma) => {
         if (cancelled) return
-        if (synced.activeClientProforma) {
-          setActiveClientProforma(synced.activeClientProforma)
+        if (proforma) {
+          setActiveClientProforma(proforma)
         }
       })
     }
     pullClientSync()
-    const id = window.setInterval(pullClientSync, 4000)
+    const id = window.setInterval(pullClientSync, 6000)
     return () => {
       cancelled = true
       window.clearInterval(id)
@@ -256,18 +392,22 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const onHashChange = () => {
-      setPage(getPageFromHash())
+    const onLocationChange = () => {
+      setPage(getPageFromLocation())
     }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    window.addEventListener('popstate', onLocationChange)
+    window.addEventListener('hashchange', onLocationChange)
+    return () => {
+      window.removeEventListener('popstate', onLocationChange)
+      window.removeEventListener('hashchange', onLocationChange)
+    }
   }, [])
 
   const navigateTo = (target: PageView, scrollToId?: string) => {
     setPage(target)
-    const targetHash = pageToHash(target)
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash)
+    const targetPath = pageToPath(target)
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath)
     }
 
     requestAnimationFrame(() => {
@@ -284,7 +424,7 @@ export default function App() {
 
   const openCatalog = (gender: CatalogGender, overrides?: Partial<CatalogState>) => {
     const nextState: CatalogState = {
-      ...INITIAL_CATALOG_STATE,
+      ...DEFAULT_CATALOG_STATE,
       ...overrides,
     }
     if (gender === 'femme') {
@@ -448,34 +588,36 @@ export default function App() {
 
   if (page.kind === 'equipe') {
     return (
-      <EspaceEquipePage
-        onReturnToBoutique={() => {
-          if (IS_AGENT_BUILD && typeof window !== 'undefined') {
-            window.open('https://fila-optique-en-ligne.vercel.app/#/', '_blank', 'noopener,noreferrer')
-            return
-          }
-          navigateTo({ kind: 'accueil' })
-        }}
-        onPreviewClientTracking={() => navigateTo({ kind: 'suivi' })}
-        onPreviewClientUpload={() => navigateTo({ kind: 'ordonnance' })}
-        onPreviewClientDevis={() => navigateTo({ kind: 'devis' })}
-        onPreviewClientProforma={() => navigateTo({ kind: 'facture-proforma' })}
-        onPreviewClientCallback={() => navigateTo({ kind: 'rappel' })}
-        onSendProformaToClient={(proforma) => {
-          setActiveClientProforma(proforma)
-          setPrescriptionFlow((prev) => ({
-            ...prev,
-            fullName: `${proforma.firstName} ${proforma.lastName}`.trim() || prev.fullName,
-            phone: proforma.phone || prev.phone,
-            proformaNumber: proforma.proformaNumber,
-            lensPrice:
-              (proforma.odPrice || 0) +
-                (proforma.ogPrice || 0) +
-                (proforma.correctionType === 'progressif' ? proforma.additionPrice || 0 : 0) ||
-              prev.lensPrice,
-          }))
-        }}
-      />
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <EspaceEquipePage
+          onReturnToBoutique={() => {
+            if (IS_AGENT_BUILD && typeof window !== 'undefined') {
+              window.open('https://fila-optique-en-ligne.vercel.app/', '_blank', 'noopener,noreferrer')
+              return
+            }
+            navigateTo({ kind: 'accueil' })
+          }}
+          onPreviewClientTracking={() => navigateTo({ kind: 'suivi' })}
+          onPreviewClientUpload={() => navigateTo({ kind: 'ordonnance' })}
+          onPreviewClientDevis={() => navigateTo({ kind: 'devis' })}
+          onPreviewClientProforma={() => navigateTo({ kind: 'facture-proforma' })}
+          onPreviewClientCallback={() => navigateTo({ kind: 'rappel' })}
+          onSendProformaToClient={(proforma) => {
+            setActiveClientProforma(proforma)
+            setPrescriptionFlow((prev) => ({
+              ...prev,
+              fullName: `${proforma.firstName} ${proforma.lastName}`.trim() || prev.fullName,
+              phone: proforma.phone || prev.phone,
+              proformaNumber: proforma.proformaNumber,
+              lensPrice:
+                (proforma.odPrice || 0) +
+                  (proforma.ogPrice || 0) +
+                  (proforma.correctionType === 'progressif' ? proforma.additionPrice || 0 : 0) ||
+                prev.lensPrice,
+            }))
+          }}
+        />
+      </Suspense>
     )
   }
 
@@ -580,7 +722,7 @@ export default function App() {
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">•</span>
                 <span className="whitespace-nowrap text-white/90">
-                  Lunettes de vue, soleil &amp; photogray · Livraison Dakar en 3 h max
+                  Lunettes de vue, soleil &amp; photogray · Livraison Dakar : le délai dépend de la commande
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">•</span>
                 <span className="whitespace-nowrap text-white/90">
@@ -846,8 +988,16 @@ export default function App() {
         </div>
       </header>
 
-      {/* Contenu principal : Accueil, Catalogues, Fiche produit, Essayage photo, Mon ordonnance */}
-      {page.kind === 'catalogue-femme' ? (
+      {/* Contenu principal : Accueil, Catalogues, Fiche produit, Essayage photo, Mon ordonnance, 404 */}
+      <Suspense fallback={<RouteLoadingFallback />}>
+      {page.kind === 'not-found' ? (
+        <NotFoundPage
+          path={page.path}
+          onNavigateHome={() => navigateTo({ kind: 'accueil' })}
+          onOpenCatalog={() => openCatalog('femme')}
+          onOpenTryOn={() => openTryOn(DEFAULT_TRYON_FRAME, true)}
+        />
+      ) : page.kind === 'catalogue-femme' ? (
         <CataloguePage
           gender="femme"
           state={womenCatalog}
@@ -855,7 +1005,7 @@ export default function App() {
           favorites={favorites}
           onChangeState={setWomenCatalog}
           onResetAll={() => {
-            setWomenCatalog(INITIAL_CATALOG_STATE)
+            setWomenCatalog(DEFAULT_CATALOG_STATE)
             setSearchQuery('')
           }}
           onNavigateHome={() => {
@@ -877,7 +1027,7 @@ export default function App() {
           favorites={favorites}
           onChangeState={setMenCatalog}
           onResetAll={() => {
-            setMenCatalog(INITIAL_CATALOG_STATE)
+            setMenCatalog(DEFAULT_CATALOG_STATE)
             setSearchQuery('')
           }}
           onNavigateHome={() => {
@@ -937,7 +1087,7 @@ export default function App() {
           autoStartCamera={page.autoStartCamera}
           onSelectFrame={(frame) => {
             setPage({ kind: 'essayage', frameId: frame.id, autoStartCamera: false })
-            window.history.replaceState(null, '', `#/essayage/${encodeURIComponent(frame.id)}`)
+            window.history.replaceState(null, '', `/essayage/${encodeURIComponent(frame.id)}`)
           }}
           onOpenResultModal={(payload) => setModal({ type: 'resultat-essayage', payload })}
           onChooseFrameForOrder={openProduct}
@@ -1075,7 +1225,7 @@ export default function App() {
             {/* Visuel net et lumineux des lunettes en haut du Hero Mobile */}
             <div className="relative h-[200px] w-full overflow-hidden bg-white sm:h-[230px] lg:hidden">
               <img
-                src="/assets/hero-collection.png"
+                src="/assets/hero-collection.webp"
                 alt="Monture noire et dorée de la collection Fila Optique"
                 className="size-full object-cover object-center"
               />
@@ -1133,7 +1283,7 @@ export default function App() {
             {/* Photo de la collection (Desktop) */}
             <div className="relative hidden min-h-[280px] overflow-hidden lg:block lg:min-h-[360px]">
               <img
-                src="/assets/hero-collection.png"
+                src="/assets/hero-collection.webp"
                 alt="Monture noire et dorée de la collection Fila Optique"
                 className="absolute inset-0 size-full object-cover"
               />
@@ -1203,6 +1353,8 @@ export default function App() {
                 <img
                   src={collection.image}
                   alt={collection.imageAlt}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 size-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1b2a4a]/90 via-[#1b2a4a]/25 to-transparent" />
@@ -1375,8 +1527,10 @@ export default function App() {
             </div>
             <div className="flex h-[84px] w-[116px] shrink-0 items-center justify-center rounded-[12px] bg-white p-[8px]">
               <img
-                src="/assets/360/moscot-soleil-trois-quarts.png"
+                src="/assets/360/moscot-soleil-trois-quarts.webp"
                 alt="Lunettes de soleil Fila Optique"
+                loading="lazy"
+                decoding="async"
                 className="max-h-full max-w-full object-contain"
               />
             </div>
@@ -1408,6 +1562,8 @@ export default function App() {
                     <img
                       src={collection.image}
                       alt={collection.imageAlt}
+                      loading="lazy"
+                      decoding="async"
                       className="size-full object-cover"
                     />
                   </div>
@@ -1451,6 +1607,7 @@ export default function App() {
           </section>
         </main>
       )}
+      </Suspense>
 
       {/* Pied de page Maison Fila Optique (Desktop & Mobile Accueil) */}
       <div className={page.kind === 'accueil' ? 'block' : 'hidden lg:block'}>
@@ -1476,10 +1633,12 @@ export default function App() {
 
       {/* Studio Photos Boutique (import & détourage auto 1-clic Face / Côté / Arrière) */}
       {studioModalFrameId !== null && (
-        <StudioPhotosModal
-          initialFrameId={studioModalFrameId}
-          onClose={() => setStudioModalFrameId(null)}
-        />
+        <Suspense fallback={null}>
+          <StudioPhotosModal
+            initialFrameId={studioModalFrameId}
+            onClose={() => setStudioModalFrameId(null)}
+          />
+        </Suspense>
       )}
 
       {/* Navigation & tiroir Mobile (exact Figma 44:696) */}

@@ -64,6 +64,15 @@ export function EquipeCommandesListView({
     { id: 'terminees', label: 'Livrées ou retirées', count: doneOrders.length },
   ]
 
+  const todayLabel = (() => {
+    const raw = new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(new Date())
+    return raw.charAt(0).toUpperCase() + raw.slice(1)
+  })()
+
   return (
     <div className="space-y-[22px]">
       {/* Header */}
@@ -72,7 +81,7 @@ export function EquipeCommandesListView({
           <h1 className="font-serif text-[32px] font-bold leading-[1.12] text-[#1b2a4a]">
             Commandes
           </h1>
-          <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">Samedi 28 novembre</p>
+          <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">{todayLabel}</p>
         </div>
 
         <div className="flex items-center gap-[12px]">
@@ -109,7 +118,11 @@ export function EquipeCommandesListView({
             <p className="font-sans text-[13.5px] font-medium leading-[1.45] text-white">
               Nouvelle commande {highlightOrder.id} · {highlightOrder.clientName} ·{' '}
               {highlightOrder.paidAmount > 0
-                ? `avance de ${formatFcfa(highlightOrder.paidAmount)} (verres + livraison) payée par Wave`
+                ? `avance de ${formatFcfa(
+                    highlightOrder.reception === 'Livraison' && highlightOrder.paidAmount === 27000
+                      ? 25000
+                      : highlightOrder.paidAmount,
+                  )} payée (frais de livraison réglés au livreur)`
                 : highlightOrder.paymentBadge}
             </p>
           </div>
@@ -211,23 +224,100 @@ export function EquipeCommandesListView({
         })}
       </div>
 
-      {/* Orders Table */}
-      <div className="overflow-hidden rounded-[14px] border border-[#e6e8ec] bg-white shadow-[0_2px_10px_rgba(27,42,74,0.03)]">
+      {/* Orders Table — Vue cartes sur mobile & tablette (zéro débordement), tableau sur grand écran */}
+      <div className="space-y-[12px] xl:hidden">
+        {filteredOrders.length === 0 ? (
+          <div className="rounded-[14px] border border-[#e6e8ec] bg-white px-[20px] py-[36px] text-center font-sans text-[14px] text-[#49556e]">
+            Aucune commande dans cet onglet pour le moment.
+          </div>
+        ) : (
+          filteredOrders.map((order) => (
+            <article
+              key={order.id}
+              className="flex flex-col gap-[12px] rounded-[14px] border border-[#e6e8ec] bg-white p-[16px] shadow-[0_2px_10px_rgba(27,42,74,0.03)]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eceef2] pb-[10px]">
+                <div className="flex items-center gap-[10px]">
+                  <span className="font-sans text-[14px] font-bold text-[#1b2a4a]">{order.id}</span>
+                  <span className="font-sans text-[14px] font-medium text-[#1b2a4a]">
+                    {order.clientName}
+                  </span>
+                </div>
+                <span className="font-sans text-[14px] font-bold text-[#1b2a4a]">
+                  {formatShortAmount(order.total)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-[12px]">
+                <div className="flex h-[42px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#eceef2] bg-[#f8f9fa] p-[3px]">
+                  <img
+                    src={order.modelImage}
+                    alt={order.modelName}
+                    loading="lazy"
+                    className="size-full object-contain"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-sans text-[14px] font-semibold text-[#1b2a4a]">
+                    {order.modelName}
+                  </p>
+                  {order.modelSubtitle && (
+                    <p className="truncate font-sans text-[12.5px] text-[#49556e]">
+                      {order.modelSubtitle}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-[2px] font-sans text-[12.5px]">
+                <div className="flex flex-wrap items-center gap-[8px]">
+                  {order.prescriptionStatus === 'Vérifiée' && (
+                    <span className="inline-flex items-center gap-[5px] rounded-full bg-[#e1e8e4] px-[10px] py-[3px] font-semibold text-[#1b2a4a]">
+                      <span className="size-[6px] rounded-full bg-[#6b8e78]" />
+                      Ordonnance vérifiée
+                    </span>
+                  )}
+                  {order.prescriptionStatus === 'À vérifier' && (
+                    <span className="inline-flex items-center gap-[5px] rounded-full bg-[#f3ecde] px-[10px] py-[3px] font-semibold text-[#8e6e30]">
+                      <span className="size-[6px] rounded-full bg-[#c5a059]" />
+                      Ordonnance à vérifier
+                    </span>
+                  )}
+                  <span className="rounded-full bg-[#f1f5f9] px-[10px] py-[3px] font-medium text-[#475569]">
+                    {order.reception}
+                  </span>
+                  <span className="text-[#49556e]">{order.paymentBadge}</span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenOrder(order.id)}
+                  className="cursor-pointer rounded-[8px] border border-[#1b2a4a] bg-white px-[14px] py-[6px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#1b2a4a] hover:text-white"
+                >
+                  Ouvrir
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-[14px] border border-[#e6e8ec] bg-white shadow-[0_2px_10px_rgba(27,42,74,0.03)] xl:block">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[780px] border-collapse text-left">
+          <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-[#eceef2] bg-[#f8f9fa] font-sans text-[12.5px] font-semibold text-[#49556e]">
-                <th className="px-[20px] py-[13px]">N°</th>
-                <th className="px-[14px] py-[13px]">Client</th>
-                <th className="px-[14px] py-[13px]">Modèle</th>
-                <th className="px-[14px] py-[13px]">Ordonnance</th>
-                <th className="px-[14px] py-[13px]">Réception</th>
-                <th className="px-[14px] py-[13px]">Paiement</th>
-                <th className="px-[14px] py-[13px]">Total</th>
-                <th className="px-[20px] py-[13px] text-right">Action</th>
+                <th className="px-[16px] py-[13px]">N°</th>
+                <th className="px-[12px] py-[13px]">Client</th>
+                <th className="px-[12px] py-[13px]">Modèle</th>
+                <th className="px-[12px] py-[13px]">Ordonnance</th>
+                <th className="px-[12px] py-[13px]">Réception</th>
+                <th className="px-[12px] py-[13px]">Paiement</th>
+                <th className="px-[12px] py-[13px]">Total</th>
+                <th className="px-[16px] py-[13px] text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eceef2] font-sans text-[14px] text-[#1b2a4a]">
+            <tbody className="divide-y divide-[#eceef2] font-sans text-[13.5px] text-[#1b2a4a]">
               {filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-[20px] py-[36px] text-center text-[#49556e]">
@@ -240,36 +330,37 @@ export function EquipeCommandesListView({
                     key={order.id}
                     className="transition-colors hover:bg-[#faf8f4]/70"
                   >
-                    <td className="px-[20px] py-[16px] font-semibold whitespace-nowrap">
+                    <td className="px-[16px] py-[14px] font-semibold whitespace-nowrap">
                       {order.id}
                     </td>
-                    <td className="px-[14px] py-[16px] font-medium">{order.clientName}</td>
-                    <td className="px-[14px] py-[16px]">
-                      <div className="flex items-center gap-[12px]">
-                        <div className="flex h-[38px] w-[52px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#eceef2] bg-[#f8f9fa] p-[3px]">
+                    <td className="px-[12px] py-[14px] font-medium">{order.clientName}</td>
+                    <td className="px-[12px] py-[14px]">
+                      <div className="flex items-center gap-[10px]">
+                        <div className="flex h-[36px] w-[48px] shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#eceef2] bg-[#f8f9fa] p-[3px]">
                           <img
                             src={order.modelImage}
                             alt={order.modelName}
+                            loading="lazy"
                             className="size-full object-contain"
                           />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <p className="font-medium text-[#1b2a4a]">{order.modelName}</p>
                           {order.modelSubtitle && (
-                            <p className="text-[12.5px] text-[#49556e]">{order.modelSubtitle}</p>
+                            <p className="text-[12px] text-[#49556e]">{order.modelSubtitle}</p>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="px-[14px] py-[16px] whitespace-nowrap">
+                    <td className="px-[12px] py-[14px] whitespace-nowrap">
                       {order.prescriptionStatus === 'Vérifiée' && (
-                        <span className="inline-flex items-center gap-[6px] rounded-full bg-[#e1e8e4] px-[10px] py-[4px] text-[12.5px] font-semibold text-[#1b2a4a]">
+                        <span className="inline-flex items-center gap-[6px] rounded-full bg-[#e1e8e4] px-[10px] py-[4px] text-[12px] font-semibold text-[#1b2a4a]">
                           <span className="size-[6px] rounded-full bg-[#6b8e78]" />
                           Vérifiée
                         </span>
                       )}
                       {order.prescriptionStatus === 'À vérifier' && (
-                        <span className="inline-flex items-center gap-[6px] rounded-full bg-[#f3ecde] px-[10px] py-[4px] text-[12.5px] font-semibold text-[#8e6e30]">
+                        <span className="inline-flex items-center gap-[6px] rounded-full bg-[#f3ecde] px-[10px] py-[4px] text-[12px] font-semibold text-[#8e6e30]">
                           <span className="size-[6px] rounded-full bg-[#c5a059]" />
                           À vérifier
                         </span>
@@ -278,12 +369,12 @@ export function EquipeCommandesListView({
                         <span className="text-[13px] text-[#7a8396]">—</span>
                       )}
                     </td>
-                    <td className="px-[14px] py-[16px] whitespace-nowrap">{order.reception}</td>
-                    <td className="px-[14px] py-[16px] text-[13.5px]">{order.paymentBadge}</td>
-                    <td className="px-[14px] py-[16px] font-semibold whitespace-nowrap">
+                    <td className="px-[12px] py-[14px] whitespace-nowrap">{order.reception}</td>
+                    <td className="px-[12px] py-[14px] text-[13px]">{order.paymentBadge}</td>
+                    <td className="px-[12px] py-[14px] font-semibold whitespace-nowrap">
                       {formatShortAmount(order.total)}
                     </td>
-                    <td className="px-[20px] py-[16px] text-right whitespace-nowrap">
+                    <td className="px-[16px] py-[14px] text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => onOpenOrder(order.id)}

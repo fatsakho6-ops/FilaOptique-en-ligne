@@ -12,9 +12,9 @@ export type FrameColorId = string
 
 export function getTryOnColorFrontImagePath(frame: FrameProduct): string {
   if (frame.id === 'oeil-de-chat-strass') {
-    return '/assets/360/oeil-de-chat-dore-face.png'
+    return '/assets/360/oeil-de-chat-dore-face.webp'
   }
-  return `/assets/360/${frame.id}-face.png`
+  return `/assets/360/${frame.id}-face.webp`
 }
 
 export function getFramePrimaryPhoto(frame: FrameProduct): {
@@ -86,7 +86,7 @@ const EXACT_SHEET_MEASUREMENTS: Record<
 
 export function getFramePlancheUrl(frameId: string): string | null {
   if (FULL_SHEET_360_IDS.has(frameId)) {
-    return `/assets/360/${frameId}-planche.png`
+    return `/assets/360/${frameId}-planche.webp`
   }
   return null
 }
@@ -104,7 +104,7 @@ export function getTryOnFrontPngUrl(frameId: string): string {
   if (custom?.tryOnFacePng) {
     return custom.tryOnFacePng
   }
-  return `/images/montures/${frameId}.png`
+  return `/images/montures/${frameId}.webp`
 }
 
 /**
@@ -122,25 +122,25 @@ export function getFrame360Views(frame: FrameProduct): Frame360Angle[] {
       {
         id: 'face',
         label: 'Face',
-        src: '/assets/360/oeil-de-chat-dore-face.png',
+        src: '/assets/360/oeil-de-chat-dore-face.webp',
         objectFit: 'contain',
       },
       {
         id: 'trois-quarts',
         label: 'Trois-quarts',
-        src: '/assets/monture-oeil-de-chat-strass.png',
+        src: '/assets/monture-oeil-de-chat-strass.webp',
         objectFit: 'cover',
       },
       {
         id: 'cote',
         label: 'Côté',
-        src: '/assets/360/oeil-de-chat-dore-cote.png',
+        src: '/assets/360/oeil-de-chat-dore-cote.webp',
         objectFit: 'contain',
       },
       {
         id: 'arriere',
         label: 'Arrière',
-        src: '/assets/360/oeil-de-chat-dore-arriere.png',
+        src: '/assets/360/oeil-de-chat-dore-arriere.webp',
         objectFit: 'contain',
       },
     ]
@@ -151,31 +151,31 @@ export function getFrame360Views(frame: FrameProduct): Frame360Angle[] {
       {
         id: 'face',
         label: 'Face',
-        src: custom?.face360 ?? `/assets/360/${assetKey}-face.png`,
+        src: custom?.face360 ?? `/assets/360/${assetKey}-face.webp`,
         objectFit: 'contain',
       },
       {
         id: 'trois-quarts',
         label: 'Trois-quarts',
-        src: custom?.troisQuarts360 ?? `/assets/360/${assetKey}-trois-quarts.png`,
+        src: custom?.troisQuarts360 ?? `/assets/360/${assetKey}-trois-quarts.webp`,
         objectFit: 'contain',
       },
       {
         id: 'cote',
         label: 'Côté',
-        src: custom?.cote360 ?? `/assets/360/${assetKey}-cote.png`,
+        src: custom?.cote360 ?? `/assets/360/${assetKey}-cote.webp`,
         objectFit: 'contain',
       },
       {
         id: 'arriere',
         label: 'Arrière',
-        src: custom?.arriere360 ?? `/assets/360/${assetKey}-arriere.png`,
+        src: custom?.arriere360 ?? `/assets/360/${assetKey}-arriere.webp`,
         objectFit: 'contain',
       },
       {
         id: 'dessus',
         label: 'Dessus',
-        src: `/assets/360/${assetKey}-dessus.png`,
+        src: `/assets/360/${assetKey}-dessus.webp`,
         objectFit: 'contain',
       },
     ]
@@ -185,7 +185,7 @@ export function getFrame360Views(frame: FrameProduct): Frame360Angle[] {
     {
       id: 'face',
       label: 'Face',
-      src: custom?.face360 ?? `/assets/360/${assetKey}-face.png`,
+      src: custom?.face360 ?? `/assets/360/${assetKey}-face.webp`,
       objectFit: 'contain',
     },
     {
@@ -197,13 +197,13 @@ export function getFrame360Views(frame: FrameProduct): Frame360Angle[] {
     {
       id: 'cote',
       label: 'Côté',
-      src: custom?.cote360 ?? `/assets/360/${assetKey}-cote.png`,
+      src: custom?.cote360 ?? `/assets/360/${assetKey}-cote.webp`,
       objectFit: 'contain',
     },
     {
       id: 'arriere',
       label: 'Arrière',
-      src: custom?.arriere360 ?? `/assets/360/${assetKey}-arriere.png`,
+      src: custom?.arriere360 ?? `/assets/360/${assetKey}-arriere.webp`,
       objectFit: 'contain',
     },
   ]

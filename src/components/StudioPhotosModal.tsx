@@ -96,7 +96,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
 
   const getPreviewForSlot = (slot: AngleSlot): string | null => {
     if (slot === 'face') {
-      return customAssets?.tryOnFacePng ?? `/assets/tryon/${selectedFrame.id}.png`
+      return customAssets?.tryOnFacePng ?? `/assets/tryon/${selectedFrame.id}.webp`
     }
     if (slot === 'trois-quarts') {
       return (
@@ -169,7 +169,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
   }
 
   const handleDownloadCutout = () => {
-    const png = customAssets?.tryOnFacePng ?? `/assets/tryon/${selectedFrame.id}.png`
+    const png = customAssets?.tryOnFacePng ?? `/assets/tryon/${selectedFrame.id}.webp`
     const a = document.createElement('a')
     a.href = png
     a.download = `${selectedFrame.id}.png`

@@ -203,7 +203,7 @@ export function CommandePage({
                   Livraison à domicile
                 </span>
                 <span className="font-sans text-[13px] font-normal text-[#49556e]">
-                  2 000 FCFA · soleil et photogray en 3 h max, verres de vue sous 48 h
+                  2 000 FCFA · Le délai dépend de la commande
                 </span>
               </span>
             </button>

@@ -51,14 +51,10 @@ function parseDataUrl(dataUrl: string): { mimeType: string; data: string } {
   return { mimeType: match[1], data: match[2] }
 }
 
-function resolveApiKey(req: Request): { provider: 'openrouter' | 'google'; key: string } {
+function resolveApiKey(): { provider: 'openrouter' | 'google'; key: string } {
   const openRouterEnv = (Netlify.env.get('OPENROUTER_API_KEY') || '').trim()
   if (openRouterEnv) {
     return { provider: 'openrouter', key: openRouterEnv }
-  }
-  const headerVal = (req.headers.get('x-gemini-api-key') || '').trim()
-  if (headerVal) {
-    return { provider: headerVal.startsWith('sk-or-') ? 'openrouter' : 'google', key: headerVal }
   }
   const geminiEnv = (Netlify.env.get('GEMINI_API_KEY') || '').trim()
   if (geminiEnv) {
@@ -180,7 +176,7 @@ export default async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { provider, key: apiKey } = resolveApiKey(req)
+    const { provider, key: apiKey } = resolveApiKey()
     if (!apiKey) {
       return Response.json(
         {

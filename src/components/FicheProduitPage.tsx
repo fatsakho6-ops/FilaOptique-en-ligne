@@ -222,8 +222,8 @@ export function FicheProduitPage({
           <div className="flex w-full flex-col items-start gap-[8px] rounded-[12px] bg-[#e1e8e4] p-[16px] leading-[1.4] text-[#1b2a4a]">
             <p className="w-full font-sans text-[14px] font-semibold">
               {frame.inStock
-                ? 'En stock · livrée à Dakar en 3 h max'
-                : 'Sur commande · prêtes sous 48 h'}
+                ? 'En stock · Le délai dépend de la commande'
+                : 'Sur commande · Le délai dépend de la commande'}
             </p>
             <p className="w-full font-sans text-[13px] font-normal">
               Livraison 2 000 FCFA ou retrait gratuit à Pikine

@@ -17,7 +17,7 @@ interface ConfirmationEtSuiviPageProps {
 
 function getThumb(item: CartLineItem): string {
   if (FULL_SHEET_360_IDS.has(item.frame.id)) {
-    return `/assets/360/${item.frame.id}-trois-quarts.png`
+    return `/assets/360/${item.frame.id}-trois-quarts.webp`
   }
   return item.frame.image
 }
@@ -51,10 +51,10 @@ export function ConfirmationEtSuiviPage({
           code: '02',
           shortLabel: 'Atelier',
           title: hasPrescriptionFrame ? 'Montage des verres' : 'Contrôle & mise en étui',
-          subtitle: hasPrescriptionFrame ? 'Atelier optique · sous 48 h' : 'Étui rigide & microfibre',
+          subtitle: hasPrescriptionFrame ? 'Atelier optique · Le délai dépend de la commande' : 'Étui rigide & microfibre',
           opticianNote: hasPrescriptionFrame
-            ? 'Mangoné contrôle le centrage de vos verres correcteurs et ajuste l’équilibre des branches avant l’emballage.'
-            : 'Mangoné vérifie les charnières, nettoie les verres et prépare votre étui rigide Fila Optique avec sa chiffonnette.',
+            ? 'Magnone contrôle le centrage de vos verres correcteurs et ajuste l’équilibre des branches avant l’emballage.'
+            : 'Magnone vérifie les charnières, nettoie les verres et prépare votre étui rigide Fila Optique avec sa chiffonnette.',
         },
         {
           num: 3 as const,
@@ -90,10 +90,10 @@ export function ConfirmationEtSuiviPage({
           code: '02',
           shortLabel: 'Atelier',
           title: hasPrescriptionFrame ? 'Montage des verres' : 'Préparation au comptoir',
-          subtitle: hasPrescriptionFrame ? 'Atelier optique · sous 48 h' : 'Prête en 1 h environ',
+          subtitle: hasPrescriptionFrame ? 'Atelier optique · Le délai dépend de la commande' : 'Le délai dépend de la commande',
           opticianNote: hasPrescriptionFrame
-            ? 'Mangoné prépare vos verres selon votre correction et vérifie la tenue de la monture avant votre venue.'
-            : 'Mangoné prépare votre étui rigide, vérifie les branches et met votre paire de côté à votre nom.',
+            ? 'Magnone prépare vos verres selon votre correction et vérifie la tenue de la monture avant votre venue.'
+            : 'Magnone prépare votre étui rigide, vérifie les branches et met votre paire de côté à votre nom.',
         },
         {
           num: 3 as const,
@@ -282,7 +282,7 @@ export function ConfirmationEtSuiviPage({
             <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
               <div className="flex flex-wrap items-center gap-x-[8px] gap-y-[2px]">
                 <span className="font-sans text-[13px] font-bold text-[#1b2a4a]">
-                  Mangoné Bitéye
+                  Magnone Biteye
                 </span>
                 <span className="font-sans text-[12px] text-[#49556e]">
                   · Opticien à Pikine

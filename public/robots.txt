@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /equipe
+Disallow: /api/
+
+Sitemap: https://fila-optique-en-ligne.vercel.app/sitemap.xml

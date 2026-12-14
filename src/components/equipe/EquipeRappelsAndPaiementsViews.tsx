@@ -303,6 +303,15 @@ export function EquipeLivraisonsPaiementsView({
     )
   }
 
+  const todayLabel = (() => {
+    const raw = new Intl.DateTimeFormat('fr-FR', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    }).format(new Date())
+    return raw.charAt(0).toUpperCase() + raw.slice(1)
+  })()
+
   return (
     <div className="space-y-[22px]">
       {/* Header */}
@@ -311,7 +320,7 @@ export function EquipeLivraisonsPaiementsView({
           <h1 className="font-serif text-[32px] font-bold leading-[1.12] text-[#1b2a4a]">
             Livraisons et paiements
           </h1>
-          <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">Samedi 28 novembre</p>
+          <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">{todayLabel}</p>
         </div>
 
         <button
@@ -402,22 +411,89 @@ export function EquipeLivraisonsPaiementsView({
         ))}
       </div>
 
-      {/* Table */}
-      <div className="overflow-hidden rounded-[14px] border border-[#e6e8ec] bg-white shadow-[0_2px_10px_rgba(27,42,74,0.03)]">
+      {/* Responsive Cards on mobile/tablet (< xl) + Table on desktop (xl+) */}
+      <div className="space-y-[12px] xl:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-[14px] border border-[#e6e8ec] bg-white px-[20px] py-[32px] text-center font-sans text-[14px] text-[#49556e]">
+            Aucune livraison ou paiement à afficher pour ce filtre.
+          </div>
+        ) : (
+          filtered.map((order) => (
+            <article
+              key={order.id}
+              className="flex flex-col gap-[10px] rounded-[14px] border border-[#e6e8ec] bg-white p-[16px] shadow-[0_2px_10px_rgba(27,42,74,0.03)]"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eceef2] pb-[8px]">
+                <button
+                  type="button"
+                  onClick={() => onOpenOrder(order.id)}
+                  className="cursor-pointer font-sans text-[14px] font-bold text-[#1b2a4a] hover:text-[#8e6e30] hover:underline"
+                >
+                  {order.id} · {order.clientName}
+                </button>
+                <span className="font-sans text-[14px] font-bold text-[#1b2a4a]">
+                  {formatShortAmount(order.total)}
+                </span>
+              </div>
+              <p className="font-sans text-[13px] text-[#49556e]">{order.cityShort}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-[8px]">
+                  {renderDeliveryPill(order)}
+                  {renderPaymentPill(order)}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    order.total === 0
+                      ? onOpenPrescription(order.id)
+                      : order.status === 'en-livraison'
+                        ? onMarkDelivered(order)
+                        : order.status === 'prete'
+                          ? onNotifyPickup(order)
+                          : order.status === 'livree' || order.status === 'retiree'
+                            ? onOpenReceipt(order)
+                            : onOpenOrder(order.id)
+                  }
+                  className="inline-flex h-[34px] cursor-pointer items-center gap-[6px] rounded-[9px] border border-[#1b2a4a] bg-white px-[12px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] hover:bg-[#1b2a4a] hover:text-white"
+                >
+                  {order.total === 0
+                    ? 'Ordonnance'
+                    : order.status === 'en-livraison'
+                      ? 'Marquer livrée'
+                      : order.status === 'prete'
+                        ? 'Prévenir'
+                        : order.status === 'livree' || order.status === 'retiree'
+                          ? 'Reçu'
+                          : 'Préparer'}
+                </button>
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-[14px] border border-[#e6e8ec] bg-white shadow-[0_2px_10px_rgba(27,42,74,0.03)] xl:block">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] border-collapse text-left">
+          <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-[#eceef2] bg-[#f8f9fa] font-sans text-[12.5px] font-semibold text-[#49556e]">
-                <th className="px-[20px] py-[13px]">N°</th>
-                <th className="px-[14px] py-[13px]">Client</th>
-                <th className="px-[14px] py-[13px]">Adresse</th>
-                <th className="px-[14px] py-[13px]">Livraison</th>
-                <th className="px-[14px] py-[13px]">Paiement</th>
-                <th className="px-[14px] py-[13px]">Montant</th>
-                <th className="px-[20px] py-[13px] text-right">Action</th>
+                <th className="px-[16px] py-[13px]">N°</th>
+                <th className="px-[12px] py-[13px]">Client</th>
+                <th className="px-[12px] py-[13px]">Adresse</th>
+                <th className="px-[12px] py-[13px]">Livraison</th>
+                <th className="px-[12px] py-[13px]">Paiement</th>
+                <th className="px-[12px] py-[13px]">Montant</th>
+                <th className="px-[16px] py-[13px] text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eceef2] font-sans text-[14px] text-[#1b2a4a]">
+            <tbody className="divide-y divide-[#eceef2] font-sans text-[13.5px] text-[#1b2a4a]">
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-[20px] py-[32px] text-center text-[#49556e]">
+                    Aucune livraison ou paiement à afficher pour ce filtre.
+                  </td>
+                </tr>
+              )}
               {filtered.map((order) => (
                 <tr key={order.id} className="transition-colors hover:bg-[#faf8f4]/70">
                   <td className="px-[20px] py-[16px] font-semibold whitespace-nowrap">

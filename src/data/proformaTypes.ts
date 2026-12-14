@@ -166,7 +166,7 @@ export function createInvoiceFromPrescription(
     verre,
     dateLivraison:
       invoiceCategory === 'definitive' ? formatFrenchDeliveryDate() : 'Maximum 05 jours',
-    gerantName: 'MANGONÉ BITÉYE',
+    gerantName: 'MAGNONE BITEYE',
     status: rx.status === 'Devis envoyé' ? 'Envoyée au client' : 'Brouillon',
   }
 }
@@ -200,7 +200,7 @@ export function createDefaultClientProforma(): ProformaInvoiceData {
     lentille: 'Unifocal 1.56',
     verre: 'Traiter Anti-Lumière Bleu',
     dateLivraison: 'Maximum 05 jours',
-    gerantName: 'MANGONÉ BITÉYE',
+    gerantName: 'MAGNONE BITEYE',
     sentAtLabel: 'Établie par l’opticien Fila Optique',
     status: 'Envoyée au client',
   }
