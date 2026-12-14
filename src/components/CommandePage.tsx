@@ -18,12 +18,19 @@ interface CommandePageProps {
 function RadioDot({ selected }: { selected: boolean }) {
   return (
     <span
+      data-radio-ring="true"
+      data-radio-selected={selected ? 'true' : 'false'}
       aria-hidden="true"
       className={`flex size-[22px] shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
         selected ? 'border-[#1b2a4a]' : 'border-[#c6cbd4]'
       }`}
     >
-      {selected && <span className="size-[10px] rounded-full bg-[#1b2a4a]" />}
+      {selected && (
+        <span
+          data-radio-dot="true"
+          className="size-[10px] rounded-full bg-[#1b2a4a]"
+        />
+      )}
     </span>
   )
 }

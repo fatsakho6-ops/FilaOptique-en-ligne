@@ -499,7 +499,22 @@ html.dark textarea::placeholder {
 
 html.dark input[type='checkbox'],
 html.dark input[type='radio'] {
-  accent-color: #c5a059;
+  accent-color: #ffffff;
+}
+
+/* Boutons radio personnalisés (Commande : Livraison, Retrait, Wave, Orange Money...) : BLANC PUR bien visible en mode sombre */
+html.dark [data-radio-ring='true'] {
+  border-color: rgba(255, 255, 255, 0.78) !important;
+  background-color: transparent !important;
+}
+
+html.dark [data-radio-ring='true'][data-radio-selected='true'] {
+  border-color: #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2) !important;
+}
+
+html.dark [data-radio-dot='true'] {
+  background-color: #ffffff !important;
 }
 
 html.dark option {

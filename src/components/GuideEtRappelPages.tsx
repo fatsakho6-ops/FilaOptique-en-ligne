@@ -92,12 +92,19 @@ export function GuideDesVerresPage({
                 }`}
               >
                 <span
+                  data-radio-ring="true"
+                  data-radio-selected={active ? 'true' : 'false'}
                   aria-hidden="true"
                   className={`flex size-[20px] shrink-0 items-center justify-center rounded-full border-2 ${
                     active ? 'border-[#1b2a4a] bg-white' : 'border-[#64748b]'
                   }`}
                 >
-                  {active && <span className="size-[9px] rounded-full bg-[#1b2a4a]" />}
+                  {active && (
+                    <span
+                      data-radio-dot="true"
+                      className="size-[9px] rounded-full bg-[#1b2a4a]"
+                    />
+                  )}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-[4px]">
                   <span
