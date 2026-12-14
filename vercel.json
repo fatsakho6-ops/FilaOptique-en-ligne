@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/virtual-try-on.ts": {
+      "maxDuration": 60
+    }
+  }
+}

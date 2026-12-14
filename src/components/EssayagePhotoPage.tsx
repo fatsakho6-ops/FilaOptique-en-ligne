@@ -11,12 +11,13 @@ import {
   saveGeminiApiKey,
   type GeminiServerStatus,
 } from '../utils/geminiTryOn'
-import { preloadFrame360Views } from '../data/frame360Views'
+import { getTryOnFrontPngUrl, preloadFrame360Views } from '../data/frame360Views'
 import {
   evaluateFrameFit,
   getDefaultMmForFaceCategory,
   getFaceSizeCategory,
   measureFaceWidthFromImageUrl,
+  renderAnatomicalFallbackTryOn,
   type FaceSizeCategory,
 } from '../utils/faceTryOnEngine'
 
@@ -48,7 +49,7 @@ function compressClientPhoto(file: File): Promise<string> {
     const img = new Image()
     img.onload = () => {
       URL.revokeObjectURL(objectUrl)
-      const maxSide = 1200
+      const maxSide = 1024
       const w = img.naturalWidth
       const h = img.naturalHeight
       const scale = Math.min(maxSide / w, maxSide / h, 1)
@@ -63,7 +64,7 @@ function compressClientPhoto(file: File): Promise<string> {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.88))
+      resolve(canvas.toDataURL('image/jpeg', 0.85))
     }
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl)
@@ -78,7 +79,7 @@ async function fetchUrlAsCompressedDataUrl(url: string): Promise<string> {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => {
-      const maxSide = 1200
+      const maxSide = 1024
       const scale = Math.min(maxSide / img.naturalWidth, maxSide / img.naturalHeight, 1)
       const canvas = document.createElement('canvas')
       canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
@@ -91,7 +92,7 @@ async function fetchUrlAsCompressedDataUrl(url: string): Promise<string> {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.88))
+      resolve(canvas.toDataURL('image/jpeg', 0.85))
     }
     img.onerror = () => reject(new Error('Impossible de charger le portrait.'))
     img.src = url
@@ -270,17 +271,28 @@ export function EssayagePhotoPage({
           userPhotoDataUrl ??
           (await fetchUrlAsCompressedDataUrl(defaultPortraitUrl))
 
-        const { imageDataUrl } = await generatePhotorealisticAITryOn({
-          apiKey: serverStatus.configured ? undefined : cleanSessionKey || undefined,
-          userFaceDataUrl: sourcePhoto,
-          frame,
-        })
+        let finalImageDataUrl: string | null = null
+        try {
+          const { imageDataUrl } = await generatePhotorealisticAITryOn({
+            apiKey: serverStatus.configured ? undefined : cleanSessionKey || undefined,
+            userFaceDataUrl: sourcePhoto,
+            frame,
+          })
+          finalImageDataUrl = imageDataUrl
+        } catch (apiErr) {
+          console.warn('[Fila Optique Try-On] Fallback anatomique MediaPipe activé :', apiErr)
+          finalImageDataUrl = await renderAnatomicalFallbackTryOn({
+            userFaceDataUrl: sourcePhoto,
+            framePngUrl: getTryOnFrontPngUrl(frame.id),
+            frameWidthMm: frame.optical.frameWidthMm,
+          })
+        }
 
-        if (requestSeqRef.current !== seq) return
+        if (requestSeqRef.current !== seq || !finalImageDataUrl) return
 
         setResultsByFrame((prev) => ({
           ...prev,
-          [cacheKey]: imageDataUrl,
+          [cacheKey]: finalImageDataUrl,
         }))
 
         if (options?.openModalAfter) {
@@ -289,7 +301,7 @@ export function EssayagePhotoPage({
             : (measuredFaceWidthMm ?? 136)
           const modalVerdict = evaluateFrameFit(activeWidth, frame, allSameCategoryFrames)
           onOpenResultModal({
-            snapshotDataUrl: imageDataUrl,
+            snapshotDataUrl: finalImageDataUrl,
             frame,
             faceWidthMm: modalVerdict.faceWidthMm,
             fitBadge: modalVerdict.shortBadge,
@@ -331,7 +343,7 @@ export function EssayagePhotoPage({
       return
     }
 
-    const maxSide = 1200
+    const maxSide = 1024
     const scale = Math.min(maxSide / video.videoWidth, maxSide / video.videoHeight, 1)
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
@@ -343,7 +355,7 @@ export function EssayagePhotoPage({
     ctx.scale(-1, 1)
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
 
-    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.88)
+    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.85)
     stopCamera()
     setUserPhotoDataUrl(capturedDataUrl)
     setResultsByFrame({})

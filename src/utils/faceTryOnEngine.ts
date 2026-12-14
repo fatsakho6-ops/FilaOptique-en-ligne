@@ -526,3 +526,117 @@ export function evaluateFrameFit(
     recommendations,
   }
 }
+
+/**
+ * Anatomical fallback renderer using MediaPipe 478-point Face Landmarker + transparent RGBA frame PNG.
+ * Used automatically if the remote AI server is temporarily unavailable or unconfigured on deployment,
+ * so the selected glasses still appear accurately on the user's nose bridge & pupils.
+ */
+export async function renderAnatomicalFallbackTryOn(params: {
+  userFaceDataUrl: string
+  framePngUrl: string
+  frameWidthMm: number
+}): Promise<string> {
+  const loadImage = (src: string) =>
+    new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      img.onload = () => resolve(img)
+      img.onerror = () => reject(new Error(`Impossible de charger ${src}`))
+      img.src = src
+    })
+
+  const [faceImg, frameImg] = await Promise.all([
+    loadImage(params.userFaceDataUrl),
+    loadImage(params.framePngUrl),
+  ])
+
+  const w = faceImg.naturalWidth
+  const h = faceImg.naturalHeight
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('Canvas indisponible.')
+
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(faceImg, 0, 0, w, h)
+
+  // Compute tight non-transparent bounding box of the frame PNG so width scales accurately
+  const fCanvas = document.createElement('canvas')
+  fCanvas.width = frameImg.naturalWidth
+  fCanvas.height = frameImg.naturalHeight
+  const fCtx = fCanvas.getContext('2d')
+  let cropX = 0
+  let cropY = 0
+  let cropW = frameImg.naturalWidth
+  let cropH = frameImg.naturalHeight
+
+  if (fCtx) {
+    fCtx.drawImage(frameImg, 0, 0)
+    const { data, width: fw, height: fh } = fCtx.getImageData(0, 0, fwOr(frameImg.naturalWidth), fwOr(frameImg.naturalHeight))
+    let minX = fw
+    let minY = fh
+    let maxX = 0
+    let maxY = 0
+    for (let y = 0; y < fh; y += 2) {
+      for (let x = 0; x < fw; x += 2) {
+        if (data[(y * fw + x) * 4 + 3] > 28) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    if (maxX > minX && maxY > minY) {
+      cropX = Math.max(0, minX - 2)
+      cropY = Math.max(0, minY - 2)
+      cropW = Math.min(fw - cropX, maxX - minX + 4)
+      cropH = Math.min(fh - cropY, maxY - minY + 4)
+    }
+  }
+
+  let anchorX = w * 0.5
+  let anchorY = h * 0.43
+  let targetW = w * 0.44
+  let rollRad = 0
+
+  try {
+    const landmarker = await getImageFaceLandmarker()
+    const detection = landmarker.detect(faceImg)
+    const faces = detection.faceLandmarks
+    const bestIdx = selectPrimaryFaceIndex(faces)
+    if (bestIdx >= 0) {
+      const matrix = detection.facialTransformationMatrixes?.[bestIdx] ?? null
+      const metrics = extractFaceMetrics(faces[bestIdx], w, h, false, matrix)
+      if (metrics) {
+        anchorX = metrics.bridgeX
+        anchorY = metrics.bridgeY + metrics.ipdPx * 0.04
+        targetW = Math.max(metrics.faceWidthPx * 0.84, metrics.pxPerMm * params.frameWidthMm)
+        rollRad = metrics.rollRad
+      }
+    }
+  } catch {
+    // Keep sensible portrait fallback placement if MediaPipe cannot initialize
+  }
+
+  const targetH = targetW * (cropH / Math.max(1, cropW))
+
+  ctx.save()
+  ctx.translate(anchorX, anchorY)
+  ctx.rotate(rollRad)
+  ctx.shadowColor = 'rgba(20, 14, 10, 0.34)'
+  ctx.shadowBlur = Math.max(6, targetW * 0.03)
+  ctx.shadowOffsetX = 0
+  ctx.shadowOffsetY = Math.max(3, targetH * 0.06)
+  ctx.drawImage(frameImg, cropX, cropY, cropW, cropH, -targetW / 2, -targetH * 0.46, targetW, targetH)
+  ctx.restore()
+
+  return canvas.toDataURL('image/jpeg', 0.9)
+}
+
+function fwOr(n: number): number {
+  return Math.max(1, n)
+}
