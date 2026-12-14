@@ -309,7 +309,7 @@ export function OrdonnanceEnvoyeePage({
           <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-3">
             {[
               { code: '01', title: 'Ordonnance reçue', subtitle: data.sentTimeLabel, status: 'Validé' },
-              { code: '02', title: 'Vérification opticien', subtitle: 'Magnone Biteye · Pikine', status: 'Validé' },
+              { code: '02', title: 'Vérification opticien', subtitle: 'Mangoné Bitéye · Pikine', status: 'Validé' },
               { code: '03', title: 'Devis prêt', subtitle: 'Envoyé par SMS & WhatsApp', status: 'En cours' },
             ].map((step) => (
               <div
