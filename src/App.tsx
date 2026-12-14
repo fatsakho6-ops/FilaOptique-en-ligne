@@ -82,13 +82,14 @@ type PageView =
   | { kind: 'suivi' }
   | { kind: 'equipe' }
 
+const IS_AGENT_BUILD = import.meta.env.VITE_APP_MODE === 'agent'
 const DEFAULT_TRYON_FRAME = WOMEN_CATALOG_FRAMES[2] // Cartier carrée (matches Figma 783:4666)
 const DEFAULT_CART_FRAME = findFrameById('cartier-soleil-ronde') ?? FEATURED_FRAMES[0]
 
 function createDefaultPrescriptionFlow(): PrescriptionFlowData {
   return {
     fullName: 'Sita Mbengue',
-    phone: '77 412 18 09',
+    phone: '77 000 00 00',
     previewUrl: '/assets/ordonnance-exemple.png',
     frame: DEFAULT_TRYON_FRAME,
     sentTimeLabel: 'Aujourd’hui, 17 h 40',
@@ -105,7 +106,7 @@ function createDefaultOrder(): PlacedOrder {
     deliveryMode: 'livraison',
     paymentMethod: 'wave',
     fullName: 'Sita Mbengue',
-    phone: '77 412 18 09',
+    phone: '77 000 00 00',
     address: 'Liberté 5, près du rond-point',
     subtotal: DEFAULT_CART_FRAME.priceNumeric,
     shippingFee: SHIPPING_FEE_DAKAR,
@@ -165,7 +166,7 @@ function getPageFromHash(): PageView {
     if (hash === '#/suivi') return { kind: 'suivi' }
     if (hash === '#/equipe' || hash.startsWith('#/equipe/')) return { kind: 'equipe' }
   }
-  return { kind: 'accueil' }
+  return IS_AGENT_BUILD ? { kind: 'equipe' } : { kind: 'accueil' }
 }
 
 function pageToHash(target: PageView): string {

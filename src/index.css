@@ -294,21 +294,72 @@ html.dark [data-quick-add='true']:hover {
   background-color: #d6b46b !important;
 }
 
-/* Icônes SVG externes & pastilles de service : Blanc pur ou Or Champagne en mode sombre */
-html.dark img[src*='/assets/icon-camera'],
-html.dark img[src*='/assets/icon-shield'],
-html.dark img[src*='/assets/icon-truck'],
-html.dark img[src*='/assets/icon-heart.svg'] {
+/* Icônes SVG externes & icônes UI : BLANC PUR (#FFFFFF) haute visibilité en mode sombre */
+html.dark img[src*='/assets/icon-']:not([src*='icon-heart-active']),
+html.dark img[src*='/assets/petites-lunettes.svg'] {
   filter: brightness(0) invert(1) !important;
 }
 
 html.dark [data-pastille-icone='true'] {
   background-color: #1a2944 !important;
   border: 1px solid rgba(197, 160, 89, 0.65) !important;
+  color: #ffffff !important;
 }
 
 html.dark [data-pastille-icone='true'] img {
   filter: brightness(0) invert(1) !important;
+}
+
+/* Toutes les icônes SVG vectorielles en mode sombre -> Blanc pur #FFFFFF (sauf boutons dorés, cœurs favoris, facture papier) */
+html.dark header svg,
+html.dark nav svg,
+html.dark footer svg,
+html.dark main svg,
+html.dark aside svg,
+html.dark [role='dialog'] svg {
+  color: #ffffff !important;
+}
+
+html.dark header svg path:not([fill='none']),
+html.dark nav svg path:not([fill='none']),
+html.dark footer svg path:not([fill='none']) {
+  fill: #ffffff;
+}
+
+html.dark header svg [stroke]:not([stroke='none']),
+html.dark nav svg [stroke]:not([stroke='none']),
+html.dark footer svg [stroke]:not([stroke='none']),
+html.dark main svg [stroke]:not([stroke='none']),
+html.dark aside svg [stroke]:not([stroke='none']),
+html.dark [role='dialog'] svg [stroke]:not([stroke='none']) {
+  stroke: #ffffff !important;
+}
+
+/* Exceptions de contraste : garder les cœurs favoris en bleu, les icônes sur bouton or en bleu nuit, et la facture papier en noir */
+html.dark [data-fav-btn='true'] svg,
+html.dark [data-fav-btn='true'] svg [stroke] {
+  color: #60a5fa !important;
+  stroke: #60a5fa !important;
+}
+
+html.dark [data-fav-btn='true'][data-fav-active='true'] svg,
+html.dark [data-fav-btn='true'][data-fav-active='true'] svg [stroke] {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+html.dark [data-btn-primary='true'] svg,
+html.dark [data-btn-primary='true'] svg [stroke],
+html.dark .bg-\[\#c5a059\] svg,
+html.dark .bg-\[\#c5a059\] svg [stroke] {
+  color: #0f172a !important;
+  stroke: #0f172a !important;
+}
+
+html.dark [data-proforma-sheet='true'] svg,
+html.dark [data-proforma-sheet='true'] svg [stroke] {
+  color: #111111 !important;
+  stroke: #111111 !important;
 }
 
 /* Tous les boutons bleu nuit dans le contenu et les modales : lisibles et bien détachés sur fond sombre */
