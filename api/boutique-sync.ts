@@ -7,6 +7,7 @@ import {
   buildPrescriptionWhatsAppMessage,
   sendOpticianWhatsApp,
 } from './_lib/whatsappNotify.js'
+import { sendWebPushToClient, sendWebPushToTeam } from './_lib/webPush.js'
 
 const BLOB_PATHNAME = 'fila-optique-live-sync-v2.json'
 
@@ -195,10 +196,29 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
       const state = await loadState()
 
       if (action === 'update-order-status' && typeof body.orderId === 'string' && typeof body.status === 'string') {
+        const targetOrder = state.orders.find((o) => o.id === body.orderId)
         state.orders = state.orders.map((o) =>
           o.id === body.orderId ? { ...o, status: body.status } : o,
         )
         await saveState(state)
+
+        // Notification push au client quand ses lunettes sont prêtes (sans données sensibles)
+        if (body.status === 'prete' || body.status === 'en-livraison') {
+          await sendWebPushToClient(
+            {
+              orderRef: body.orderId,
+              clientToken:
+                typeof targetOrder?.clientToken === 'string' ? targetOrder.clientToken : undefined,
+            },
+            {
+              title: 'Fila Optique',
+              body: 'Vos lunettes sont prêtes : livraison ou retrait',
+              url: '/suivi',
+              tag: `ready-${body.orderId}`,
+            },
+          )
+        }
+
         sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
         return
       }
@@ -215,6 +235,21 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         state.activeClientProforma = pf
         state.proformas = upsertFront(state.proformas, pf)
         await saveState(state)
+
+        // Notification push au client : devis prêt (aucune donnée d'ordonnance ni téléphone)
+        await sendWebPushToClient(
+          {
+            orderRef: typeof pf.orderId === 'string' ? pf.orderId : undefined,
+            clientToken: typeof pf.clientToken === 'string' ? pf.clientToken : undefined,
+          },
+          {
+            title: 'Fila Optique',
+            body: 'Votre devis Fila Optique est prêt',
+            url: '/facture-proforma',
+            tag: `devis-${String(pf.orderId || pf.proformaNumber || 'pret')}`,
+          },
+        )
+
         sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
         return
       }
@@ -261,12 +296,39 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      const wa = await sendOpticianWhatsApp(buildOrderWhatsAppMessage(orderRec))
-      sendJson(req, res, 200, {
-        ok: true,
-        updatedAt: state.updatedAt,
-        whatsappNotified: wa.sent,
-      })
+
+      const orderId = String(orderRec.id || 'FO-0000')
+      const modelName = String(orderRec.modelName || 'Monture')
+      const totalNum = Number(orderRec.total || 0)
+      const amountLabel =
+        Number.isFinite(totalNum) && totalNum > 0
+          ? `${Math.round(totalNum).toLocaleString('fr-FR')} FCFA`
+          : 'Montant à confirmer'
+      const paidAmount = Number(orderRec.paidAmount || 0)
+
+      // Push Équipe (aucun numéro de téléphone, aucune donnée médicale)
+      const pushPromises: Promise<unknown>[] = [
+        sendWebPushToTeam({
+          title: 'Fila Optique · Équipe',
+          body: `Nouvelle commande ${orderId} · ${modelName} · ${amountLabel}`,
+          url: `/equipe?order=${encodeURIComponent(orderId)}`,
+          tag: `order-${orderId}`,
+        }),
+        sendOpticianWhatsApp(buildOrderWhatsAppMessage(orderRec)),
+      ]
+      if (Number.isFinite(paidAmount) && paidAmount > 0) {
+        pushPromises.push(
+          sendWebPushToTeam({
+            title: 'Fila Optique · Paiement',
+            body: `Avance reçue pour ${orderId}`,
+            url: `/equipe?order=${encodeURIComponent(orderId)}`,
+            tag: `advance-${orderId}`,
+          }),
+        )
+      }
+      await Promise.allSettled(pushPromises)
+
+      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
       return
     }
 
@@ -277,12 +339,22 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      const wa = await sendOpticianWhatsApp(buildPrescriptionWhatsAppMessage(rxRec))
-      sendJson(req, res, 200, {
-        ok: true,
-        updatedAt: state.updatedAt,
-        whatsappNotified: wa.sent,
-      })
+
+      const refId = String(rxRec.orderId || rxRec.id || 'D-0000')
+      const frameName = String(rxRec.frameName || 'Monture à confirmer')
+
+      // Push Équipe : aucune donnée d'ordonnance ni téléphone dans la notification
+      await Promise.allSettled([
+        sendWebPushToTeam({
+          title: 'Fila Optique · Équipe',
+          body: `Nouvelle commande ${refId} · ${frameName} · Devis à préparer`,
+          url: `/equipe?rx=${encodeURIComponent(String(rxRec.id || refId))}`,
+          tag: `rx-${refId}`,
+        }),
+        sendOpticianWhatsApp(buildPrescriptionWhatsAppMessage(rxRec)),
+      ])
+
+      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
       return
     }
 

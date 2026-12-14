@@ -4,6 +4,7 @@ import { FULL_SHEET_360_IDS } from '../data/frame360Views'
 import { formatFcfa } from '../data/orderTypes'
 import { type ProformaInvoiceData } from '../data/proformaTypes'
 import { FactureProformaDocument } from './FactureProformaDocument'
+import { PushOptInBanner } from './PushOptInBanner'
 
 export interface PrescriptionFlowData {
   fullName: string
@@ -361,13 +362,21 @@ export function OrdonnanceEnvoyeePage({
             </p>
           </div>
 
+          {!hasProformaReady && (
+            <PushOptInBanner
+              orderRef={data.quoteNumber || 'DEVIS'}
+              buttonLabel="Être prévenu quand mon devis est prêt"
+              helperText="Une notification apparaît sur votre téléphone dès que l’opticien envoie votre devis, sans stocker votre numéro."
+            />
+          )}
+
           <a
             href={opticianWhatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="flex h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#16a34a] px-[20px] font-sans text-[15px] font-bold text-white shadow-sm transition-colors hover:bg-[#15803d]"
           >
-            Prévenir l’opticien sur WhatsApp maintenant
+            Voir mon devis sur WhatsApp
           </a>
 
           <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">

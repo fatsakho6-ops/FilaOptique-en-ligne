@@ -46,6 +46,7 @@ import {
   syncClientOrderToTeam,
   syncClientPrescriptionToTeam,
 } from './utils/boutiqueSync'
+import { registerFilaServiceWorker } from './utils/webPushClient'
 
 // Découpage du bundle JS par route (React.lazy) — l'Espace équipe est 100 % séparé du site client
 const CataloguePage = lazy(() =>
@@ -364,6 +365,7 @@ export default function App() {
   useEffect(() => {
     cleanLegacyTestLocalStorage()
     void initCustomFrameAssets()
+    void registerFilaServiceWorker()
   }, [])
 
   // Met à jour dynamiquement le titre de l'onglet selon la page affichée

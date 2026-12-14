@@ -1,0 +1,26 @@
+{
+  "name": "Fila Optique — Pikine",
+  "short_name": "Fila Optique",
+  "description": "Lunettes de vue, soleil et photogray à Pikine. Essayage virtuel, ordonnance en ligne et suivi de commande.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1B2A4A",
+  "theme_color": "#1B2A4A",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

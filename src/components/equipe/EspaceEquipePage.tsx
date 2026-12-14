@@ -55,6 +55,12 @@ import {
   type ProformaInvoiceData,
 } from '../../data/proformaTypes'
 import {
+  hasActivePushSubscription,
+  isIosInstallRequiredForPush,
+  registerFilaServiceWorker,
+  subscribeTeamWebPush,
+} from '../../utils/webPushClient'
+import {
   fetchTeamLiveSync,
   getStoredTeamMember,
   getTeamAuthToken,
@@ -174,6 +180,46 @@ export function EspaceEquipePage({
   const [activeNoteModal, setActiveNoteModal] = useState<TeamCallback | null>(null)
   const [activeReceiptOrder, setActiveReceiptOrder] = useState<TeamOrder | null>(null)
   const [toast, setToast] = useState<TeamToastState | null>(null)
+  const [teamPushActive, setTeamPushActive] = useState(false)
+  const [teamPushLoading, setTeamPushLoading] = useState(false)
+  const iosNeedsHomeScreen = isIosInstallRequiredForPush()
+
+  useEffect(() => {
+    void registerFilaServiceWorker()
+    void hasActivePushSubscription().then((active) => setTeamPushActive(active))
+  }, [])
+
+  // Ouvre directement la commande ou l'ordonnance ciblée par un clic sur une notification push
+  useEffect(() => {
+    if (!isAuthenticated || typeof window === 'undefined') return
+    const params = new URLSearchParams(window.location.search)
+    const targetOrder = params.get('order')
+    const targetRx = params.get('rx')
+    if (targetOrder && orders.some((o) => o.id === targetOrder)) {
+      setActiveSection('commandes')
+      setSelectedOrderId(targetOrder)
+      window.history.replaceState(null, '', window.location.pathname)
+    } else if (targetRx) {
+      const rxMatch = prescriptions.find((p) => p.id === targetRx || p.orderId === targetRx)
+      if (rxMatch) {
+        setActiveSection('ordonnances')
+        setSelectedRxId(rxMatch.id)
+        window.history.replaceState(null, '', window.location.pathname)
+      }
+    }
+  }, [isAuthenticated, orders, prescriptions])
+
+  const handleEnableTeamPush = async () => {
+    setTeamPushLoading(true)
+    const res = await subscribeTeamWebPush()
+    setTeamPushLoading(false)
+    if (res.ok) {
+      setTeamPushActive(true)
+      showToast('Notifications push activées sur cet appareil.', 'check')
+    } else {
+      showToast(res.message, 'message')
+    }
+  }
 
   const showToast = (message: string, icon: TeamToastIcon = 'check') => {
     setToast({ id: Date.now(), message, icon })
@@ -857,6 +903,29 @@ export function EspaceEquipePage({
 
         {/* Bottom Logged-in User & Boutique link */}
         <div className="space-y-[10px] border-t border-white/12 px-[6px] pt-[16px]">
+          <button
+            type="button"
+            onClick={() => void handleEnableTeamPush()}
+            disabled={teamPushLoading}
+            className={`flex w-full cursor-pointer items-center justify-center gap-[8px] rounded-[10px] px-[12px] py-[9px] font-sans text-[12.5px] font-bold transition-colors ${
+              teamPushActive
+                ? 'border border-[#6b8e78] bg-[#6b8e78]/20 text-[#d1fae5]'
+                : 'bg-[#c5a059] text-[#1b2a4a] hover:bg-[#d8b46d]'
+            }`}
+          >
+            <span>
+              {teamPushLoading
+                ? 'Activation…'
+                : teamPushActive
+                  ? '✓ Notifications actives'
+                  : 'Activer les notifications'}
+            </span>
+          </button>
+          {iosNeedsHomeScreen && !teamPushActive && (
+            <p className="rounded-[8px] bg-white/10 px-[10px] py-[7px] font-sans text-[11px] leading-[1.4] text-[#f3ecde]">
+              iPhone : ajoutez le site à l’écran d’accueil pour recevoir les notifications.
+            </p>
+          )}
           <div className="font-sans text-[12.5px] leading-[1.45] text-white/85">
             <p>Connecté : {teamMember?.name || 'Magnone Biteye'},</p>
             <p>{teamMember?.role || 'opticien et gérant'}</p>
@@ -909,6 +978,28 @@ export function EspaceEquipePage({
       {/* Main Content Area */}
       <main className="min-w-0 flex-1 px-[20px] pt-[80px] pb-[44px] md:px-[36px] lg:pt-[32px]">
         <div className="mx-auto max-w-[1040px]">
+          {!teamPushActive && (
+            <div className="fila-no-print mb-[18px] flex flex-wrap items-center justify-between gap-[12px] rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[16px] py-[12px]">
+              <div className="min-w-0 flex-1">
+                <p className="font-sans text-[13.5px] font-semibold text-[#1b2a4a]">
+                  Recevez chaque nouvelle commande en notification sur votre téléphone
+                </p>
+                {iosNeedsHomeScreen && (
+                  <p className="mt-[2px] font-sans text-[12px] text-[#7a5c1e]">
+                    Sur iPhone : ajoutez le site à l’écran d’accueil (Partager → Sur l’écran d’accueil) pour recevoir les notifications.
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleEnableTeamPush()}
+                disabled={teamPushLoading}
+                className="shrink-0 cursor-pointer rounded-[10px] bg-[#1b2a4a] px-[16px] py-[9px] font-sans text-[13px] font-semibold text-white transition-colors hover:bg-[#111c33] disabled:opacity-65"
+              >
+                {teamPushLoading ? 'Activation…' : 'Activer les notifications'}
+              </button>
+            </div>
+          )}
           {activeSection === 'commandes' &&
             (selectedOrder ? (
               <EquipeCommandeDetailView

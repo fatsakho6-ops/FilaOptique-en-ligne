@@ -137,7 +137,7 @@ export async function logoutTeamServer(): Promise<void> {
   }
 }
 
-function getOrCreateClientDossierToken(): string {
+export function getOrCreateClientDossierToken(): string {
   if (typeof window === 'undefined') return ''
   let tok = window.localStorage.getItem(CLIENT_DOSSIER_TOKEN_KEY) || ''
   if (!tok || tok.length < 16) {
@@ -375,7 +375,11 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     targetId: order.orderNumber,
   }
 
-  await postPublicClientEvent({ action: 'add-order', order: teamOrder, notification })
+  await postPublicClientEvent({
+    action: 'add-order',
+    order: { ...teamOrder, clientToken: getOrCreateClientDossierToken() },
+    notification,
+  })
 }
 
 export async function syncClientPrescriptionToTeam(params: {
