@@ -322,12 +322,6 @@ html.dark [role='dialog'] svg {
   color: #ffffff !important;
 }
 
-html.dark header svg path:not([fill='none']),
-html.dark nav svg path:not([fill='none']),
-html.dark footer svg path:not([fill='none']) {
-  fill: #ffffff;
-}
-
 html.dark header svg [stroke]:not([stroke='none']),
 html.dark nav svg [stroke]:not([stroke='none']),
 html.dark footer svg [stroke]:not([stroke='none']),

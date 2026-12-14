@@ -1074,23 +1074,29 @@ export default function App() {
             aria-label="Présentation de Fila Optique"
             className="relative grid w-full grid-cols-1 overflow-hidden rounded-[20px] bg-[#1b2a4a] lg:grid-cols-2 lg:rounded-[12px]"
           >
-            {/* Image de fond subtile sur Mobile (exact Figma 44:696) */}
-            <img
-              src="/assets/hero-collection.png"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 size-full object-cover opacity-35 lg:hidden"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#1b2a4a]/65 via-[#1b2a4a]/78 to-[#1b2a4a]/95 lg:hidden"
-            />
+            {/* Visuel net et lumineux des lunettes en haut du Hero Mobile */}
+            <div className="relative h-[200px] w-full overflow-hidden bg-white sm:h-[230px] lg:hidden">
+              <img
+                src="/assets/hero-collection.png"
+                alt="Monture noire et dorée de la collection Fila Optique"
+                className="size-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[44px] bg-gradient-to-t from-[#1b2a4a] via-[#1b2a4a]/55 to-transparent"
+              />
+              <div className="absolute top-[12px] left-[14px] inline-flex items-center gap-[8px] rounded-full bg-[#1b2a4a]/88 px-[12px] py-[5px] backdrop-blur-xs">
+                <p className="font-sans text-[11.5px] font-semibold leading-[1.35] tracking-[0.5px] text-[#f3ecde]">
+                  Votre opticien à Pikine
+                </p>
+              </div>
+            </div>
 
             {/* Message et actions */}
-            <div className="relative z-10 flex min-h-[340px] flex-col items-start justify-center gap-[14px] p-[22px] sm:p-[32px] lg:min-h-[360px] lg:gap-[16px]">
-              <div className="inline-flex items-center gap-[8px] rounded-full bg-white/15 px-[12px] py-[5px] backdrop-blur-xs lg:w-full lg:gap-[12px] lg:rounded-none lg:bg-transparent lg:p-0">
-                <SignatureFilDor className="hidden lg:inline-flex" />
-                <p className="font-sans text-[12px] font-semibold leading-[1.4] tracking-[0.6px] text-[#f3ecde] lg:text-[14px] lg:tracking-[1.12px] lg:text-[#c5a059] lg:uppercase">
+            <div className="relative z-10 flex flex-col items-start justify-center gap-[14px] p-[20px] pt-[12px] sm:p-[32px] lg:min-h-[360px] lg:gap-[16px]">
+              <div className="hidden items-center gap-[12px] lg:flex lg:w-full">
+                <SignatureFilDor className="inline-flex" />
+                <p className="font-sans text-[14px] font-semibold leading-[1.4] tracking-[1.12px] text-[#c5a059] uppercase">
                   Votre opticien à Pikine
                 </p>
               </div>
