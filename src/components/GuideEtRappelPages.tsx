@@ -165,6 +165,12 @@ export function GuideDesVerresPage({
 interface EtreRappelePageProps {
   onContinueShopping: () => void
   onNavigateHome: () => void
+  onSubmitCallback?: (payload: {
+    fullName: string
+    phone: string
+    moment: 'Matin' | 'Après-midi' | 'Soir'
+    question: string
+  }) => void
 }
 
 type CallbackMoment = 'Matin' | 'Après-midi' | 'Soir'
@@ -172,6 +178,7 @@ type CallbackMoment = 'Matin' | 'Après-midi' | 'Soir'
 export function EtreRappelePage({
   onContinueShopping,
   onNavigateHome,
+  onSubmitCallback,
 }: EtreRappelePageProps) {
   const [firstName, setFirstName] = useState('')
   const [phone, setPhone] = useState('')
@@ -191,6 +198,12 @@ export function EtreRappelePage({
       return
     }
     setError(null)
+    onSubmitCallback?.({
+      fullName: firstName.trim(),
+      phone: phone.trim(),
+      moment,
+      question: question.trim(),
+    })
     setSubmitted(true)
   }
 

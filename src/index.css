@@ -295,7 +295,9 @@ html.dark [data-quick-add='true']:hover {
 }
 
 /* Icônes SVG externes & icônes UI : BLANC PUR (#FFFFFF) haute visibilité en mode sombre */
+html.dark img[src$='.svg']:not([src*='icon-heart-active']):not([src*='badge-point']):not([src*='logo']),
 html.dark img[src*='/assets/icon-']:not([src*='icon-heart-active']),
+html.dark img[src*='/assets/checkout/icon-'],
 html.dark img[src*='/assets/petites-lunettes.svg'] {
   filter: brightness(0) invert(1) !important;
 }

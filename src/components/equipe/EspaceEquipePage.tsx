@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   buildInitialTeamProducts,
   getOrderTabForStatus,
@@ -54,6 +54,11 @@ import {
   getProformaTotal,
   type ProformaInvoiceData,
 } from '../../data/proformaTypes'
+import {
+  fetchLiveBoutiqueSync,
+  syncAgentOrderStatus,
+  syncAgentProformaToClient,
+} from '../../utils/boutiqueSync'
 
 type EquipeSection =
   | 'commandes'
@@ -127,6 +132,78 @@ export function EspaceEquipePage({
   const showToast = (message: string, icon: TeamToastIcon = 'check') => {
     setToast({ id: Date.now(), message, icon })
   }
+
+  // Synchronisation temps réel avec la boutique Client (commandes, ordonnances, rappels, notifications)
+  const seenRemoteNotifIdsRef = useRef<Set<string>>(new Set())
+  const hasInitialSyncRef = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+
+    const pullRemote = async () => {
+      const synced = await fetchLiveBoutiqueSync()
+      if (cancelled) return
+
+      if (synced.orders.length > 0) {
+        setOrders((prev) => {
+          const remoteMap = new Map(synced.orders.map((o) => [o.id, o]))
+          const remaining = prev.filter((o) => !remoteMap.has(o.id))
+          return [...synced.orders, ...remaining]
+        })
+      }
+
+      if (synced.prescriptions.length > 0) {
+        setPrescriptions((prev) => {
+          const remoteIds = new Set(synced.prescriptions.map((p) => p.id))
+          return [...synced.prescriptions, ...prev.filter((p) => !remoteIds.has(p.id))]
+        })
+      }
+
+      if (synced.callbacks.length > 0) {
+        setCallbacks((prev) => {
+          const remoteIds = new Set(synced.callbacks.map((c) => c.id))
+          return [...synced.callbacks, ...prev.filter((c) => !remoteIds.has(c.id))]
+        })
+      }
+
+      if (synced.proformas.length > 0) {
+        setSavedProformas((prev) => {
+          const remoteIds = new Set(synced.proformas.map((p) => p.id))
+          return [...synced.proformas, ...prev.filter((p) => !remoteIds.has(p.id))]
+        })
+      }
+
+      if (synced.notifications.length > 0) {
+        const freshlyArrived = synced.notifications.filter(
+          (n) => !seenRemoteNotifIdsRef.current.has(n.id),
+        )
+        synced.notifications.forEach((n) => seenRemoteNotifIdsRef.current.add(n.id))
+
+        setNotifications((prev) => {
+          const existingIds = new Set(prev.map((n) => n.id))
+          const toAdd = synced.notifications.filter((n) => !existingIds.has(n.id))
+          return toAdd.length > 0 ? [...toAdd, ...prev] : prev
+        })
+
+        if (hasInitialSyncRef.current && freshlyArrived.length > 0) {
+          const latest = freshlyArrived[0]
+          showToast(`${latest.title} — ${latest.body}`, latest.kind === 'callback' ? 'phone' : 'bag')
+        }
+      }
+
+      hasInitialSyncRef.current = true
+    }
+
+    void pullRemote()
+    const intervalId = window.setInterval(() => {
+      void pullRemote()
+    }, 4000)
+
+    return () => {
+      cancelled = true
+      window.clearInterval(intervalId)
+    }
+  }, [])
 
   useEffect(() => {
     if (!toast) return
@@ -214,6 +291,7 @@ export function EspaceEquipePage({
       }),
     )
     if (toastMessage) showToast(toastMessage, toastIcon)
+    void syncAgentOrderStatus(order.id, nextStatus)
   }
 
   const handleOpenPrescriptionByOrderId = (orderId: string) => {
@@ -231,7 +309,7 @@ export function EspaceEquipePage({
     setOrders((prev) =>
       prev.map((o) =>
         o.id === rx.orderId
-          ? { ...o, prescriptionStatus: 'Vérifiée', prescriptionVerifiedBy: 'Magnone Biteye' }
+          ? { ...o, prescriptionStatus: 'Vérifiée', prescriptionVerifiedBy: 'Mangoné Bitéye' }
           : o,
       ),
     )
@@ -278,6 +356,7 @@ export function EspaceEquipePage({
     saveProformasList(nextList)
     saveActiveClientProforma(proforma)
     onSendProformaToClient?.(proforma)
+    void syncAgentProformaToClient(proforma)
 
     const total = getProformaTotal(proforma)
     if (rxId) {
@@ -292,7 +371,7 @@ export function EspaceEquipePage({
             ? {
                 ...o,
                 prescriptionStatus: 'Vérifiée',
-                prescriptionVerifiedBy: 'Magnone Biteye',
+                prescriptionVerifiedBy: 'Mangoné Bitéye',
                 total: total + (o.reception === 'Livraison' ? 2000 : 0),
                 remainingAmount: Math.max(
                   0,
@@ -689,7 +768,7 @@ export function EspaceEquipePage({
         {/* Bottom Logged-in User & Boutique link */}
         <div className="space-y-[10px] border-t border-white/12 px-[6px] pt-[16px]">
           <div className="font-sans text-[12.5px] leading-[1.45] text-white/85">
-            <p>Connecté : Magnone Biteye,</p>
+            <p>Connecté : Mangoné Bitéye,</p>
             <p>opticien et gérant</p>
           </div>
           <div className="flex flex-col items-start gap-[6px]">

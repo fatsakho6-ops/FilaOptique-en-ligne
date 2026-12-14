@@ -61,6 +61,12 @@ import {
   loadActiveClientProforma,
   type ProformaInvoiceData,
 } from './data/proformaTypes'
+import {
+  fetchLiveBoutiqueSync,
+  syncClientCallbackToTeam,
+  syncClientOrderToTeam,
+  syncClientPrescriptionToTeam,
+} from './utils/boutiqueSync'
 
 type PageView =
   | { kind: 'accueil' }
@@ -231,6 +237,26 @@ export default function App() {
 
   useEffect(() => {
     void initCustomFrameAssets()
+  }, [])
+
+  // Synchronise en temps réel les factures proforma / définitives envoyées par l'Espace Agent
+  useEffect(() => {
+    if (IS_AGENT_BUILD) return
+    let cancelled = false
+    const pullClientSync = () => {
+      void fetchLiveBoutiqueSync().then((synced) => {
+        if (cancelled) return
+        if (synced.activeClientProforma) {
+          setActiveClientProforma(synced.activeClientProforma)
+        }
+      })
+    }
+    pullClientSync()
+    const id = window.setInterval(pullClientSync, 8000)
+    return () => {
+      cancelled = true
+      window.clearInterval(id)
+    }
   }, [])
 
   useEffect(() => {
@@ -427,7 +453,13 @@ export default function App() {
   if (page.kind === 'equipe') {
     return (
       <EspaceEquipePage
-        onReturnToBoutique={() => navigateTo({ kind: 'accueil' })}
+        onReturnToBoutique={() => {
+          if (IS_AGENT_BUILD && typeof window !== 'undefined') {
+            window.open('https://fila-optique-en-ligne.vercel.app/#/', '_blank', 'noopener,noreferrer')
+            return
+          }
+          navigateTo({ kind: 'accueil' })
+        }}
         onPreviewClientTracking={() => navigateTo({ kind: 'suivi' })}
         onPreviewClientUpload={() => navigateTo({ kind: 'ordonnance' })}
         onPreviewClientDevis={() => navigateTo({ kind: 'devis' })}
@@ -947,7 +979,17 @@ export default function App() {
           }
           onRetakePhoto={() => openPrescription(prescriptionFlow.frame)}
           onChangeFrame={() => openCatalog('femme', { category: 'Vue' })}
-          onConfirmSend={() => navigateTo({ kind: 'ordonnance-envoyee' })}
+          onConfirmSend={() => {
+            void syncClientPrescriptionToTeam({
+              fullName: prescriptionFlow.fullName,
+              phone: prescriptionFlow.phone,
+              frameName: prescriptionFlow.frame.name,
+              framePrice: prescriptionFlow.frame.priceNumeric,
+              quoteNumber: prescriptionFlow.quoteNumber,
+              previewUrl: prescriptionFlow.previewUrl,
+            })
+            navigateTo({ kind: 'ordonnance-envoyee' })
+          }}
           onNavigateHome={() => navigateTo({ kind: 'accueil' })}
         />
       ) : page.kind === 'ordonnance-envoyee' ? (
@@ -984,6 +1026,9 @@ export default function App() {
         <EtreRappelePage
           onContinueShopping={() => openCatalog('femme')}
           onNavigateHome={() => navigateTo({ kind: 'accueil' })}
+          onSubmitCallback={(cb) => {
+            void syncClientCallbackToTeam(cb)
+          }}
         />
       ) : page.kind === 'panier' ? (
         <MonPanierPage
@@ -1003,6 +1048,7 @@ export default function App() {
           onSubmitOrder={(order) => {
             setLastOrder(order)
             setCartLineItems([])
+            void syncClientOrderToTeam(order)
             navigateTo({ kind: 'confirmation' })
           }}
           onBackToCart={() => navigateTo({ kind: 'panier' })}
