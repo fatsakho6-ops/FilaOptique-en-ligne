@@ -340,6 +340,8 @@ export function CommandePage({
           <div className="grid w-full grid-cols-1 gap-[8px] sm:grid-cols-2">
             <button
               type="button"
+              data-payment-card="true"
+              data-payment-selected={paymentMethod === 'wave' ? 'true' : 'false'}
               onClick={() => setPaymentMethod('wave')}
               className={`flex cursor-pointer items-center gap-[12px] rounded-[12px] p-[14px] text-left transition-all ${
                 paymentMethod === 'wave'
@@ -358,6 +360,8 @@ export function CommandePage({
 
             <button
               type="button"
+              data-payment-card="true"
+              data-payment-selected={paymentMethod === 'orange-money' ? 'true' : 'false'}
               onClick={() => setPaymentMethod('orange-money')}
               className={`flex cursor-pointer items-center gap-[12px] rounded-[12px] p-[14px] text-left transition-all ${
                 paymentMethod === 'orange-money'
@@ -378,6 +382,8 @@ export function CommandePage({
 
             <button
               type="button"
+              data-payment-card="true"
+              data-payment-selected={paymentMethod === 'a-la-livraison' ? 'true' : 'false'}
               onClick={() => {
                 setPaymentMethod('a-la-livraison')
                 setDeliveryMode('livraison')
@@ -402,6 +408,8 @@ export function CommandePage({
 
             <button
               type="button"
+              data-payment-card="true"
+              data-payment-selected={paymentMethod === 'en-boutique' ? 'true' : 'false'}
               onClick={() => {
                 setPaymentMethod('en-boutique')
                 setDeliveryMode('retrait')

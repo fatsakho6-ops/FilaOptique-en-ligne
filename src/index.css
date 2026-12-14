@@ -517,6 +517,40 @@ html.dark [data-radio-dot='true'] {
   background-color: #ffffff !important;
 }
 
+/* Cartes de moyens de paiement (Wave, Orange Money, À la livraison, En boutique) : FOND BLANC PUR en mode sombre */
+html.dark [data-payment-card='true'] {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  color: #1b2a4a !important;
+}
+
+html.dark [data-payment-card='true'][data-payment-selected='true'] {
+  background-color: #ffffff !important;
+  border: 2.5px solid #c5a059 !important;
+  box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.25) !important;
+}
+
+html.dark [data-payment-card='true'] span {
+  color: #1b2a4a !important;
+}
+
+html.dark [data-payment-card='true'] img {
+  filter: none !important;
+}
+
+html.dark [data-payment-card='true'] [data-radio-ring='true'] {
+  border-color: #64748b !important;
+  box-shadow: none !important;
+}
+
+html.dark [data-payment-card='true'] [data-radio-ring='true'][data-radio-selected='true'] {
+  border-color: #1b2a4a !important;
+}
+
+html.dark [data-payment-card='true'] [data-radio-dot='true'] {
+  background-color: #1b2a4a !important;
+}
+
 html.dark option {
   background-color: #0f172a;
   color: #ffffff;
