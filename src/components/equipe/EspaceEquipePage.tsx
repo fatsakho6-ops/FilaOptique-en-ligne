@@ -56,9 +56,31 @@ import {
 } from '../../data/proformaTypes'
 import {
   fetchLiveBoutiqueSync,
+  resetAllBoutiqueSyncData,
   syncAgentOrderStatus,
   syncAgentProformaToClient,
 } from '../../utils/boutiqueSync'
+
+function playTeamNotificationChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    if (!AudioCtx) return
+    const ctx = new AudioCtx()
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = 'sine'
+    osc.frequency.setValueAtTime(880, ctx.currentTime)
+    osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.11)
+    gain.gain.setValueAtTime(0.08, ctx.currentTime)
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.38)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start()
+    osc.stop(ctx.currentTime + 0.4)
+  } catch {
+    // ignore autoplay restriction before user interaction
+  }
+}
 
 type EquipeSection =
   | 'commandes'
@@ -101,7 +123,7 @@ export function EspaceEquipePage({
   const [activeSection, setActiveSection] = useState<EquipeSection>('commandes')
   const [orderTab, setOrderTab] = useState<TeamOrderTab>('nouvelles')
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
-  const [selectedRxId, setSelectedRxId] = useState<string>(INITIAL_TEAM_PRESCRIPTIONS[0].id)
+  const [selectedRxId, setSelectedRxId] = useState<string>(INITIAL_TEAM_PRESCRIPTIONS[0]?.id ?? '')
   const [proformaTargetRxId, setProformaTargetRxId] = useState<string | null>(null)
   const [convertedDefinitiveDraft, setConvertedDefinitiveDraft] =
     useState<ProformaInvoiceData | null>(null)
@@ -157,6 +179,7 @@ export function EspaceEquipePage({
           const remoteIds = new Set(synced.prescriptions.map((p) => p.id))
           return [...synced.prescriptions, ...prev.filter((p) => !remoteIds.has(p.id))]
         })
+        setSelectedRxId((curr) => curr || synced.prescriptions[0].id)
       }
 
       if (synced.callbacks.length > 0) {
@@ -188,6 +211,14 @@ export function EspaceEquipePage({
         if (hasInitialSyncRef.current && freshlyArrived.length > 0) {
           const latest = freshlyArrived[0]
           showToast(`${latest.title} — ${latest.body}`, latest.kind === 'callback' ? 'phone' : 'bag')
+          playTeamNotificationChime()
+          if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+            try {
+              new Notification(`Fila Optique · ${latest.title}`, { body: latest.body })
+            } catch {
+              // ignore notification error on mobile browsers
+            }
+          }
         }
       }
 
@@ -221,6 +252,9 @@ export function EspaceEquipePage({
     setIsAuthenticated(true)
     if (typeof window !== 'undefined') {
       window.sessionStorage.setItem('fila_equipe_auth', '1')
+      if ('Notification' in window && Notification.permission === 'default') {
+        void Notification.requestPermission().catch(() => {})
+      }
     }
   }
 
@@ -785,6 +819,32 @@ export function EspaceEquipePage({
               className="cursor-pointer font-sans text-[12px] text-white/65 transition-colors hover:text-white"
             >
               Voir la boutique client ↗
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  window.confirm(
+                    'Remettre à 0 toutes les commandes, ordonnances, rappels et factures de test ?',
+                  )
+                ) {
+                  void resetAllBoutiqueSyncData().then(() => {
+                    setOrders([])
+                    setPrescriptions([])
+                    setCallbacks([])
+                    setNotifications([])
+                    setSavedProformas([])
+                    setSelectedOrderId(null)
+                    setSelectedRxId('')
+                    saveProformasList([])
+                    saveActiveClientProforma(null)
+                    showToast('Données réinitialisées à 0. Boutique prête !', 'check')
+                  })
+                }
+              }}
+              className="cursor-pointer font-sans text-[11.5px] text-white/45 transition-colors hover:text-[#fca5a5]"
+            >
+              Réinitialiser à 0
             </button>
           </div>
         </div>

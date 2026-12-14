@@ -131,6 +131,47 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
 
     const body = await readBody(req)
     const action = typeof body.action === 'string' ? body.action : ''
+
+    if (action === 'upload-rx-photo' && typeof body.dataUrl === 'string') {
+      const match = body.dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/)
+      if (!match) {
+        sendJson(res, 400, { error: 'Format de photo d’ordonnance invalide.' })
+        return
+      }
+      const mimeType = match[1]
+      const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg'
+      const fileBuf = Buffer.from(match[2], 'base64')
+
+      if (!process.env.BLOB_READ_WRITE_TOKEN) {
+        // Local dev fallback: return the compressed Data URL directly
+        sendJson(res, 200, { ok: true, url: body.dataUrl })
+        return
+      }
+
+      const uploaded = await put(`rx-photos/rx-${Date.now()}.${ext}`, fileBuf, {
+        access: 'public',
+        contentType: mimeType,
+        addRandomSuffix: true,
+      })
+      sendJson(res, 200, { ok: true, url: uploaded.url })
+      return
+    }
+
+    if (action === 'reset-all') {
+      const fresh: BoutiqueSyncState = {
+        updatedAt: Date.now(),
+        orders: [],
+        prescriptions: [],
+        callbacks: [],
+        notifications: [],
+        proformas: [],
+        activeClientProforma: null,
+      }
+      await saveState(fresh)
+      sendJson(res, 200, { ok: true, updatedAt: fresh.updatedAt })
+      return
+    }
+
     const state = await loadState()
 
     if (action === 'add-order' && body.order && typeof body.order === 'object') {

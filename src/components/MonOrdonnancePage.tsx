@@ -92,7 +92,33 @@ export function MonOrdonnancePage({
     setEnhancedCaptureUrl(null)
 
     if (!pdf) {
-      setPreviewUrl(URL.createObjectURL(file))
+      // Compresse la photo en Data URL JPEG HD (1400px) pour qu'elle soit lisible et synchronisée dans le cloud (jamais blob: cassé)
+      const objectUrl = URL.createObjectURL(file)
+      const img = new Image()
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl)
+        const maxSide = 1400
+        const scale = Math.min(maxSide / img.naturalWidth, maxSide / img.naturalHeight, 1)
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+        const ctx = canvas.getContext('2d')
+        if (ctx) {
+          ctx.imageSmoothingEnabled = true
+          ctx.imageSmoothingQuality = 'high'
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+          setPreviewUrl(canvas.toDataURL('image/jpeg', 0.88))
+        }
+      }
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl)
+        const reader = new FileReader()
+        reader.onload = () => {
+          if (typeof reader.result === 'string') setPreviewUrl(reader.result)
+        }
+        reader.readAsDataURL(file)
+      }
+      img.src = objectUrl
     } else {
       setPreviewUrl(null)
     }

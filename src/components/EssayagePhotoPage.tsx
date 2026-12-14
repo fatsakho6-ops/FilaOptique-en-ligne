@@ -20,6 +20,7 @@ import {
   renderAnatomicalFallbackTryOn,
   type FaceSizeCategory,
 } from '../utils/faceTryOnEngine'
+import { saveImageToPhoneGallery } from '../utils/saveImageToGallery'
 
 export interface TryOnResultPayload {
   snapshotDataUrl: string
@@ -946,6 +947,21 @@ export function EssayagePhotoPage({
             {isGenerating ? 'Application en cours…' : 'Voir le résultat'}
           </button>
 
+          {generatedForActiveFrame && (
+            <button
+              type="button"
+              onClick={() => {
+                void saveImageToPhoneGallery(
+                  generatedForActiveFrame,
+                  `fila-optique-${selectedFrame.id}`,
+                )
+              }}
+              className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[20px] font-sans text-[15px] font-bold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
+            >
+              Enregistrer dans ma galerie
+            </button>
+          )}
+
           <button
             type="button"
             data-btn-secondary="true"
@@ -958,13 +974,27 @@ export function EssayagePhotoPage({
       </div>
 
       {/* Barre d'action fixe Mobile (Figma 59:922) */}
-      <div className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#e2e8f0] bg-white/98 px-[16px] pt-[12px] pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(27,42,74,0.08)] backdrop-blur-xs lg:hidden">
+      <div className="fixed right-0 bottom-0 left-0 z-40 flex items-center gap-[10px] border-t border-[#e2e8f0] bg-white/98 px-[16px] pt-[12px] pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(27,42,74,0.08)] backdrop-blur-xs lg:hidden">
+        {generatedForActiveFrame && (
+          <button
+            type="button"
+            onClick={() => {
+              void saveImageToPhoneGallery(
+                generatedForActiveFrame,
+                `fila-optique-${selectedFrame.id}`,
+              )
+            }}
+            className="flex h-[48px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[14px] font-sans text-[13.5px] font-bold text-[#7a5c1e]"
+          >
+            Galerie ↓
+          </button>
+        )}
         <button
           type="button"
           data-btn-primary="true"
           disabled={isGenerating}
           onClick={handleClickSeeResult}
-          className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15.5px] font-semibold leading-[1.2] text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33] disabled:cursor-wait disabled:opacity-65"
+          className="flex h-[48px] flex-1 cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[20px] font-sans text-[15.5px] font-semibold leading-[1.2] text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33] disabled:cursor-wait disabled:opacity-65"
         >
           {isGenerating ? 'Application en cours…' : 'Voir le résultat'}
         </button>

@@ -52,7 +52,6 @@ import {
   type MobileActiveTab,
 } from './components/MobileNavigationShell'
 import {
-  SHIPPING_FEE_DAKAR,
   type CartLineItem,
   type PlacedOrder,
 } from './data/orderTypes'
@@ -90,34 +89,33 @@ type PageView =
 
 const IS_AGENT_BUILD = import.meta.env.VITE_APP_MODE === 'agent'
 const DEFAULT_TRYON_FRAME = WOMEN_CATALOG_FRAMES[2] // Cartier carrée (matches Figma 783:4666)
-const DEFAULT_CART_FRAME = findFrameById('cartier-soleil-ronde') ?? FEATURED_FRAMES[0]
 
 function createDefaultPrescriptionFlow(): PrescriptionFlowData {
   return {
-    fullName: 'Sita Mbengue',
-    phone: '77 000 00 00',
-    previewUrl: '/assets/ordonnance-exemple.png',
+    fullName: '',
+    phone: '',
+    previewUrl: '',
     frame: DEFAULT_TRYON_FRAME,
-    sentTimeLabel: 'Aujourd’hui, 17 h 40',
-    quoteNumber: 'D-1025',
-    proformaNumber: '19850',
+    sentTimeLabel: 'Aujourd’hui',
+    quoteNumber: `D-${Math.floor(1000 + Math.random() * 8999)}`,
+    proformaNumber: '',
     lensPrice: 25000,
   }
 }
 
 function createDefaultOrder(): PlacedOrder {
   return {
-    orderNumber: 'FO-1022',
-    items: [{ frame: DEFAULT_CART_FRAME, quantity: 1 }],
+    orderNumber: `FO-${Math.floor(1000 + Math.random() * 8999)}`,
+    items: [],
     deliveryMode: 'livraison',
     paymentMethod: 'wave',
-    fullName: 'Sita Mbengue',
-    phone: '77 000 00 00',
-    address: 'Liberté 5, près du rond-point',
-    subtotal: DEFAULT_CART_FRAME.priceNumeric,
-    shippingFee: SHIPPING_FEE_DAKAR,
-    total: DEFAULT_CART_FRAME.priceNumeric + SHIPPING_FEE_DAKAR,
-    createdAtLabel: 'Aujourd’hui, 10 h 05',
+    fullName: '',
+    phone: '',
+    address: '',
+    subtotal: 0,
+    shippingFee: 0,
+    total: 0,
+    createdAtLabel: 'Aujourd’hui',
   }
 }
 
@@ -204,14 +202,12 @@ export default function App() {
   const [womenCatalog, setWomenCatalog] = useState<CatalogState>(INITIAL_CATALOG_STATE)
   const [menCatalog, setMenCatalog] = useState<CatalogState>(INITIAL_CATALOG_STATE)
   const [favorites, setFavorites] = useState<Record<string, boolean>>({})
-  const [cartLineItems, setCartLineItems] = useState<CartLineItem[]>([
-    { frame: DEFAULT_CART_FRAME, quantity: 1 },
-  ])
+  const [cartLineItems, setCartLineItems] = useState<CartLineItem[]>([])
   const [lastOrder, setLastOrder] = useState<PlacedOrder>(createDefaultOrder)
   const [prescriptionFlow, setPrescriptionFlow] = useState<PrescriptionFlowData>(
     createDefaultPrescriptionFlow,
   )
-  const [activeClientProforma, setActiveClientProforma] = useState<ProformaInvoiceData>(
+  const [activeClientProforma, setActiveClientProforma] = useState<ProformaInvoiceData | null>(
     loadActiveClientProforma,
   )
   const [modal, setModal] = useState<ModalKind>(null)
@@ -252,7 +248,7 @@ export default function App() {
       })
     }
     pullClientSync()
-    const id = window.setInterval(pullClientSync, 8000)
+    const id = window.setInterval(pullClientSync, 4000)
     return () => {
       cancelled = true
       window.clearInterval(id)
@@ -995,7 +991,9 @@ export default function App() {
       ) : page.kind === 'ordonnance-envoyee' ? (
         <OrdonnanceEnvoyeePage
           data={prescriptionFlow}
+          activeProforma={activeClientProforma}
           onOpenQuote={() => navigateTo({ kind: 'devis' })}
+          onOpenProforma={() => navigateTo({ kind: 'facture-proforma' })}
           onNavigateHome={() => navigateTo({ kind: 'accueil' })}
         />
       ) : page.kind === 'devis' ? (

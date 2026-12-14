@@ -18,7 +18,7 @@ export interface LiveBoutiqueSyncState {
   activeClientProforma: ProformaInvoiceData | null
 }
 
-const LOCAL_SYNC_KEY = 'fila_optique_live_sync_v1'
+const LOCAL_SYNC_KEY = 'fila_optique_live_sync_v2'
 
 function getSyncEndpoint(): string {
   if (typeof window !== 'undefined') {
@@ -198,6 +198,48 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
   await postSyncEvent({ action: 'add-order', order: teamOrder, notification })
 }
 
+export async function uploadPrescriptionPhotoToCloud(dataUrl: string): Promise<string> {
+  if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+    return dataUrl
+  }
+  try {
+    const resp = await fetch(getSyncEndpoint(), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'upload-rx-photo', dataUrl }),
+    })
+    if (resp.ok) {
+      const json = (await resp.json()) as { url?: string }
+      if (json.url) return json.url
+    }
+  } catch {
+    // Fallback to inline compressed Data URL if network hiccups
+  }
+  return dataUrl
+}
+
+export async function resetAllBoutiqueSyncData(): Promise<void> {
+  const empty: LiveBoutiqueSyncState = {
+    updatedAt: Date.now(),
+    orders: [],
+    prescriptions: [],
+    callbacks: [],
+    notifications: [],
+    proformas: [],
+    activeClientProforma: null,
+  }
+  writeLocalSync(empty)
+  try {
+    window.localStorage.removeItem('fila_optique_proformas_v2')
+    window.localStorage.removeItem('fila_optique_active_client_proforma_v2')
+    window.localStorage.removeItem('fila_optique_proformas_v1')
+    window.localStorage.removeItem('fila_optique_active_client_proforma_v1')
+  } catch {
+    // ignore storage errors
+  }
+  await postSyncEvent({ action: 'reset-all' })
+}
+
 export async function syncClientPrescriptionToTeam(params: {
   fullName: string
   phone: string
@@ -205,16 +247,15 @@ export async function syncClientPrescriptionToTeam(params: {
   framePrice: number
   quoteNumber: string
   previewUrl: string
-}): Promise<void> {
+}): Promise<TeamPrescription> {
   const timeStr = formatNowTime()
   const rxId = `rx-${Date.now()}`
-  const orderId = params.quoteNumber || `FO-${Math.floor(1030 + Math.random() * 890)}`
+  const orderId = params.quoteNumber || `D-${Math.floor(1030 + Math.random() * 890)}`
 
-  // Avoid pushing giant base64 strings into shared JSON blob; keep lightweight preview or fallback
-  const safePhotoUrl =
-    params.previewUrl && params.previewUrl.length < 180_000
-      ? params.previewUrl
-      : '/assets/ordonnance-exemple.png'
+  // Upload real prescription photo to Vercel Blob so the optician sees the exact crisp image on any device!
+  const permanentPhotoUrl = params.previewUrl
+    ? await uploadPrescriptionPhotoToCloud(params.previewUrl)
+    : ''
 
   const teamRx: TeamPrescription = {
     id: rxId,
@@ -225,16 +266,16 @@ export async function syncClientPrescriptionToTeam(params: {
     frameName: params.frameName || 'Cartier carrée',
     framePrice: params.framePrice || 15000,
     status: 'À vérifier',
-    photoUrl: safePhotoUrl,
-    odSphere: '-1,25',
-    odCylinder: '-0,50',
-    odAxis: '90°',
-    ogSphere: '-1,00',
-    ogCylinder: '-0,25',
-    ogAxis: '85°',
-    pupillaryDistance: '63 mm',
+    photoUrl: permanentPhotoUrl,
+    odSphere: 'À lire',
+    odCylinder: '—',
+    odAxis: '—',
+    ogSphere: 'À lire',
+    ogCylinder: '—',
+    ogAxis: '—',
+    pupillaryDistance: 'À lire',
     recommendedLens: 'Correcteurs antireflet',
-    recommendedLensNote: 'Ordonnance reçue depuis la boutique en ligne · à contrôler par l’opticien',
+    recommendedLensNote: 'Ordonnance reçue depuis la boutique en ligne · lisez la photo ci-dessus pour établir la proforma',
     clinicLabel: `Reçue en ligne · ${formatNowDateShort()}`,
     defaultLensPrice: 25000,
   }
@@ -257,6 +298,7 @@ export async function syncClientPrescriptionToTeam(params: {
   writeLocalSync(local)
 
   await postSyncEvent({ action: 'add-prescription', prescription: teamRx, notification })
+  return teamRx
 }
 
 export async function syncClientCallbackToTeam(params: {

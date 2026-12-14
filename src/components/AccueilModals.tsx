@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { WHATSAPP_URL, type FrameProduct } from '../data/accueilData'
+import { saveImageToPhoneGallery } from '../utils/saveImageToGallery'
 import type { CatalogSortOrder } from './CataloguePage'
 import type { TryOnResultPayload } from './EssayagePhotoPage'
 import type { PrescriptionSubmissionPayload } from './MonOrdonnancePage'
@@ -177,13 +178,18 @@ export function AccueilModals({
             >
               Choisir cette monture
             </BoutonPrincipal>
-            <a
-              href={payload.snapshotDataUrl}
-              download={`fila-optique-${payload.frame.id}.png`}
-              className="inline-flex h-[48px] items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[20px] font-sans text-[15px] font-bold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
+            <button
+              type="button"
+              onClick={() => {
+                void saveImageToPhoneGallery(
+                  payload.snapshotDataUrl,
+                  `fila-optique-${payload.frame.id}`,
+                )
+              }}
+              className="inline-flex h-[48px] cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[20px] font-sans text-[15px] font-bold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
             >
-              Enregistrer l’image
-            </a>
+              Enregistrer dans ma galerie
+            </button>
             <BoutonSecondaire onClick={onClose} className="flex-1">
               Comparer les modèles
             </BoutonSecondaire>

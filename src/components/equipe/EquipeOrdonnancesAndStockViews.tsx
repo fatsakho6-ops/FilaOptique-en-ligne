@@ -81,7 +81,18 @@ export function EquipeOrdonnancesView({
         </div>
       </div>
 
-      {/* 2-Column Split */}
+      {/* 2-Column Split or Clean Empty State */}
+      {prescriptions.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-[16px] border border-dashed border-[#cbd5e1] bg-white px-[24px] py-[56px] text-center">
+          <p className="font-serif text-[22px] font-semibold text-[#1b2a4a]">
+            Aucune ordonnance reçue pour le moment
+          </p>
+          <p className="mt-[8px] max-w-[440px] font-sans text-[14px] text-[#49556e]">
+            Dès qu’un client envoie la photo de son ordonnance depuis la boutique en ligne, elle
+            apparaîtra automatiquement ici avec une alerte sonore.
+          </p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 gap-[20px] lg:grid-cols-[310px_1fr]">
         {/* Left List */}
         <div className="space-y-[12px]">
@@ -251,6 +262,7 @@ export function EquipeOrdonnancesView({
           </div>
         )}
       </div>
+      )}
     </div>
   )
 }

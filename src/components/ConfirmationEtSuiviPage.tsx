@@ -157,6 +157,16 @@ export function ConfirmationEtSuiviPage({
                   transmis au comptoir de Pikine. Vous pouvez suivre sa préparation ci-dessous à
                   tout moment.
                 </p>
+                <a
+                  href={`${WHATSAPP_URL}?text=${encodeURIComponent(
+                    `Bonjour Fila Optique, je viens de passer une commande sur le site.\nBon n° : ${order.orderNumber}\nClient : ${order.fullName || 'Client'}\nTéléphone : ${order.phone || '—'}\nMode : ${isDelivery ? `Livraison (${order.address})` : 'Retrait à la boutique de Pikine'}\nMontant total : ${formatFcfa(order.total)}`,
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 inline-flex h-[44px] items-center justify-center rounded-[12px] bg-[#16a34a] px-[20px] font-sans text-[14.5px] font-bold text-white shadow-sm transition-colors hover:bg-[#15803d]"
+                >
+                  Prévenir l’opticien sur WhatsApp
+                </a>
               </>
             ) : (
               <>

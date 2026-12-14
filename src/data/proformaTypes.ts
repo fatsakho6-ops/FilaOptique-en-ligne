@@ -36,8 +36,8 @@ export interface ProformaInvoiceData {
   status: 'Brouillon' | 'Envoyée au client'
 }
 
-const STORAGE_LIST_KEY = 'fila_optique_invoices_list_v2'
-const STORAGE_CLIENT_ACTIVE_KEY = 'fila_optique_client_invoice_v2'
+const STORAGE_LIST_KEY = 'fila_optique_invoices_list_v3'
+const STORAGE_CLIENT_ACTIVE_KEY = 'fila_optique_client_invoice_v3'
 
 const FRENCH_MONTHS_UPPER = [
   'JANVIER',
@@ -207,116 +207,22 @@ export function createDefaultClientProforma(): ProformaInvoiceData {
 }
 
 export function createInitialTeamInvoices(): ProformaInvoiceData[] {
-  return [
-    {
-      id: 'proforma-example-gueye',
-      invoiceCategory: 'proforma',
-      correctionType: 'simple',
-      proformaNumber: '37581',
-      dateLabel: 'LE 05 DÉCEMBRE 2026',
-      boutiqueAddress: 'PIKINE NORD EN FACE SAF BAR',
-      lastName: 'GUEYE',
-      firstName: 'BINTA',
-      phone: '77 000 00 00',
-      frameName: 'Cartier carrée',
-      odSphere: '+0,50',
-      odCylinder: '-4,50',
-      odAxis: '90',
-      odPrice: 24000,
-      ogSphere: '+1,50',
-      ogCylinder: '-5,00',
-      ogAxis: '85',
-      ogPrice: 36000,
-      additionValue: '',
-      additionPrice: 0,
-      montureMontagePrice: 20000,
-      dip: '64 mm',
-      teinte: 'Photochromique anti-reflets',
-      lentille: 'Unifocal 1.56',
-      verre: 'Traiter Anti-Lumière Bleu',
-      dateLivraison: 'Maximum 05 jours',
-      gerantName: 'MANGONÉ BITÉYE',
-      sentAtLabel: 'Envoyée le 05/12/2026',
-      status: 'Envoyée au client',
-    },
-    {
-      id: 'definitive-example-dieye',
-      invoiceCategory: 'definitive',
-      correctionType: 'simple',
-      proformaNumber: '37581',
-      dateLabel: 'LE 08 DÉCEMBRE 2026',
-      boutiqueAddress: 'PIKINE NORD EN FACE SAF BAR',
-      lastName: 'DIEYE',
-      firstName: 'MODOU',
-      phone: '78 000 00 01',
-      frameName: 'Puma carrée noire',
-      odSphere: '-0,50',
-      odCylinder: '-1,75',
-      odAxis: '15',
-      odPrice: 44000,
-      ogSphere: 'Plan',
-      ogCylinder: '-2,25',
-      ogAxis: '175',
-      ogPrice: 56000,
-      additionValue: '',
-      additionPrice: 0,
-      montureMontagePrice: 25000,
-      dip: '67 mm',
-      teinte: 'Photochromique anti-reflets',
-      lentille: 'Unifocal 1.56',
-      verre: 'Traiter Anti-Lumière Bleu',
-      dateLivraison: 'Le 08 décembre 2026',
-      gerantName: 'MANGONÉ BITÉYE',
-      sentAtLabel: 'Émise le 08/12/2026',
-      status: 'Envoyée au client',
-    },
-    {
-      id: 'definitive-example-ndiaye-prog',
-      invoiceCategory: 'definitive',
-      correctionType: 'progressif',
-      proformaNumber: '19849',
-      dateLabel: 'LE 09 DÉCEMBRE 2026',
-      boutiqueAddress: 'PIKINE NORD EN FACE SAF BAR',
-      lastName: 'NDIAYE',
-      firstName: 'MAME IBRAHIMA MBARICK',
-      phone: '77 000 00 02',
-      frameName: 'Boss ronde écaille',
-      odSphere: '+0,25',
-      odCylinder: 'Plan',
-      odAxis: '00',
-      odPrice: 28000,
-      ogSphere: '+0,50',
-      ogCylinder: '-0,25',
-      ogAxis: '160',
-      ogPrice: 22000,
-      additionValue: '+1,50',
-      additionPrice: 25000,
-      montureMontagePrice: 10000,
-      dip: '65 mm',
-      teinte: 'Photochromique + anti-reflet anti UV',
-      lentille: '',
-      verre: 'Traiter Anti-Lumière Bleu',
-      dateLivraison: 'Le 09 décembre 2026',
-      gerantName: 'MANGONÉ BITÉYE',
-      sentAtLabel: 'Émise le 09/12/2026',
-      status: 'Envoyée au client',
-    },
-  ]
+  return []
 }
 
 export function loadSavedProformas(): ProformaInvoiceData[] {
-  if (typeof window === 'undefined') return createInitialTeamInvoices()
+  if (typeof window === 'undefined') return []
   try {
     const raw = window.localStorage.getItem(STORAGE_LIST_KEY)
-    if (!raw) return createInitialTeamInvoices()
+    if (!raw) return []
     const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed) && parsed.length > 0) {
+    if (Array.isArray(parsed)) {
       return parsed as ProformaInvoiceData[]
     }
   } catch {
     // fallback
   }
-  return createInitialTeamInvoices()
+  return []
 }
 
 export function saveProformasList(list: ProformaInvoiceData[]) {
@@ -328,23 +234,27 @@ export function saveProformasList(list: ProformaInvoiceData[]) {
   }
 }
 
-export function loadActiveClientProforma(): ProformaInvoiceData {
-  if (typeof window === 'undefined') return createDefaultClientProforma()
+export function loadActiveClientProforma(): ProformaInvoiceData | null {
+  if (typeof window === 'undefined') return null
   try {
     const raw = window.localStorage.getItem(STORAGE_CLIENT_ACTIVE_KEY)
-    if (!raw) return createDefaultClientProforma()
+    if (!raw) return null
     const parsed = JSON.parse(raw) as ProformaInvoiceData
     if (parsed && parsed.proformaNumber) return parsed
   } catch {
     // fallback
   }
-  return createDefaultClientProforma()
+  return null
 }
 
-export function saveActiveClientProforma(proforma: ProformaInvoiceData) {
+export function saveActiveClientProforma(proforma: ProformaInvoiceData | null) {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(STORAGE_CLIENT_ACTIVE_KEY, JSON.stringify(proforma))
+    if (!proforma) {
+      window.localStorage.removeItem(STORAGE_CLIENT_ACTIVE_KEY)
+    } else {
+      window.localStorage.setItem(STORAGE_CLIENT_ACTIVE_KEY, JSON.stringify(proforma))
+    }
   } catch {
     // ignore
   }

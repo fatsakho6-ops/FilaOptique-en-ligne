@@ -2,11 +2,7 @@ import { useState } from 'react'
 import { WHATSAPP_URL, type FrameProduct } from '../data/accueilData'
 import { FULL_SHEET_360_IDS } from '../data/frame360Views'
 import { formatFcfa } from '../data/orderTypes'
-import {
-  formatFrenchUpperDate,
-  splitClientName,
-  type ProformaInvoiceData,
-} from '../data/proformaTypes'
+import { type ProformaInvoiceData } from '../data/proformaTypes'
 import { FactureProformaDocument } from './FactureProformaDocument'
 
 export interface PrescriptionFlowData {
@@ -266,16 +262,24 @@ export function VerifierOrdonnancePage({
  * ========================================================================== */
 interface OrdonnanceEnvoyeePageProps {
   data: PrescriptionFlowData
+  activeProforma?: ProformaInvoiceData | null
   onOpenQuote: () => void
+  onOpenProforma?: () => void
   onNavigateHome: () => void
 }
 
 export function OrdonnanceEnvoyeePage({
   data,
+  activeProforma,
   onOpenQuote,
+  onOpenProforma,
   onNavigateHome,
 }: OrdonnanceEnvoyeePageProps) {
   const firstName = data.fullName.trim().split(/\s+/)[0] || 'Client'
+  const hasProformaReady = Boolean(activeProforma)
+  const opticianWhatsappUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(
+    `Bonjour Fila Optique, je viens d’envoyer mon ordonnance sur le site.\nNom : ${data.fullName || 'Client'}\nTéléphone : ${data.phone || '—'}\nMonture souhaitée : ${data.frame.name} (${formatFcfa(data.frame.priceNumeric)})\nRéférence : ${data.quoteNumber || 'En cours'}`,
+  )}`
 
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[24px] px-[20px] py-[32px] md:px-[40px]">
@@ -338,23 +342,54 @@ export function OrdonnanceEnvoyeePage({
             ))}
           </div>
 
-          <div className="flex flex-col gap-[2px] rounded-[12px] bg-[#f3ecde] p-[20px] leading-[1.4]">
-            <p className="font-sans text-[14px] font-semibold text-[#1b2a4a]">
-              Votre devis est prêt
+          <div
+            className={`flex flex-col gap-[6px] rounded-[12px] p-[20px] leading-[1.4] ${
+              hasProformaReady
+                ? 'border border-[#6b8e78] bg-[#e1e8e4]'
+                : 'border border-[#e6dcc4] bg-[#f3ecde]'
+            }`}
+          >
+            <p className="font-sans text-[14.5px] font-semibold text-[#1b2a4a]">
+              {hasProformaReady
+                ? `Votre ${activeProforma?.invoiceCategory === 'definitive' ? 'Facture définitive' : 'Facture proforma'} N° ${activeProforma?.proformaNumber} est prête !`
+                : 'En attente de validation par votre opticien…'}
             </p>
             <p className="font-sans text-[13px] text-[#49556e]">
-              Fila Optique · il y a 1 min · par SMS et WhatsApp
+              {hasProformaReady
+                ? `Établie par Mangoné Bitéye pour ${activeProforma?.firstName} ${activeProforma?.lastName}. Cliquez ci-dessous pour la consulter.`
+                : 'Votre photo d’ordonnance a bien été transmise à l’espace opticien. Cette page s’actualise automatiquement dès que votre facture proforma est prête.'}
             </p>
           </div>
 
+          <a
+            href={opticianWhatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="flex h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[#16a34a] px-[20px] font-sans text-[15px] font-bold text-white shadow-sm transition-colors hover:bg-[#15803d]"
+          >
+            Prévenir l’opticien sur WhatsApp maintenant
+          </a>
+
           <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={onOpenQuote}
-              className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[16px] font-bold text-white drop-shadow-[0px_4px_6px_rgba(27,42,74,0.18)] transition-colors hover:bg-[#24375f]"
-            >
-              Voir mon devis
-            </button>
+            {hasProformaReady ? (
+              <button
+                type="button"
+                data-btn-primary="true"
+                onClick={onOpenProforma ?? onOpenQuote}
+                className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[16px] font-bold text-white drop-shadow-[0px_4px_6px_rgba(27,42,74,0.18)] transition-colors hover:bg-[#24375f]"
+              >
+                Voir ma facture proforma
+              </button>
+            ) : (
+              <button
+                type="button"
+                data-btn-primary="true"
+                onClick={onOpenQuote}
+                className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[16px] font-bold text-white drop-shadow-[0px_4px_6px_rgba(27,42,74,0.18)] transition-colors hover:bg-[#24375f]"
+              >
+                Suivre mon devis
+              </button>
+            )}
             <button
               type="button"
               onClick={onNavigateHome}
@@ -585,40 +620,47 @@ export function FactureProformaPage({
   onBackToQuote,
   onNavigateHome,
 }: FactureProformaPageProps) {
-  const { firstName, lastName } = splitClientName(data.fullName)
-  const fallbackLensEach = Math.round(data.lensPrice / 2)
-
-  const resolvedProforma: ProformaInvoiceData = proforma ?? {
-    id: `proforma-${data.proformaNumber}`,
-    invoiceCategory: 'proforma',
-    correctionType: 'simple',
-    proformaNumber: data.proformaNumber,
-    dateLabel: formatFrenchUpperDate(),
-    boutiqueAddress: 'PIKINE NORD EN FACE SAF BAR',
-    lastName,
-    firstName,
-    phone: data.phone,
-    frameName: data.frame.name,
-    odSphere: '-2,25',
-    odCylinder: '0,00',
-    odAxis: '90',
-    odPrice: fallbackLensEach,
-    ogSphere: '-1,75',
-    ogCylinder: '0,00',
-    ogAxis: '85',
-    ogPrice: fallbackLensEach,
-    additionValue: '',
-    additionPrice: 0,
-    montureMontagePrice: data.frame.priceNumeric,
-    dip: '64 mm',
-    teinte: 'Photochromique anti-reflets',
-    lentille: 'Unifocal 1.56',
-    verre: 'Traiter Anti-Lumière Bleu',
-    dateLivraison: 'Maximum 05 jours',
-    gerantName: 'MANGONÉ BITÉYE',
-    sentAtLabel: 'Établie par votre opticien Fila Optique',
-    status: 'Envoyée au client',
+  if (!proforma) {
+    const waitingWa = `${WHATSAPP_URL}?text=${encodeURIComponent(
+      `Bonjour Fila Optique, j’attends ma facture proforma pour mon ordonnance (${data.fullName || 'Client'} · ${data.phone || '—'}).`,
+    )}`
+    return (
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center gap-[24px] px-[20px] py-[40px] md:px-[40px]">
+        <section className="flex w-full max-w-[680px] flex-col items-center gap-[16px] rounded-[16px] border border-[#e2e8f0] bg-white p-[32px] text-center shadow-sm">
+          <span className="rounded-full bg-[#f3ecde] px-[14px] py-[5px] font-sans text-[12.5px] font-semibold text-[#7a5c1e]">
+            En attente de l’opticien
+          </span>
+          <h1 className="font-serif text-[32px] font-bold leading-[1.15] text-[#1b2a4a]">
+            Votre facture proforma est en cours de préparation
+          </h1>
+          <p className="font-sans text-[15px] leading-[1.55] text-[#49556e]">
+            Dès que l’opticien Mangoné Bitéye aura lu votre ordonnance et cliqué sur « Envoyer la
+            facture proforma au client », votre document officiel avec le cachet de la boutique
+            s’affichera automatiquement ici.
+          </p>
+          <div className="mt-2 flex w-full flex-col gap-[12px] sm:flex-row">
+            <a
+              href={waitingWa}
+              target="_blank"
+              rel="noreferrer"
+              className="flex h-[48px] flex-1 items-center justify-center rounded-[12px] bg-[#16a34a] px-[20px] font-sans text-[15px] font-bold text-white transition-colors hover:bg-[#15803d]"
+            >
+              Relancer l’opticien sur WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={onNavigateHome}
+              className="flex h-[48px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[20px] font-sans text-[15px] font-bold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
+            >
+              Retour à l’accueil
+            </button>
+          </div>
+        </section>
+      </main>
+    )
   }
+
+  const resolvedProforma: ProformaInvoiceData = proforma
 
   const isDefinitiveDoc = resolvedProforma.invoiceCategory === 'definitive'
   const docTitleLabel = isDefinitiveDoc ? 'Facture définitive' : 'Facture proforma'
