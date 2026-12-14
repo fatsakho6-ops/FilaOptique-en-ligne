@@ -1,4 +1,4 @@
-import webpush, { type PushSubscription } from 'web-push'
+import { sendNotification, setVapidDetails, type PushSubscription } from 'web-push'
 import { list, put } from '@vercel/blob'
 
 const SUBS_BLOB_PATH = 'fila-optique-push-subs-v1.json'
@@ -57,8 +57,12 @@ export function getPublicVapidInfo() {
 function configureWebPush(): boolean {
   const cfg = getVapidConfig()
   if (!cfg.configured) return false
-  webpush.setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey)
-  return true
+  try {
+    setVapidDetails(cfg.subject, cfg.publicKey, cfg.privateKey)
+    return true
+  } catch {
+    return false
+  }
 }
 
 async function loadSubsStore(): Promise<PushSubscriptionsStore> {
@@ -155,7 +159,7 @@ export async function sendWebPushToTeam(payload: PushPayload): Promise<{ sent: n
         try {
           const targetUrl =
             sub.origin && payload.url.startsWith('/') ? `${sub.origin}${payload.url}` : payload.url
-          await webpush.sendNotification(
+          await sendNotification(
             sub.subscription,
             JSON.stringify({ ...payload, url: targetUrl }),
             { TTL: 3600 },
@@ -206,7 +210,7 @@ export async function sendWebPushToClient(
     await Promise.all(
       targets.map(async (sub) => {
         try {
-          await webpush.sendNotification(sub.subscription, JSON.stringify(payload), { TTL: 3600 })
+          await sendNotification(sub.subscription, JSON.stringify(payload), { TTL: 3600 })
           sent++
         } catch (err) {
           if (isExpiredError(err)) {
