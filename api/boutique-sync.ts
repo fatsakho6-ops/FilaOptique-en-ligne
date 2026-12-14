@@ -1,6 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { list, put } from '@vercel/blob'
 import { encryptRxBuffer, setSecureCors, verifyTeamRequest } from './_lib/teamAuth.js'
+import {
+  buildCallbackWhatsAppMessage,
+  buildOrderWhatsAppMessage,
+  buildPrescriptionWhatsAppMessage,
+  sendOpticianWhatsApp,
+} from './_lib/whatsappNotify.js'
 
 const BLOB_PATHNAME = 'fila-optique-live-sync-v2.json'
 
@@ -249,32 +255,50 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
     const state = await loadState()
 
     if (action === 'add-order' && body.order && typeof body.order === 'object') {
-      state.orders = upsertFront(state.orders, body.order as SyncRecord)
+      const orderRec = body.order as SyncRecord
+      state.orders = upsertFront(state.orders, orderRec)
       if (body.notification && typeof body.notification === 'object') {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
+      const wa = await sendOpticianWhatsApp(buildOrderWhatsAppMessage(orderRec))
+      sendJson(req, res, 200, {
+        ok: true,
+        updatedAt: state.updatedAt,
+        whatsappNotified: wa.sent,
+      })
       return
     }
 
     if (action === 'add-prescription' && body.prescription && typeof body.prescription === 'object') {
-      state.prescriptions = upsertFront(state.prescriptions, body.prescription as SyncRecord)
+      const rxRec = body.prescription as SyncRecord
+      state.prescriptions = upsertFront(state.prescriptions, rxRec)
       if (body.notification && typeof body.notification === 'object') {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
+      const wa = await sendOpticianWhatsApp(buildPrescriptionWhatsAppMessage(rxRec))
+      sendJson(req, res, 200, {
+        ok: true,
+        updatedAt: state.updatedAt,
+        whatsappNotified: wa.sent,
+      })
       return
     }
 
     if (action === 'add-callback' && body.callback && typeof body.callback === 'object') {
-      state.callbacks = upsertFront(state.callbacks, body.callback as SyncRecord)
+      const cbRec = body.callback as SyncRecord
+      state.callbacks = upsertFront(state.callbacks, cbRec)
       if (body.notification && typeof body.notification === 'object') {
         state.notifications = upsertFront(state.notifications, body.notification as SyncRecord)
       }
       await saveState(state)
-      sendJson(req, res, 200, { ok: true, updatedAt: state.updatedAt })
+      const wa = await sendOpticianWhatsApp(buildCallbackWhatsAppMessage(cbRec))
+      sendJson(req, res, 200, {
+        ok: true,
+        updatedAt: state.updatedAt,
+        whatsappNotified: wa.sent,
+      })
       return
     }
 
