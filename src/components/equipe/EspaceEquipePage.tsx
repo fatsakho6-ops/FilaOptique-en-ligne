@@ -45,6 +45,7 @@ import {
   EquipeRappelsView,
 } from './EquipeRappelsAndPaiementsViews'
 import { EquipeProformaView } from './EquipeProformaView'
+import { EquipeParametresView } from './EquipeParametresView'
 import {
   formatFrenchDeliveryDate,
   formatFrenchUpperDate,
@@ -102,6 +103,7 @@ type EquipeSection =
   | 'produits'
   | 'rappels'
   | 'paiements'
+  | 'parametres'
 
 interface EspaceEquipePageProps {
   onReturnToBoutique: () => void
@@ -806,6 +808,22 @@ export function EspaceEquipePage({
       label: 'Livraisons et paiements',
       icon: <IconTruck size={17} />,
     },
+    {
+      id: 'parametres',
+      label: 'Paramètres',
+      icon: (
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.8" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+    },
   ]
 
   const selectedOrder = selectedOrderId
@@ -1149,6 +1167,16 @@ export function EspaceEquipePage({
               onOpenReceipt={(o) => setActiveReceiptOrder(o)}
               unreadNotificationsCount={unreadNotifsCount}
               onOpenNotifications={() => setNotificationsOpen((v) => !v)}
+            />
+          )}
+
+          {activeSection === 'parametres' && (
+            <EquipeParametresView
+              currentMember={teamMember}
+              unreadNotificationsCount={unreadNotifsCount}
+              onOpenNotifications={() => setNotificationsOpen((v) => !v)}
+              onPushStatusChanged={(active) => setTeamPushActive(active)}
+              onShowToast={(msg, icon) => showToast(msg, icon ?? 'check')}
             />
           )}
         </div>

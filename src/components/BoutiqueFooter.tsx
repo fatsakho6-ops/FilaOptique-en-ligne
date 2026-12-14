@@ -1,6 +1,8 @@
 import { WHATSAPP_URL } from '../data/accueilData'
+import { DEFAULT_PUBLIC_SETTINGS, type PublicShopSettings } from '../utils/shopSettings'
 
 interface BoutiqueFooterProps {
+  shopSettings?: PublicShopSettings
   onNavigateHome: () => void
   onOpenFemme: () => void
   onOpenHomme: () => void
@@ -17,6 +19,7 @@ interface BoutiqueFooterProps {
 }
 
 export function BoutiqueFooter({
+  shopSettings = DEFAULT_PUBLIC_SETTINGS,
   onNavigateHome,
   onOpenFemme,
   onOpenHomme,
@@ -72,30 +75,40 @@ export function BoutiqueFooter({
                 />
                 <circle cx="12" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.8" />
               </svg>
-              <span>Pikine, en face Saf Bar · Dakar</span>
+              <span>{shopSettings.shopInfo.address}</span>
             </button>
             <p className="inline-flex items-center gap-[8px] text-white/75">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="shrink-0 text-[#c5a059]" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
                 <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
-              <span>Lun – Sam · 9 h – 19 h</span>
+              <span>{shopSettings.shopInfo.hours}</span>
             </p>
-            <a
-              href="tel:+221772435822"
-              className="inline-flex items-center gap-[8px] font-medium text-white/90 transition-colors hover:text-[#e3c683]"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="shrink-0 text-[#c5a059]" aria-hidden="true">
-                <path
-                  d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>77 243 58 22</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px]">
+              <a
+                href={`tel:+221${shopSettings.shopInfo.phonePrimary.replace(/\D/g, '').replace(/^221/, '')}`}
+                className="inline-flex items-center gap-[8px] font-medium text-white/90 transition-colors hover:text-[#e3c683]"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="shrink-0 text-[#c5a059]" aria-hidden="true">
+                  <path
+                    d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span>{shopSettings.shopInfo.phonePrimary}</span>
+              </a>
+              {shopSettings.shopInfo.phoneSecondary && (
+                <a
+                  href={`tel:+221${shopSettings.shopInfo.phoneSecondary.replace(/\D/g, '').replace(/^221/, '')}`}
+                  className="font-medium text-white/80 transition-colors hover:text-[#e3c683]"
+                >
+                  · {shopSettings.shopInfo.phoneSecondary}
+                </a>
+              )}
+            </div>
           </div>
         </div>
 
@@ -218,7 +231,7 @@ export function BoutiqueFooter({
           </p>
 
           <a
-            href={WHATSAPP_URL}
+            href={shopSettings.shopInfo.whatsappUrl || WHATSAPP_URL}
             target="_blank"
             rel="noreferrer"
             className="inline-flex h-[42px] items-center gap-[9px] rounded-[10px] bg-[#6b8e78] px-[18px] font-sans text-[13.5px] font-semibold text-white transition-all hover:brightness-105"

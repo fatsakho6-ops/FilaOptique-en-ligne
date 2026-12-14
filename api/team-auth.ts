@@ -1,12 +1,12 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
-  authenticateTeamMember,
   clearSessionCookie,
   createTeamSessionToken,
   setSecureCors,
   setSessionCookie,
   verifyTeamRequest,
 } from './_lib/teamAuth.js'
+import { authenticatePersistedTeamMember } from './_lib/settingsStore.js'
 
 type VercelReq = IncomingMessage & { body?: unknown }
 
@@ -63,7 +63,7 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
 
   try {
     const body = await readBody(req)
-    const member = authenticateTeamMember(body.phone || '', body.password || '')
+    const member = await authenticatePersistedTeamMember(body.phone || '', body.password || '')
     if (!member) {
       sendJson(req, res, 401, {
         error: 'Téléphone ou mot de passe incorrect. Vérifiez vos identifiants équipe.',

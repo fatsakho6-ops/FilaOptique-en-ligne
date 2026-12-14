@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { WHATSAPP_URL, type FrameProduct } from '../data/accueilData'
 import { getFrame360Views } from '../data/frame360Views'
+import { DEFAULT_PUBLIC_SETTINGS, type PublicShopSettings } from '../utils/shopSettings'
 import type { CatalogGender } from './CataloguePage'
 import {
   BadgeDisponibilite,
@@ -10,6 +11,7 @@ import {
 
 interface FicheProduitPageProps {
   frame: FrameProduct
+  shopSettings?: PublicShopSettings
   onNavigateHome: () => void
   onNavigateCatalog: (gender: CatalogGender) => void
   onOpenZoom: (frame: FrameProduct) => void
@@ -24,6 +26,7 @@ function formatFcfa(amount: number): string {
 
 export function FicheProduitPage({
   frame,
+  shopSettings = DEFAULT_PUBLIC_SETTINGS,
   onNavigateHome,
   onNavigateCatalog,
   onOpenZoom,
@@ -222,11 +225,12 @@ export function FicheProduitPage({
           <div className="flex w-full flex-col items-start gap-[8px] rounded-[12px] bg-[#e1e8e4] p-[16px] leading-[1.4] text-[#1b2a4a]">
             <p className="w-full font-sans text-[14px] font-semibold">
               {frame.inStock
-                ? 'En stock · Le délai dépend de la commande'
-                : 'Sur commande · Le délai dépend de la commande'}
+                ? `En stock · ${shopSettings.salesRules.delayText}`
+                : `Sur commande · ${shopSettings.salesRules.delayText}`}
             </p>
             <p className="w-full font-sans text-[13px] font-normal">
-              Livraison 2 000 FCFA ou retrait gratuit à Pikine
+              Livraison {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) ou retrait
+              gratuit à {shopSettings.shopInfo.address}
             </p>
           </div>
 

@@ -57,6 +57,40 @@ export async function registerFilaServiceWorker(): Promise<ServiceWorkerRegistra
   }
 }
 
+export type PushStatusKind =
+  | 'active'
+  | 'inactive'
+  | 'denied'
+  | 'unsupported'
+  | 'ios-install-required'
+
+export async function getDetailedPushStatus(): Promise<PushStatusKind> {
+  if (isIosInstallRequiredForPush()) return 'ios-install-required'
+  if (!isWebPushSupported()) return 'unsupported'
+  if (Notification.permission === 'denied') return 'denied'
+  const active = await hasActivePushSubscription()
+  return active ? 'active' : 'inactive'
+}
+
+export async function unsubscribeTeamWebPush(): Promise<boolean> {
+  if (!isWebPushSupported()) return false
+  try {
+    const reg = await navigator.serviceWorker.getRegistration('/')
+    const sub = await reg?.pushManager.getSubscription()
+    if (!sub) return true
+    const endpoint = sub.endpoint
+    await sub.unsubscribe()
+    await fetch(`${getApiBaseUrl()}/api/push-subscribe`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint }),
+    }).catch(() => {})
+    return true
+  } catch {
+    return false
+  }
+}
+
 export async function hasActivePushSubscription(): Promise<boolean> {
   if (!isWebPushSupported()) return false
   try {

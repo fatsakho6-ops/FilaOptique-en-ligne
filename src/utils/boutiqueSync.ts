@@ -13,6 +13,7 @@ export interface TeamMemberSession {
   name: string
   role: string
   phone: string
+  isManager?: boolean
 }
 
 export interface LiveBoutiqueSyncState {

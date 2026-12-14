@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { WHATSAPP_URL, type FrameProduct } from '../data/accueilData'
+import { formatFcfa } from '../data/orderTypes'
 import { saveImageToPhoneGallery } from '../utils/saveImageToGallery'
+import { DEFAULT_PUBLIC_SETTINGS, type PublicShopSettings } from '../utils/shopSettings'
 import type { CatalogSortOrder } from './CataloguePage'
 import type { TryOnResultPayload } from './EssayagePhotoPage'
 import type { PrescriptionSubmissionPayload } from './MonOrdonnancePage'
@@ -27,6 +29,7 @@ export type ModalKind =
 
 interface AccueilModalsProps {
   modal: ModalKind
+  shopSettings?: PublicShopSettings
   onClose: () => void
   cartItems: FrameProduct[]
   onAddToCart: (frame: FrameProduct) => void
@@ -41,6 +44,7 @@ interface AccueilModalsProps {
 
 export function AccueilModals({
   modal,
+  shopSettings = DEFAULT_PUBLIC_SETTINGS,
   onClose,
   cartItems,
   onAddToCart,
@@ -415,22 +419,31 @@ export function AccueilModals({
               Notre boutique à <span className="italic text-[#8e6e30]">Pikine</span>
             </h2>
             <p className="font-sans text-[15px] leading-[1.55] text-[#49556e]">
-              Retrouvez votre opticien sur place à <strong>Pikine, en face Saf Bar</strong> pour
-              essayer vos montures, faire vérifier votre ordonnance ou ajuster vos lunettes.
+              Retrouvez votre opticien sur place à <strong>{shopSettings.shopInfo.address}</strong>{' '}
+              pour essayer vos montures, faire vérifier votre ordonnance ou ajuster vos lunettes.
             </p>
             <div className="grid grid-cols-1 gap-[12px] rounded-[12px] bg-[#f8f9fa] p-[16px] text-[14px] text-[#1b2a4a] sm:grid-cols-2">
               <div>
-                <p className="font-semibold">Livraison Dakar</p>
-                <p className="text-[#49556e]">2 000 FCFA · Le délai dépend de la commande</p>
+                <p className="font-semibold">Téléphones &amp; horaires</p>
+                <p className="text-[#49556e]">
+                  {shopSettings.shopInfo.phonePrimary}
+                  {shopSettings.shopInfo.phoneSecondary
+                    ? ` · ${shopSettings.shopInfo.phoneSecondary}`
+                    : ''}
+                </p>
+                <p className="text-[12.5px] text-[#49556e]">{shopSettings.shopInfo.hours}</p>
               </div>
               <div>
-                <p className="font-semibold">Paiement accepté</p>
-                <p className="text-[#49556e]">Wave, Orange Money & espèces</p>
+                <p className="font-semibold">Livraison Dakar</p>
+                <p className="text-[#49556e]">
+                  {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) ·{' '}
+                  {shopSettings.salesRules.delayText}
+                </p>
               </div>
             </div>
             <div className="flex flex-wrap gap-[12px] pt-[8px]">
               <a
-                href={WHATSAPP_URL}
+                href={shopSettings.shopInfo.whatsappUrl || WHATSAPP_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex h-[48px] items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15px] font-semibold text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"
@@ -456,11 +469,15 @@ export function AccueilModals({
               <li>• Prix et stock affichés en direct sur chaque modèle</li>
               <li>• Essai miroir avec caméra ou photo + vérification de la taille</li>
               <li>• Ordonnance vérifiée par notre opticien avant montage</li>
-              <li>• Livraison à Dakar (2 000 FCFA — le délai dépend de la commande) ou retrait à Pikine</li>
+              <li>
+                • Livraison à Dakar ({formatFcfa(shopSettings.salesRules.deliveryFee)} —{' '}
+                {shopSettings.salesRules.delayText}) ou retrait gratuit à{' '}
+                {shopSettings.shopInfo.address}
+              </li>
             </ul>
             <div className="flex flex-wrap gap-[12px] pt-[8px]">
               <a
-                href={WHATSAPP_URL}
+                href={shopSettings.shopInfo.whatsappUrl || WHATSAPP_URL}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex h-[48px] items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15px] font-semibold text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"

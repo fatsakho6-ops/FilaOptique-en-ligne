@@ -47,6 +47,11 @@ import {
   syncClientPrescriptionToTeam,
 } from './utils/boutiqueSync'
 import { registerFilaServiceWorker } from './utils/webPushClient'
+import {
+  DEFAULT_PUBLIC_SETTINGS,
+  fetchPublicShopSettings,
+  type PublicShopSettings,
+} from './utils/shopSettings'
 
 // Découpage du bundle JS par route (React.lazy) — l'Espace équipe est 100 % séparé du site client
 const CataloguePage = lazy(() =>
@@ -341,6 +346,7 @@ export default function App() {
   const [activeClientProforma, setActiveClientProforma] = useState<ProformaInvoiceData | null>(
     loadActiveClientProforma,
   )
+  const [shopSettings, setShopSettings] = useState<PublicShopSettings>(DEFAULT_PUBLIC_SETTINGS)
   const [modal, setModal] = useState<ModalKind>(null)
   const [studioModalFrameId, setStudioModalFrameId] = useState<string | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -366,6 +372,13 @@ export default function App() {
     cleanLegacyTestLocalStorage()
     void initCustomFrameAssets()
     void registerFilaServiceWorker()
+    void fetchPublicShopSettings().then((live) => {
+      setShopSettings(live)
+      setPrescriptionFlow((prev) => ({
+        ...prev,
+        lensPrice: live.salesRules.advanceAmount || prev.lensPrice,
+      }))
+    })
   }, [])
 
   // Met à jour dynamiquement le titre de l'onglet selon la page affichée
@@ -724,11 +737,12 @@ export default function App() {
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">•</span>
                 <span className="whitespace-nowrap text-white/90">
-                  Lunettes de vue, soleil &amp; photogray · Livraison Dakar : le délai dépend de la commande
+                  Lunettes de vue, soleil &amp; photogray · Livraison Dakar :{' '}
+                  {shopSettings.salesRules.delayText}
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">•</span>
                 <span className="whitespace-nowrap text-white/90">
-                  Retrait &amp; réglage offerts à Pikine, en face Saf Bar · Wave &amp; Orange Money
+                  Retrait &amp; réglage offerts · {shopSettings.shopInfo.address} · Wave &amp; Orange Money
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">•</span>
               </div>
@@ -1046,6 +1060,7 @@ export default function App() {
       ) : page.kind === 'produit' && selectedProductFrame ? (
         <FicheProduitPage
           frame={selectedProductFrame}
+          shopSettings={shopSettings}
           onNavigateHome={() => {
             setSearchQuery('')
             navigateTo({ kind: 'accueil' })
@@ -1195,6 +1210,7 @@ export default function App() {
       ) : page.kind === 'commande' ? (
         <CommandePage
           items={cartLineItems}
+          shopSettings={shopSettings}
           onSubmitOrder={(order) => {
             setLastOrder(order)
             setCartLineItems([])
@@ -1589,13 +1605,16 @@ export default function App() {
             className="grid w-full grid-cols-1 gap-[24px] rounded-[12px] bg-[#e1e8e4] p-[24px] font-sans text-[16px] font-normal leading-[1.5] text-[#1b2a4a] md:grid-cols-2"
           >
             <a
-              href={WHATSAPP_URL}
+              href={shopSettings.shopInfo.whatsappUrl || WHATSAPP_URL}
               target="_blank"
               rel="noreferrer"
               className="block rounded-[8px] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a4a]"
             >
               <p className="mb-0">Besoin d’un conseil ?</p>
-              <p className="mb-0">Un opticien vous répond sur WhatsApp ou vous rappelle.</p>
+              <p className="mb-0">
+                Un opticien vous répond sur WhatsApp ({shopSettings.shopInfo.phonePrimary}) ou vous
+                rappelle.
+              </p>
             </a>
 
             <button
@@ -1604,7 +1623,9 @@ export default function App() {
               className="block cursor-pointer rounded-[8px] text-left transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a4a]"
             >
               <p className="mb-0">Notre boutique à Pikine</p>
-              <p className="mb-0">Pikine, en face Saf Bar · essai et conseil sur place.</p>
+              <p className="mb-0">
+                {shopSettings.shopInfo.address} · {shopSettings.shopInfo.hours}
+              </p>
             </button>
           </section>
         </main>
@@ -1614,6 +1635,7 @@ export default function App() {
       {/* Pied de page Maison Fila Optique (Desktop & Mobile Accueil) */}
       <div className={page.kind === 'accueil' ? 'block' : 'hidden lg:block'}>
         <BoutiqueFooter
+          shopSettings={shopSettings}
           onNavigateHome={() => {
             setSearchQuery('')
             navigateTo({ kind: 'accueil' })
@@ -1697,6 +1719,7 @@ export default function App() {
       {/* Fenêtres modales (Boutique, Aide, Tri, Zoom, Résultat essayage, Ordonnance reçue, Rappel, Panier) */}
       <AccueilModals
         modal={modal}
+        shopSettings={shopSettings}
         onClose={() => setModal(null)}
         cartItems={cartLineItems.map((i) => i.frame)}
         onAddToCart={handleAddToCart}

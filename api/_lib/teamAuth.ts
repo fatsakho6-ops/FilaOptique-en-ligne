@@ -6,9 +6,10 @@ export interface TeamMemberInfo {
   name: string
   role: string
   phone: string
+  isManager?: boolean
 }
 
-interface StoredTeamMember extends TeamMemberInfo {
+export interface StoredTeamMember extends TeamMemberInfo {
   passwordHash: string // sha256(salt + ':' + password)
 }
 
@@ -16,15 +17,23 @@ const PASSWORD_SALT = 'fila-optique-pikine-2026-v1'
 const SESSION_COOKIE_NAME = 'fila_team_session'
 const SESSION_TTL_MS = 12 * 60 * 60 * 1000 // 12 heures
 
-function hashPassword(password: string): string {
+export function hashPassword(password: string): string {
   return crypto
     .createHash('sha256')
     .update(`${PASSWORD_SALT}:${password}`)
     .digest('hex')
 }
 
-function normalizePhone(raw: string): string {
+export function normalizePhone(raw: string): string {
   return raw.replace(/\D/g, '').replace(/^221/, '')
+}
+
+export function isManagerRole(member: Pick<TeamMemberInfo, 'id' | 'role' | 'isManager'>): boolean {
+  return Boolean(
+    member.isManager ||
+      member.id === 'gerant-magnone' ||
+      /g[eé]rant/i.test(member.role || ''),
+  )
 }
 
 function getSigningSecret(): string {
@@ -36,7 +45,7 @@ function getSigningSecret(): string {
   )
 }
 
-function getTeamMembers(): StoredTeamMember[] {
+export function getDefaultTeamMembers(): StoredTeamMember[] {
   const envJson = (process.env.TEAM_ACCOUNTS_JSON || '').trim()
   if (envJson) {
     try {
@@ -45,6 +54,7 @@ function getTeamMembers(): StoredTeamMember[] {
         name: string
         role: string
         phone: string
+        isManager?: boolean
         password?: string
         passwordHash?: string
       }>
@@ -54,6 +64,7 @@ function getTeamMembers(): StoredTeamMember[] {
           name: m.name,
           role: m.role,
           phone: normalizePhone(m.phone),
+          isManager: Boolean(m.isManager || /g[eé]rant/i.test(m.role)),
           passwordHash: m.passwordHash || hashPassword(m.password || ''),
         }))
       }
@@ -69,6 +80,7 @@ function getTeamMembers(): StoredTeamMember[] {
       name: 'Magnone Biteye',
       role: 'Opticien et gérant',
       phone: '772435822',
+      isManager: true,
       passwordHash: hashPassword('Fila@2026!'),
     },
     {
@@ -76,19 +88,21 @@ function getTeamMembers(): StoredTeamMember[] {
       name: 'Opticien Comptoir Pikine',
       role: 'Opticien adjoint',
       phone: '779209797',
+      isManager: false,
       passwordHash: hashPassword('Opticien@2026!'),
     },
   ]
 }
 
-function safeEqualHex(a: string, b: string): boolean {
+export function safeEqualHex(a: string, b: string): boolean {
   const bufA = Buffer.from(a, 'utf8')
   const bufB = Buffer.from(b, 'utf8')
   if (bufA.length !== bufB.length) return false
   return crypto.timingSafeEqual(bufA, bufB)
 }
 
-export function authenticateTeamMember(
+export function authenticateAgainstRoster(
+  members: StoredTeamMember[],
   phoneRaw: string,
   passwordRaw: string,
 ): TeamMemberInfo | null {
@@ -97,18 +111,25 @@ export function authenticateTeamMember(
   if (!phone || !password) return null
 
   const candidateHash = hashPassword(password)
-  const members = getTeamMembers()
   for (const member of members) {
-    if (member.phone === phone && safeEqualHex(member.passwordHash, candidateHash)) {
+    if (normalizePhone(member.phone) === phone && safeEqualHex(member.passwordHash, candidateHash)) {
       return {
         id: member.id,
         name: member.name,
         role: member.role,
-        phone: member.phone,
+        phone: normalizePhone(member.phone),
+        isManager: isManagerRole(member),
       }
     }
   }
   return null
+}
+
+export function authenticateTeamMember(
+  phoneRaw: string,
+  passwordRaw: string,
+): TeamMemberInfo | null {
+  return authenticateAgainstRoster(getDefaultTeamMembers(), phoneRaw, passwordRaw)
 }
 
 export function createTeamSessionToken(member: TeamMemberInfo): string {
@@ -117,6 +138,7 @@ export function createTeamSessionToken(member: TeamMemberInfo): string {
     name: member.name,
     role: member.role,
     phone: member.phone,
+    isManager: isManagerRole(member),
     exp: Date.now() + SESSION_TTL_MS,
   }
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url')
@@ -144,6 +166,7 @@ export function verifyTeamSessionToken(token: string): TeamMemberInfo | null {
       name?: string
       role?: string
       phone?: string
+      isManager?: boolean
       exp?: number
     }
     if (!parsed.exp || Date.now() > parsed.exp || !parsed.sub || !parsed.name) {
@@ -154,6 +177,11 @@ export function verifyTeamSessionToken(token: string): TeamMemberInfo | null {
       name: parsed.name,
       role: parsed.role || 'Équipe Fila Optique',
       phone: parsed.phone || '',
+      isManager: isManagerRole({
+        id: parsed.sub,
+        role: parsed.role || '',
+        isManager: parsed.isManager,
+      }),
     }
   } catch {
     return null

@@ -8,8 +8,11 @@ import {
   type PlacedOrder,
 } from '../data/orderTypes'
 
+import { DEFAULT_PUBLIC_SETTINGS, type PublicShopSettings } from '../utils/shopSettings'
+
 interface CommandePageProps {
   items: CartLineItem[]
+  shopSettings?: PublicShopSettings
   initialDeliveryMode?: DeliveryMode
   onSubmitOrder: (order: PlacedOrder) => void
   onBackToCart: () => void
@@ -41,6 +44,7 @@ function getThumb(item: CartLineItem): string {
 
 export function CommandePage({
   items,
+  shopSettings = DEFAULT_PUBLIC_SETTINGS,
   initialDeliveryMode = 'livraison',
   onSubmitOrder,
   onBackToCart,
@@ -56,8 +60,9 @@ export function CommandePage({
   } | null>(null)
   const [pendingMobileOrder, setPendingMobileOrder] = useState<PlacedOrder | null>(null)
 
+  const activeDeliveryFee = shopSettings.salesRules.deliveryFee ?? SHIPPING_FEE_DAKAR
   const subtotal = items.reduce((sum, item) => sum + item.frame.priceNumeric * item.quantity, 0)
-  const shippingFee = deliveryMode === 'livraison' ? SHIPPING_FEE_DAKAR : 0
+  const shippingFee = deliveryMode === 'livraison' ? activeDeliveryFee : 0
   const total = subtotal + shippingFee
 
   const handleSelectDeliveryMode = (mode: DeliveryMode) => {
@@ -203,7 +208,8 @@ export function CommandePage({
                   Livraison à domicile
                 </span>
                 <span className="font-sans text-[13px] font-normal text-[#49556e]">
-                  2 000 FCFA · Le délai dépend de la commande
+                  {formatFcfa(activeDeliveryFee)} (payés au livreur) ·{' '}
+                  {shopSettings.salesRules.delayText}
                 </span>
               </span>
             </button>
