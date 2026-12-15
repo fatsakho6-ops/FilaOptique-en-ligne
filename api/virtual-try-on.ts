@@ -185,6 +185,7 @@ async function callOpenRouterGeminiImage(params: {
   }
 
   let lastErr = 'Impossible de générer l’image via OpenRouter.'
+  const allErrors: string[] = []
   for (let i = 0; i < attempts.length; i++) {
     const model = attempts[i]
     const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -225,10 +226,13 @@ async function callOpenRouterGeminiImage(params: {
         .filter(Boolean)
         .join(' · ')
       console.error(`[virtual-try-on] ${model} → ${resp.status} ${lastErr}`)
+      allErrors.push(`[${i + 1}] ${model} (${resp.status}): ${lastErr}`)
       if (resp.status === 401 || resp.status === 402 || resp.status === 403) {
         throw new Error(lastErr)
       }
-      await new Promise((r) => setTimeout(r, 250))
+      // Limite de débit chez le fournisseur : attendre un peu plus avant de réessayer
+      const rateLimited = resp.status === 429 || /rate-limit|rate limit|quota/i.test(lastErr)
+      await new Promise((r) => setTimeout(r, rateLimited ? 1500 * (i + 1) : 400))
       continue
     }
 
@@ -244,8 +248,9 @@ async function callOpenRouterGeminiImage(params: {
       }
     }
     lastErr = `Le modèle ${model} n’a retourné aucune image.`
+    allErrors.push(`[${i + 1}] ${model}: aucune image`)
   }
-  throw new Error(lastErr)
+  throw new Error(allErrors.length ? allErrors.join(' | ') : lastErr)
 }
 
 export default async function handler(req: VercelReq, res: ServerResponse) {
