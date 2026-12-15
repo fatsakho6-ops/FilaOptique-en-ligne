@@ -30,7 +30,7 @@ function compressClientPhoto(file: File): Promise<string> {
     const img = new Image()
     img.onload = () => {
       URL.revokeObjectURL(objectUrl)
-      const maxSide = 1024
+      const maxSide = 768
       const w = img.naturalWidth
       const h = img.naturalHeight
       const scale = Math.min(maxSide / w, maxSide / h, 1)
@@ -45,7 +45,7 @@ function compressClientPhoto(file: File): Promise<string> {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.88))
+      resolve(canvas.toDataURL('image/jpeg', 0.85))
     }
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl)
@@ -60,7 +60,7 @@ async function fetchUrlAsCompressedDataUrl(url: string): Promise<string> {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => {
-      const maxSide = 1024
+      const maxSide = 768
       const scale = Math.min(maxSide / img.naturalWidth, maxSide / img.naturalHeight, 1)
       const canvas = document.createElement('canvas')
       canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
@@ -73,7 +73,7 @@ async function fetchUrlAsCompressedDataUrl(url: string): Promise<string> {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.88))
+      resolve(canvas.toDataURL('image/jpeg', 0.85))
     }
     img.onerror = () => reject(new Error('Impossible de charger le portrait.'))
     img.src = url
@@ -289,7 +289,7 @@ export function EssayagePhotoPage({
           userFaceDataUrl: sourcePhoto,
           frame,
           signal: controller.signal,
-          timeoutMs: 10000,
+          timeoutMs: 18000,
         })
         if (controller.signal.aborted) return
 
@@ -336,7 +336,7 @@ export function EssayagePhotoPage({
       return
     }
 
-    const maxSide = 1024
+    const maxSide = 768
     const scale = Math.min(maxSide / video.videoWidth, maxSide / video.videoHeight, 1)
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
@@ -348,7 +348,7 @@ export function EssayagePhotoPage({
     ctx.scale(-1, 1)
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
 
-    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.88)
+    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.85)
     stopCamera()
     resetCachesForNewPhoto()
     setUserPhotoDataUrl(capturedDataUrl)

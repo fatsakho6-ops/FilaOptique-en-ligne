@@ -4,7 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { GoogleGenAI } from '@google/genai'
 
 const EXACT_TRYON_PROMPT =
-  "Edit the first photo so the person is wearing the exact eyeglasses frame shown in the second photo. Keep the frame's exact shape, thickness, color, bridge, hinges, and proportions from the second photo without altering or distorting its design. If the person in the first photo is already wearing glasses, remove them completely and naturally reconstruct the eyes, eyebrows, skin, and nose bridge underneath before placing the new frame. Fit the glasses naturally on the bridge of the nose with realistic perspective, soft natural shadows on the skin, and subtle realistic lens reflections. Preserve 100% of the person's face, skin texture, expression, headscarf/hair, clothing, pose, and background lighting. Natural, authentic, high-resolution photograph."
+  "Edit the first photo so the person is wearing the exact optical eyeglasses frame shown in the second photo. Keep the frame's exact shape, thickness, color, bridge, hinges, and proportions from the second photo without altering or distorting its design. CRITICAL: These are CLEAR OPTICAL EYEGLASSES — the lenses MUST be 100% crystal-clear transparent glass with only a very subtle natural reflection so the person's eyes, pupils, and eyelids remain completely clear and clearly visible (NEVER dark or tinted lenses). Place the frame naturally resting on the bridge of the nose with the top rim just below the eyebrows, realistic 3D perspective, soft natural contact shadows on the nose and cheeks, and matching ambient lighting. If the person in the first photo is already wearing glasses, remove them completely first. Preserve 100% of the person's face, skin texture, expression, headscarf/hair, clothing, pose, and background. Natural, photorealistic photograph."
 
 const EXACT_SUNGLASSES_TRYON_PROMPT =
   "Edit the first photo so the person is wearing the exact sunglasses shown in the second photo. Keep the frame's exact shape, thickness, color, bridge, hinges, proportions, and especially the exact DARK TINTED / SMOKED SUNGLASSES LENSES from the second photo without altering its design or making the lenses clear. CRITICAL: These are SUNGLASSES — the lenses MUST stay dark smoked tinted (dark black/charcoal/green-smoked tint matching the exact darkness and color of the lenses in the second photo, roughly 75% to 85% opacity so the eyes underneath are heavily shaded and barely visible, NEVER clear or transparent optical lenses). If the person in the first photo is already wearing glasses, remove them completely and naturally reconstruct the eyebrows, skin, and nose bridge underneath before placing the sunglasses. Fit the sunglasses naturally on the bridge of the nose with realistic 3D perspective, soft natural contact shadows on the nose and cheeks, and subtle natural exterior light reflections on the dark tinted lens surface. Preserve 100% of the person's face, skin texture, expression, headscarf/hair, clothing, pose, and background lighting. Natural, authentic, high-resolution photograph."
@@ -166,7 +166,11 @@ async function callOpenRouterGeminiImage(params: {
   frameDataUrl?: string
   referer: string
 }): Promise<{ imageDataUrl: string; modelUsed: string }> {
-  const models = ['google/gemini-2.5-flash-image', 'google/gemini-2.5-flash-image-preview']
+  const models = [
+    'google/gemini-2.5-flash-image',
+    'google/gemini-3.1-flash-image',
+    'google/gemini-3.1-flash-lite-image',
+  ]
   const content: Array<
     { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
   > = [
