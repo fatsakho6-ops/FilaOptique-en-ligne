@@ -530,6 +530,111 @@ export function evaluateFrameFit(
 const cachedMetricsByFaceSrc = new Map<string, FaceMetrics | null>()
 
 /**
+ * Processes the cropped frame cutout on an offscreen canvas so that:
+ * - 'Vue': interior lens apertures are 100% crystal-clear transparent (eyes fully visible)
+ *          with only a subtle realistic diagonal optical reflection.
+ * - 'Photogray': interior lens apertures have a very light photochromic tint (~14%) + subtle sheen.
+ * - 'Soleil': dark tinted sunglasses lenses remain completely untouched.
+ */
+function prepareLensFilteredFrameCanvas(
+  frameImg: HTMLImageElement,
+  cropX: number,
+  cropY: number,
+  cropW: number,
+  cropH: number,
+  frameType: 'Vue' | 'Soleil' | 'Photogray',
+): HTMLCanvasElement {
+  const out = document.createElement('canvas')
+  out.width = cropW
+  out.height = cropH
+  const ctx = out.getContext('2d')
+  if (!ctx) return out
+
+  ctx.drawImage(frameImg, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH)
+  if (frameType === 'Soleil') {
+    return out
+  }
+
+  const imgData = ctx.getImageData(0, 0, cropW, cropH)
+  const data = imgData.data
+  const total = cropW * cropH
+  const outside = new Uint8Array(total)
+  const queue = new Int32Array(total)
+  let head = 0
+  let tail = 0
+
+  // For Vue / Photogray frames, any pixel with alpha <= 110 is either background or semi-transparent lens
+  const isPassable = (idx: number) => data[idx * 4 + 3] <= 110
+
+  const enqueueIfPassable = (x: number, y: number) => {
+    const idx = y * cropW + x
+    if (!outside[idx] && isPassable(idx)) {
+      outside[idx] = 1
+      queue[tail++] = idx
+    }
+  }
+
+  for (let x = 0; x < cropW; x++) {
+    enqueueIfPassable(x, 0)
+    enqueueIfPassable(x, cropH - 1)
+  }
+  for (let y = 0; y < cropH; y++) {
+    enqueueIfPassable(0, y)
+    enqueueIfPassable(cropW - 1, y)
+  }
+
+  while (head < tail) {
+    const idx = queue[head++]
+    const x = idx % cropW
+    const y = (idx - x) / cropW
+    if (x > 0) enqueueIfPassable(x - 1, y)
+    if (x + 1 < cropW) enqueueIfPassable(x + 1, y)
+    if (y > 0) enqueueIfPassable(x, y - 1)
+    if (y + 1 < cropH) enqueueIfPassable(x, y + 1)
+  }
+
+  // Every non-outside pixel with alpha <= 110 is strictly inside the left or right lens aperture
+  for (let y = 0; y < cropH; y++) {
+    for (let x = 0; x < cropW; x++) {
+      const idx = y * cropW + x
+      if (outside[idx] || !isPassable(idx)) continue
+
+      // Local normalized coordinate inside left or right half for a natural diagonal optical glint
+      const halfW = cropW * 0.5
+      const localX = (x < halfW ? x : x - halfW) / Math.max(1, halfW)
+      const localY = y / Math.max(1, cropH)
+      // Diagonal reflection band near upper-left of each lens
+      const diag = localX * 0.85 + localY * 0.72
+      const band1 = Math.exp(-Math.pow((diag - 0.48) / 0.085, 2))
+      const band2 = Math.exp(-Math.pow((diag - 0.67) / 0.045, 2)) * 0.45
+      const sheen = Math.max(0, Math.min(1, band1 + band2))
+
+      const p = idx * 4
+      if (frameType === 'Vue') {
+        // Crystal-clear transparent optical lens with only a very subtle white reflection
+        const sheenAlpha = Math.round(sheen * 38)
+        data[p] = 255
+        data[p + 1] = 255
+        data[p + 2] = 255
+        data[p + 3] = sheenAlpha
+      } else {
+        // Photogray: very light photochromic smoke nuance + subtle reflection (eyes fully visible)
+        const baseAlpha = 36
+        const sheenBoost = Math.round(sheen * 34)
+        const mix = sheen * 0.65
+        data[p] = Math.round(122 * (1 - mix) + 255 * mix)
+        data[p + 1] = Math.round(132 * (1 - mix) + 255 * mix)
+        data[p + 2] = Math.round(148 * (1 - mix) + 255 * mix)
+        data[p + 3] = Math.min(72, baseAlpha + sheenBoost)
+      }
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0)
+  return out
+}
+
+/**
  * Local in-browser renderer using MediaPipe 478-point Face Landmarker + transparent frame image.
  * Positions, scales, and tilts the frame naturally on the eyes & nose bridge directly on the phone,
  * without ever sending the client's photo to any external server.
@@ -538,6 +643,7 @@ export async function renderAnatomicalFallbackTryOn(params: {
   userFaceDataUrl: string
   framePngUrl: string
   frameWidthMm: number
+  frameType?: 'Vue' | 'Soleil' | 'Photogray'
 }): Promise<string> {
   const loadImage = (src: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
@@ -644,18 +750,26 @@ export async function renderAnatomicalFallbackTryOn(params: {
   }
 
   const targetH = targetW * (cropH / Math.max(1, cropW))
+  const preparedFrame = prepareLensFilteredFrameCanvas(
+    frameImg,
+    cropX,
+    cropY,
+    cropW,
+    cropH,
+    params.frameType ?? 'Vue',
+  )
 
   ctx.save()
   ctx.translate(anchorX, anchorY)
   ctx.rotate(rollRad)
-  ctx.shadowColor = 'rgba(20, 14, 10, 0.32)'
-  ctx.shadowBlur = Math.max(5, targetW * 0.028)
+  ctx.shadowColor = 'rgba(20, 14, 10, 0.28)'
+  ctx.shadowBlur = Math.max(5, targetW * 0.024)
   ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = Math.max(3, targetH * 0.055)
+  ctx.shadowOffsetY = Math.max(2, targetH * 0.045)
   ctx.drawImage(
-    frameImg,
-    cropX,
-    cropY,
+    preparedFrame,
+    0,
+    0,
     cropW,
     cropH,
     -targetW / 2,

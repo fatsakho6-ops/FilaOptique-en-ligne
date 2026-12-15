@@ -241,6 +241,7 @@ export function EssayagePhotoPage({
           userFaceDataUrl: sourcePhoto,
           framePngUrl: getTryOnFrontPngUrl(frame.id),
           frameWidthMm: frame.optical.frameWidthMm,
+          frameType: frame.type,
         })
 
         if (requestSeqRef.current !== seq) return
