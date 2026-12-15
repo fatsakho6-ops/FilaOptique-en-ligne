@@ -24,10 +24,6 @@ interface EssayagePhotoPageProps {
   onOpenStudio?: (frameId: string) => void
 }
 
-/**
- * Compression rapide côté navigateur (Canvas max 1024px) :
- * la photo reste 100 % sur le téléphone de l'utilisateur.
- */
 function compressClientPhoto(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file)
@@ -94,37 +90,46 @@ export function EssayagePhotoPage({
     selectedFrame.category === 'Homme' ? 'homme' : 'femme',
   )
   const [userPhotoDataUrl, setUserPhotoDataUrl] = useState<string | null>(null)
-  const [resultsByFrame, setResultsByFrame] = useState<Record<string, string>>({})
+
+  // Cache en mémoire pendant la visite uniquement (effacé à la fermeture, rien gardé sur le serveur)
+  const [localResultsByFrame, setLocalResultsByFrame] = useState<Record<string, string>>({})
+  const [aiResultsByFrame, setAiResultsByFrame] = useState<Record<string, string>>({})
+
   const [showOriginal, setShowOriginal] = useState(false)
   const [showPhotoSourceMenu, setShowPhotoSourceMenu] = useState(false)
 
-  // Live selfie camera
+  // Caméra selfie
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraStarting, setCameraStarting] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
 
-  // Local MediaPipe rendering state + manual fine-tuning (haut/bas, grand/petit)
-  const [isApplying, setIsApplying] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  // Réglages manuels (haut/bas, grand/petit)
   const [scaleMultiplier, setScaleMultiplier] = useState(1)
   const [verticalOffsetRatio, setVerticalOffsetRatio] = useState(0)
 
-  // Option facultative « Rendu réaliste (IA) » (n'envoie JAMAIS la photo sans "Oui" explicite)
-  const [confirmingAiRender, setConfirmingAiRender] = useState(false)
-  const [isGeneratingAi, setIsGeneratingAi] = useState(false)
-  const [aiResultByFrame, setAiResultByFrame] = useState<Record<string, string>>({})
+  // État discret non-bloquant du rendu IA en cours + fondu doux à l'arrivée
+  const [aiPendingFrameId, setAiPendingFrameId] = useState<string | null>(null)
+  const [aiFadedInSrc, setAiFadedInSrc] = useState<string | null>(null)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
-  const requestSeqRef = useRef(0)
+  const localSeqRef = useRef(0)
+  const aiAbortRef = useRef<AbortController | null>(null)
+  const aiCacheRef = useRef<Record<string, string>>({})
+  const localCacheRef = useRef<Record<string, string>>({})
 
   useEffect(() => {
     setCatalogTab(selectedFrame.category === 'Homme' ? 'homme' : 'femme')
     setShowOriginal(false)
-    setErrorMessage(null)
-    setConfirmingAiRender(false)
   }, [selectedFrame])
+
+  // Annule toute requête IA en cours en quittant la page
+  useEffect(() => {
+    return () => {
+      aiAbortRef.current?.abort()
+    }
+  }, [])
 
   // Filtrage strict par catégorie de la monture en cours d'essai (Soleil / Vue / Photogray)
   const activeLensType = selectedFrame.type
@@ -174,7 +179,6 @@ export function EssayagePhotoPage({
   const openCamera = useCallback(async () => {
     setShowPhotoSourceMenu(false)
     setCameraError(null)
-    setErrorMessage(null)
     setCameraOpen(true)
     setCameraStarting(true)
 
@@ -205,9 +209,7 @@ export function EssayagePhotoPage({
       setCameraStarting(false)
     } catch {
       stopCamera()
-      setCameraError(
-        'Accès à la caméra refusé. Autorisez la caméra ou importez votre photo.',
-      )
+      setCameraError('Accès à la caméra refusé. Autorisez la caméra ou importez votre photo.')
     }
   }, [stopCamera])
 
@@ -223,32 +225,39 @@ export function EssayagePhotoPage({
       : '/assets/essayage-demo-portrait.webp'
 
   /**
-   * Essayage 100 % local dans le téléphone grâce à MediaPipe FaceLandmarker :
-   * positionne, redimensionne et incline la monture sur les yeux et le nez,
-   * sans jamais envoyer la photo sur un serveur externe.
+   * 1 clic sur une monture :
+   * 1) Pose immédiate dans le téléphone (MediaPipe < 1 s)
+   * 2) En parallèle, lance automatiquement /api/virtual-try-on (timeout 10 s, annule la requête précédente)
+   * 3) Quand l'IA répond, fondu doux automatique à la place de l'aperçu local
+   * 4) Si l'IA échoue ou dépasse 10 s, garde silencieusement l'aperçu local sans message d'erreur
    */
-  const runLocalTryOn = useCallback(
+  const runInstantAndAutoAiTryOn = useCallback(
     async (
       frame: FrameProduct,
       options?: {
         explicitPhoto?: string | null
-        openModalAfter?: boolean
+        skipAi?: boolean
         scaleOverride?: number
         offsetOverride?: number
       },
     ) => {
-      const seq = ++requestSeqRef.current
-      setIsApplying(true)
-      setErrorMessage(null)
+      const seq = ++localSeqRef.current
       setShowOriginal(false)
 
+      // 1. Préparer la photo source (photo du client ou portrait démo)
+      let sourcePhoto: string
       try {
-        const sourcePhoto =
+        sourcePhoto =
           options?.explicitPhoto ??
           userPhotoDataUrl ??
           (await fetchUrlAsCompressedDataUrl(defaultPortraitUrl))
+      } catch {
+        return
+      }
 
-        const finalImageDataUrl = await renderAnatomicalFallbackTryOn({
+      // 2. Aperçu immédiat dans le téléphone (MediaPipe)
+      try {
+        const localUrl = await renderAnatomicalFallbackTryOn({
           userFaceDataUrl: sourcePhoto,
           framePngUrl: getTryOnFrontPngUrl(frame.id),
           frameWidthMm: frame.optical.frameWidthMm,
@@ -256,95 +265,69 @@ export function EssayagePhotoPage({
           scaleMultiplier: options?.scaleOverride ?? scaleMultiplier,
           verticalOffsetRatio: options?.offsetOverride ?? verticalOffsetRatio,
         })
-
-        if (requestSeqRef.current !== seq) return
-
-        setResultsByFrame((prev) => ({
-          ...prev,
-          [frame.id]: finalImageDataUrl,
-        }))
-
-        if (options?.openModalAfter) {
-          onOpenResultModal({
-            snapshotDataUrl: finalImageDataUrl,
-            frame,
-          })
+        if (localSeqRef.current === seq) {
+          localCacheRef.current = { ...localCacheRef.current, [frame.id]: localUrl }
+          setLocalResultsByFrame((prev) => ({ ...prev, [frame.id]: localUrl }))
         }
-      } catch (err) {
-        if (requestSeqRef.current !== seq) return
-        console.error('[Fila Optique Local Try-On]', err)
-        setErrorMessage(
-          'Impossible de poser la monture sur cette photo. Essayez avec une photo de face bien éclairée.',
-        )
+      } catch {
+        // Keep base photo if local render cannot initialize
+      }
+
+      // 3. Si skipAi (ex. réglage manuel) ou déjà en cache IA pour cette visite → terminé !
+      if (options?.skipAi || aiCacheRef.current[frame.id]) {
+        return
+      }
+
+      // Annuler toute requête IA précédente avant de lancer la nouvelle monture
+      aiAbortRef.current?.abort()
+      const controller = new AbortController()
+      aiAbortRef.current = controller
+      setAiPendingFrameId(frame.id)
+
+      try {
+        const { imageDataUrl } = await generatePhotorealisticAITryOn({
+          userFaceDataUrl: sourcePhoto,
+          frame,
+          signal: controller.signal,
+          timeoutMs: 10000,
+        })
+        if (controller.signal.aborted) return
+
+        aiCacheRef.current = { ...aiCacheRef.current, [frame.id]: imageDataUrl }
+        setAiResultsByFrame((prev) => ({ ...prev, [frame.id]: imageDataUrl }))
+      } catch {
+        // Échec ou délai > 10 s : on garde silencieusement l'aperçu local, sans aucun message d'erreur
       } finally {
-        if (requestSeqRef.current === seq) {
-          setIsApplying(false)
+        if (aiAbortRef.current === controller) {
+          aiAbortRef.current = null
+          setAiPendingFrameId((curr) => (curr === frame.id ? null : curr))
         }
       }
     },
-    [
-      userPhotoDataUrl,
-      defaultPortraitUrl,
-      onOpenResultModal,
-      scaleMultiplier,
-      verticalOffsetRatio,
-    ],
+    [userPhotoDataUrl, defaultPortraitUrl, scaleMultiplier, verticalOffsetRatio],
   )
 
-  const handleAdjustManual = (nextScale: number, nextOffset: number) => {
-    const clampedScale = Math.max(0.76, Math.min(1.26, Number(nextScale.toFixed(2))))
-    const clampedOffset = Math.max(-0.2, Math.min(0.2, Number(nextOffset.toFixed(3))))
-    setScaleMultiplier(clampedScale)
-    setVerticalOffsetRatio(clampedOffset)
-    // Si le client ajuste manuellement, on affiche immédiatement le rendu local ajusté
-    setAiResultByFrame((prev) => {
-      if (!prev[selectedFrame.id]) return prev
-      const copy = { ...prev }
-      delete copy[selectedFrame.id]
-      return copy
-    })
-    void runLocalTryOn(selectedFrame, {
-      explicitPhoto: userPhotoDataUrl,
-      scaleOverride: clampedScale,
-      offsetOverride: clampedOffset,
-    })
-  }
-
-  const handleConfirmAiRender = async () => {
-    setConfirmingAiRender(false)
-    setIsGeneratingAi(true)
-    setErrorMessage(null)
-    setShowOriginal(false)
-
-    try {
-      const sourcePhoto =
-        userPhotoDataUrl ?? (await fetchUrlAsCompressedDataUrl(defaultPortraitUrl))
-      const { imageDataUrl } = await generatePhotorealisticAITryOn({
-        userFaceDataUrl: sourcePhoto,
-        frame: selectedFrame,
-      })
-      setAiResultByFrame((prev) => ({
-        ...prev,
-        [selectedFrame.id]: imageDataUrl,
-      }))
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : ''
-      setErrorMessage(
-        msg && msg.length < 180
-          ? msg
-          : 'Le rendu IA est momentanément indisponible. Votre aperçu local reste actif.',
-      )
-    } finally {
-      setIsGeneratingAi(false)
-    }
-  }
-
-  // Pose automatiquement la monture sélectionnée sur le visage dès le chargement ou changement de modèle
+  // Déclenchement automatique dès l'ouverture de la page ou changement de monture
   useEffect(() => {
     if (cameraOpen) return
-    if (resultsByFrame[selectedFrame.id]) return
-    void runLocalTryOn(selectedFrame, { explicitPhoto: userPhotoDataUrl })
-  }, [cameraOpen, selectedFrame, userPhotoDataUrl, resultsByFrame, runLocalTryOn])
+    if (aiCacheRef.current[selectedFrame.id] && localCacheRef.current[selectedFrame.id]) {
+      return
+    }
+    void runInstantAndAutoAiTryOn(selectedFrame, { explicitPhoto: userPhotoDataUrl })
+  }, [cameraOpen, selectedFrame, userPhotoDataUrl, runInstantAndAutoAiTryOn])
+
+  const resetCachesForNewPhoto = () => {
+    aiAbortRef.current?.abort()
+    aiAbortRef.current = null
+    setAiPendingFrameId(null)
+    aiCacheRef.current = {}
+    localCacheRef.current = {}
+    setAiResultsByFrame({})
+    setLocalResultsByFrame({})
+    setScaleMultiplier(1)
+    setVerticalOffsetRatio(0)
+    setShowOriginal(false)
+  }
 
   const handleCaptureSelfie = () => {
     const video = videoRef.current
@@ -367,15 +350,10 @@ export function EssayagePhotoPage({
 
     const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.88)
     stopCamera()
+    resetCachesForNewPhoto()
     setUserPhotoDataUrl(capturedDataUrl)
-    setResultsByFrame({})
-    setAiResultByFrame({})
-    setScaleMultiplier(1)
-    setVerticalOffsetRatio(0)
-    setShowOriginal(false)
-    setErrorMessage(null)
 
-    void runLocalTryOn(selectedFrame, {
+    void runInstantAndAutoAiTryOn(selectedFrame, {
       explicitPhoto: capturedDataUrl,
       scaleOverride: 1,
       offsetOverride: 0,
@@ -391,56 +369,63 @@ export function EssayagePhotoPage({
       stopCamera()
       setShowPhotoSourceMenu(false)
       const compressedDataUrl = await compressClientPhoto(file)
+      resetCachesForNewPhoto()
       setUserPhotoDataUrl(compressedDataUrl)
-      setResultsByFrame({})
-      setAiResultByFrame({})
-      setScaleMultiplier(1)
-      setVerticalOffsetRatio(0)
-      setShowOriginal(false)
-      setErrorMessage(null)
 
-      void runLocalTryOn(selectedFrame, {
+      void runInstantAndAutoAiTryOn(selectedFrame, {
         explicitPhoto: compressedDataUrl,
         scaleOverride: 1,
         offsetOverride: 0,
       })
-    } catch (err) {
-      setErrorMessage(
-        err instanceof Error ? err.message : 'Impossible de charger cette photo.',
-      )
+    } catch {
+      // Ignore unreadable file silently
     }
   }
 
   const handleSelectFrameThumbnail = (frame: FrameProduct) => {
     onSelectFrame(frame)
     setShowOriginal(false)
-    setErrorMessage(null)
-
-    if (!resultsByFrame[frame.id]) {
-      void runLocalTryOn(frame, { explicitPhoto: userPhotoDataUrl })
+    // Si la monture est déjà en cache IA, elle s'affiche immédiatement ; sinon aperçu local + IA en parallèle
+    if (!aiCacheRef.current[frame.id] || !localCacheRef.current[frame.id]) {
+      void runInstantAndAutoAiTryOn(frame, { explicitPhoto: userPhotoDataUrl })
     }
   }
 
-  const activePreviewImage =
-    aiResultByFrame[selectedFrame.id] ?? resultsByFrame[selectedFrame.id] ?? null
-  const generatedForActiveFrame = activePreviewImage
+  const handleAdjustManual = (nextScale: number, nextOffset: number) => {
+    const clampedScale = Math.max(0.76, Math.min(1.26, Number(nextScale.toFixed(2))))
+    const clampedOffset = Math.max(-0.2, Math.min(0.2, Number(nextOffset.toFixed(3))))
+    setScaleMultiplier(clampedScale)
+    setVerticalOffsetRatio(clampedOffset)
+    // Si le client ajuste à la main, on affiche le rendu local ajusté pour cette monture
+    if (aiCacheRef.current[selectedFrame.id]) {
+      const nextAi = { ...aiCacheRef.current }
+      delete nextAi[selectedFrame.id]
+      aiCacheRef.current = nextAi
+      setAiResultsByFrame(nextAi)
+    }
+    void runInstantAndAutoAiTryOn(selectedFrame, {
+      explicitPhoto: userPhotoDataUrl,
+      skipAi: true,
+      scaleOverride: clampedScale,
+      offsetOverride: clampedOffset,
+    })
+  }
+
   const originalSrc = userPhotoDataUrl ?? defaultPortraitUrl
-  const displayedPhotoSrc =
-    generatedForActiveFrame && !showOriginal ? generatedForActiveFrame : originalSrc
+  const localSrc = localResultsByFrame[selectedFrame.id] ?? null
+  const aiSrc = aiResultsByFrame[selectedFrame.id] ?? null
+  const bestAvailableSrc = aiSrc ?? localSrc ?? originalSrc
+  const isAiRunningForCurrent = aiPendingFrameId === selectedFrame.id && !aiSrc
   const isManualAdjusted = scaleMultiplier !== 1 || verticalOffsetRatio !== 0
 
   const handleClickSeeResult = () => {
-    if (generatedForActiveFrame) {
-      onOpenResultModal({
-        snapshotDataUrl: generatedForActiveFrame,
-        frame: selectedFrame,
-      })
-      return
-    }
-    void runLocalTryOn(selectedFrame, { openModalAfter: true })
+    onOpenResultModal({
+      snapshotDataUrl: bestAvailableSrc,
+      frame: selectedFrame,
+    })
   }
 
-  const currentStep = generatedForActiveFrame ? 3 : userPhotoDataUrl ? 2 : 1
+  const currentStep = aiSrc || localSrc ? 3 : userPhotoDataUrl ? 2 : 1
   const currentStepLabel =
     currentStep === 1 ? 'Ma photo' : currentStep === 2 ? 'Ma monture' : 'Résultat'
 
@@ -475,8 +460,7 @@ export function EssayagePhotoPage({
       {/* En-tête Desktop */}
       <div className="hidden w-full flex-wrap items-baseline justify-between gap-[24px] lg:flex">
         <h1 className="font-serif text-[38px] font-bold leading-[1.1] text-[#1b2a4a] sm:text-[48px]">
-          Essayez avant de{' '}
-          <span className="italic text-[#7a5c1e]">choisir</span>
+          Essayez avant de <span className="italic text-[#7a5c1e]">choisir</span>
         </h1>
 
         <p
@@ -491,10 +475,9 @@ export function EssayagePhotoPage({
         </p>
       </div>
 
-      {/* Corps en 2 colonnes sur desktop, ordre strict sur mobile :
-          1. Photo -> 2. Rangée montures (Femme/Homme + vignettes) -> 3. Prix & stock -> 4. Voir le résultat -> 5. Tout le reste */}
+      {/* Corps 2 colonnes (ordre mobile : Photo -> Rangée montures -> Prix/Stock -> Voir le résultat -> Reste) */}
       <div className="flex w-full flex-col items-start gap-[18px] lg:flex-row lg:gap-[32px]">
-        {/* COLONNE GAUCHE : Photo du client */}
+        {/* COLONNE GAUCHE : Photo + fondu doux automatique IA */}
         <section className="flex w-full shrink-0 flex-col gap-[10px] lg:w-[666px] lg:gap-[12px]">
           <div className="relative h-[360px] w-full overflow-hidden rounded-[20px] bg-[#eceae5] sm:h-[504px] sm:rounded-[28.8px]">
             {cameraOpen ? (
@@ -514,9 +497,7 @@ export function EssayagePhotoPage({
                 {cameraStarting && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#1b2a4a]/65 text-white">
                     <div className="size-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                    <p className="font-sans text-[14px] font-medium">
-                      Ouverture de la caméra…
-                    </p>
+                    <p className="font-sans text-[14px] font-medium">Ouverture de la caméra…</p>
                   </div>
                 )}
 
@@ -541,11 +522,25 @@ export function EssayagePhotoPage({
               </>
             ) : (
               <>
+                {/* Couche 1 : Aperçu immédiat dans le téléphone (MediaPipe) ou photo originale */}
                 <img
-                  src={displayedPhotoSrc}
+                  src={showOriginal ? originalSrc : (localSrc ?? originalSrc)}
                   alt={`Aperçu photo · ${selectedFrame.name}`}
                   className="block size-full object-cover"
                 />
+
+                {/* Couche 2 : Rendu réaliste IA qui apparaît automatiquement en fondu doux */}
+                {aiSrc && !showOriginal && (
+                  <img
+                    key={aiSrc}
+                    src={aiSrc}
+                    alt={`Rendu réaliste · ${selectedFrame.name}`}
+                    onLoad={() => setAiFadedInSrc(aiSrc)}
+                    className={`pointer-events-none absolute inset-0 block size-full object-cover transition-opacity duration-500 ease-out ${
+                      aiFadedInSrc === aiSrc ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                )}
 
                 {/* Badge haut gauche : "Votre photo" */}
                 <div className="absolute top-[16px] left-[16px] flex items-center gap-[8px] rounded-full bg-white px-[16px] py-[8px] shadow-xs sm:top-[21.6px] sm:left-[21.6px] sm:px-[20px] sm:py-[10px]">
@@ -601,8 +596,20 @@ export function EssayagePhotoPage({
                   </div>
                 )}
 
-                {/* Bouton discret "Voir l'original" si une monture est posée */}
-                {generatedForActiveFrame && !isApplying && (
+                {/* Petit indicateur discret NON-BLOQUANT pendant le rendu réaliste IA */}
+                {isAiRunningForCurrent && !showOriginal && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="pointer-events-none absolute bottom-[16px] left-[16px] inline-flex items-center gap-[8px] rounded-full bg-[#1b2a4a]/88 px-[14px] py-[7px] font-sans text-[12px] font-medium text-white shadow-sm backdrop-blur-xs sm:bottom-[21.6px] sm:left-[21.6px]"
+                  >
+                    <span className="size-[7px] animate-pulse rounded-full bg-[#c5a059]" />
+                    <span>Rendu réaliste…</span>
+                  </div>
+                )}
+
+                {/* Bouton discret "Voir l'original" */}
+                {(localSrc || aiSrc) && (
                   <button
                     type="button"
                     onClick={() => setShowOriginal((prev) => !prev)}
@@ -611,23 +618,11 @@ export function EssayagePhotoPage({
                     {showOriginal ? 'Voir avec la monture' : 'Voir l’original'}
                   </button>
                 )}
-
-                {/* Indicateur léger pendant le placement local ou rendu IA */}
-                {(isApplying || isGeneratingAi) && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#1b2a4a]/35 backdrop-blur-[1.5px]">
-                    <div className="size-9 animate-spin rounded-full border-[3px] border-white/30 border-t-white" />
-                    <p className="rounded-full bg-[#1b2a4a]/90 px-4 py-1.5 font-sans text-[13px] font-medium text-white shadow-sm">
-                      {isGeneratingAi
-                        ? `Rendu réaliste (IA) de ${selectedFrame.name}…`
-                        : `Placement de ${selectedFrame.name}…`}
-                    </p>
-                  </div>
-                )}
               </>
             )}
           </div>
 
-          {/* Réglage à la main : plus haut / plus bas & plus grand / plus petit */}
+          {/* Réglage à la main (plus haut / plus bas & plus grand / plus petit) */}
           {!cameraOpen && (
             <div className="flex flex-wrap items-center justify-between gap-[8px] rounded-[12px] border border-[#e2e8f0] bg-white px-[12px] py-[8px]">
               <div className="flex flex-wrap items-center gap-[6px]">
@@ -677,18 +672,10 @@ export function EssayagePhotoPage({
               {cameraError}
             </p>
           )}
-
-          {/* Petite ligne unique de confidentialité sous la photo (la photo ne quitte jamais le téléphone) */}
-          <p className="font-sans text-[12.5px] font-medium leading-[1.45] text-[#475569]">
-            Votre photo reste sur votre téléphone, elle n’est ni envoyée ni gardée.
-          </p>
         </section>
 
         {/* COLONNE DROITE (et juste sous la photo sur mobile) :
-            1. Rangée des montures (Femme / Homme + vignettes)
-            2. Prix & stock
-            3. Bouton « Voir le résultat »
-            4. Tout le reste en dessous (Taille de la monture, aide, changer photo, mention indicative) */}
+            1. Rangée des montures -> 2. Prix & stock -> 3. Voir le résultat -> 4. Reste */}
         <aside className="flex w-full min-w-0 flex-1 flex-col items-start gap-[18px]">
           {/* 1. RANGÉE DES MONTURES (Femme / Homme + vignettes défilables) */}
           <div className="flex w-full flex-col gap-[10px]">
@@ -792,63 +779,40 @@ export function EssayagePhotoPage({
           <button
             type="button"
             data-btn-primary="true"
-            disabled={isApplying || isGeneratingAi}
             onClick={handleClickSeeResult}
-            className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15.5px] font-semibold leading-[1.2] text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33] disabled:cursor-wait disabled:opacity-65"
+            className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15.5px] font-semibold leading-[1.2] text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"
           >
-            {isApplying ? 'Placement en cours…' : 'Voir le résultat'}
+            Voir le résultat
           </button>
 
-          {/* Option facultative « Rendu réaliste (IA) » avec confirmation unique avant tout envoi */}
+          {/* 4. TOUT LE RESTE EN DESSOUS : Ajouter / Changer ma photo + Accord sans clic + Taille + Conseil */}
           <div className="flex w-full flex-col gap-[8px]">
             <button
               type="button"
-              disabled={isGeneratingAi}
-              onClick={() => setConfirmingAiRender(true)}
-              className="flex h-[44px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[18px] font-sans text-[14px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde] disabled:cursor-wait disabled:opacity-65"
+              data-btn-secondary="true"
+              onClick={() => setShowPhotoSourceMenu((prev) => !prev)}
+              className="flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[24px] font-sans text-[15px] font-semibold leading-[1.2] text-[#1b2a4a] transition-colors hover:bg-[#eef2f6]"
             >
-              {isGeneratingAi
-                ? 'Génération du rendu réaliste…'
-                : aiResultByFrame[selectedFrame.id]
-                  ? 'Refaire le rendu réaliste (IA)'
-                  : 'Rendu réaliste (IA)'}
+              {userPhotoDataUrl ? 'Changer ma photo' : 'Ajouter ma photo'}
             </button>
-
-            {confirmingAiRender && (
-              <div className="flex flex-col gap-[10px] rounded-[12px] border border-[#cbd5e1] bg-[#eef2f6] p-[12px]">
-                <p className="font-sans text-[13px] font-medium leading-[1.45] text-[#1b2a4a]">
-                  Votre photo sera envoyée à un service d’IA pour ce rendu, puis supprimée.
-                  Continuer ?
-                </p>
-                <div className="flex items-center gap-[8px]">
-                  <button
-                    type="button"
-                    onClick={() => void handleConfirmAiRender()}
-                    className="h-[36px] cursor-pointer rounded-[8px] bg-[#1b2a4a] px-[18px] font-sans text-[13px] font-semibold text-white transition-colors hover:bg-[#111c33]"
-                  >
-                    Oui
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingAiRender(false)}
-                    className="h-[36px] cursor-pointer rounded-[8px] border border-[#cbd5e1] bg-white px-[16px] font-sans text-[13px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
-                  >
-                    Non
-                  </button>
-                </div>
-              </div>
-            )}
+            <p className="font-sans text-[12.5px] leading-[1.45] text-[#475569]">
+              Votre photo est utilisée par une IA uniquement pour cet essayage, puis supprimée.
+            </p>
           </div>
 
-          {errorMessage && (
-            <div className="flex w-full flex-col gap-2 rounded-[12px] border border-[#e6d7b8] bg-white p-3.5">
-              <p className="font-sans text-[13px] leading-[1.45] text-[#7c5c1f]">
-                {errorMessage}
-              </p>
-            </div>
+          {(localSrc || aiSrc) && (
+            <button
+              type="button"
+              onClick={() => {
+                void saveImageToPhoneGallery(bestAvailableSrc, `fila-optique-${selectedFrame.id}`)
+              }}
+              className="flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[20px] font-sans text-[14.5px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
+            >
+              Enregistrer dans ma galerie
+            </button>
           )}
 
-          {/* 4. TOUT LE RESTE EN DESSOUS : Taille de la monture + aide + boutons secondaires + mention */}
+          {/* Taille de la monture + aide lecture branche */}
           <div className="flex w-full flex-col gap-[10px] rounded-[14px] border border-[#e2e8f0] bg-white p-[16px]">
             <div className="flex items-center gap-[8px]">
               <span className="inline-flex items-center rounded-[999px] border border-[#c5a059] bg-[#fbf7ee] px-[12px] py-[4px] font-sans text-[13px] font-semibold text-[#7a5c1e]">
@@ -872,31 +836,6 @@ export function EssayagePhotoPage({
             </p>
           </div>
 
-          {generatedForActiveFrame && (
-            <button
-              type="button"
-              onClick={() => {
-                void saveImageToPhoneGallery(
-                  generatedForActiveFrame,
-                  `fila-optique-${selectedFrame.id}`,
-                )
-              }}
-              className="flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[20px] font-sans text-[14.5px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
-            >
-              Enregistrer dans ma galerie
-            </button>
-          )}
-
-          <button
-            type="button"
-            data-btn-secondary="true"
-            onClick={() => setShowPhotoSourceMenu((prev) => !prev)}
-            className="flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[24px] font-sans text-[15px] font-semibold leading-[1.2] text-[#1b2a4a] transition-colors hover:bg-[#eef2f6]"
-          >
-            Changer ma photo
-          </button>
-
-          {/* Conseil photo + mention indicative */}
           <div className="w-full rounded-[12px] bg-[#f3ecde] p-[14px]">
             <p className="font-sans text-[13px] font-normal leading-[1.45] text-[#1b2a4a]">
               Une photo de face, bien éclairée et sans lunettes, pour un meilleur aperçu.

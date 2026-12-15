@@ -30,30 +30,53 @@ export function getHighResFrameImagePath(frame: FrameProduct): string {
 
 async function callVirtualTryOnApi(
   payload: Record<string, unknown>,
+  options?: { signal?: AbortSignal; timeoutMs?: number },
 ): Promise<{ imageDataUrl: string; modelUsed: string }> {
-  const res = await fetch('/api/virtual-try-on', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  })
+  const controller = new AbortController()
+  const timeoutMs = options?.timeoutMs ?? 10000
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs)
 
-  const json = (await res.json().catch(() => null)) as {
-    imageDataUrl?: string
-    modelUsed?: string
-    error?: string
-  } | null
-
-  if (!res.ok || !json?.imageDataUrl) {
-    throw new Error(
-      json?.error || `Erreur du serveur /api/virtual-try-on (${res.status}).`,
-    )
+  const onExternalAbort = () => controller.abort()
+  if (options?.signal) {
+    if (options.signal.aborted) {
+      window.clearTimeout(timer)
+      controller.abort()
+    } else {
+      options.signal.addEventListener('abort', onExternalAbort, { once: true })
+    }
   }
 
-  return {
-    imageDataUrl: json.imageDataUrl,
-    modelUsed: json.modelUsed || 'gemini-2.5-flash-image',
+  try {
+    const res = await fetch('/api/virtual-try-on', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+
+    const json = (await res.json().catch(() => null)) as {
+      imageDataUrl?: string
+      modelUsed?: string
+      error?: string
+    } | null
+
+    if (!res.ok || !json?.imageDataUrl) {
+      throw new Error(
+        json?.error || `Erreur du serveur /api/virtual-try-on (${res.status}).`,
+      )
+    }
+
+    return {
+      imageDataUrl: json.imageDataUrl,
+      modelUsed: json.modelUsed || 'gemini-2.5-flash-image',
+    }
+  } finally {
+    window.clearTimeout(timer)
+    if (options?.signal) {
+      options.signal.removeEventListener('abort', onExternalAbort)
+    }
   }
 }
 
@@ -73,18 +96,23 @@ export async function generatePhotorealisticAITryOn(params: {
   faceWidthMm?: number | null
   quality?: 'ultra-4k' | 'hd'
   lightingMode?: 'studio' | 'natural'
+  signal?: AbortSignal
+  timeoutMs?: number
 }): Promise<{ imageDataUrl: string; modelUsed: string }> {
   const basePath = getHighResFrameImagePath(params.frame)
 
-  return callVirtualTryOnApi({
-    mode: 'try-on',
-    userImageDataUrl: params.userFaceDataUrl,
-    frameImagePath: basePath,
-    frameName: `${params.frame.name} (${params.frame.brand})`,
-    frameType: params.frame.type,
-    frameWidthMm: params.frame.optical.frameWidthMm,
-    faceWidthMm: params.faceWidthMm ?? null,
-    quality: params.quality ?? 'ultra-4k',
-    lightingMode: params.lightingMode ?? 'studio',
-  })
+  return callVirtualTryOnApi(
+    {
+      mode: 'try-on',
+      userImageDataUrl: params.userFaceDataUrl,
+      frameImagePath: basePath,
+      frameName: `${params.frame.name} (${params.frame.brand})`,
+      frameType: params.frame.type,
+      frameWidthMm: params.frame.optical.frameWidthMm,
+      faceWidthMm: params.faceWidthMm ?? null,
+      quality: params.quality ?? 'ultra-4k',
+      lightingMode: params.lightingMode ?? 'studio',
+    },
+    { signal: params.signal, timeoutMs: params.timeoutMs ?? 10000 },
+  )
 }

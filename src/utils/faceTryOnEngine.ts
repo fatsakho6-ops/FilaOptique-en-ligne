@@ -786,9 +786,11 @@ export async function renderAnatomicalFallbackTryOn(params: {
     }
 
     if (metrics) {
-      // Centre du pont posé sur le haut du nez (repères MediaPipe 168 & 6)
-      anchorX = metrics.noseTopX * 0.42 + metrics.noseSaddleX * 0.58
-      anchorY = metrics.noseTopY * 0.32 + metrics.noseSaddleY * 0.68 + metrics.ipdPx * 0.04
+      // Descendre la monture pour que le haut du cadre soit juste sous les sourcils
+      // et que le pont repose naturellement sur le haut du nez
+      const eyeMidY = (metrics.leftEyeY + metrics.rightEyeY) / 2
+      anchorX = metrics.noseTopX * 0.35 + metrics.noseSaddleX * 0.65
+      anchorY = metrics.noseSaddleY * 0.3 + eyeMidY * 0.7 + metrics.ipdPx * 0.14
       // Largeur calée sur la largeur du visage aux tempes (repères 234 & 454), modulée par la taille réelle de la monture
       const sizeRatio = Math.max(0.93, Math.min(1.07, params.frameWidthMm / 138))
       targetW = metrics.faceWidthPx * 0.98 * sizeRatio
@@ -849,7 +851,7 @@ export async function renderAnatomicalFallbackTryOn(params: {
     cropW,
     cropH,
     -targetW / 2,
-    -targetH * 0.46 + Math.max(3, targetH * 0.075),
+    -targetH * 0.42 + Math.max(3, targetH * 0.075),
     targetW,
     targetH,
   )
@@ -868,7 +870,7 @@ export async function renderAnatomicalFallbackTryOn(params: {
     cropW,
     cropH,
     -targetW / 2,
-    -targetH * 0.46,
+    -targetH * 0.42,
     targetW,
     targetH,
   )
