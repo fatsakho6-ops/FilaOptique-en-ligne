@@ -289,7 +289,7 @@ export function EssayagePhotoPage({
           userFaceDataUrl: sourcePhoto,
           frame,
           signal: controller.signal,
-          timeoutMs: 18000,
+          timeoutMs: 22000,
         })
         if (controller.signal.aborted) return
 

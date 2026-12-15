@@ -166,10 +166,13 @@ async function callOpenRouterGeminiImage(params: {
   frameDataUrl?: string
   referer: string
 }): Promise<{ imageDataUrl: string; modelUsed: string }> {
-  const models = [
+  // OpenRouter répartit google/gemini-2.5-flash-image sur plusieurs nœuds amont :
+  // un retry rapide sur 502/503/429 permet d'obtenir un rendu réaliste fiable en ~8-10 s.
+  const attempts = [
     'google/gemini-2.5-flash-image',
-    'google/gemini-3.1-flash-image',
-    'google/gemini-3.1-flash-lite-image',
+    'google/gemini-2.5-flash-image',
+    'google/gemini-2.5-flash-image',
+    'google/gemini-3.1-flash-image-preview',
   ]
   const content: Array<
     { type: 'text'; text: string } | { type: 'image_url'; image_url: { url: string } }
@@ -182,7 +185,8 @@ async function callOpenRouterGeminiImage(params: {
   }
 
   let lastErr = 'Impossible de générer l’image via OpenRouter.'
-  for (const model of models) {
+  for (let i = 0; i < attempts.length; i++) {
+    const model = attempts[i]
     const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -194,6 +198,7 @@ async function callOpenRouterGeminiImage(params: {
       body: JSON.stringify({
         model,
         modalities: ['image', 'text'],
+        provider: { allow_fallbacks: true },
         messages: [{ role: 'user', content }],
       }),
     })
@@ -213,6 +218,7 @@ async function callOpenRouterGeminiImage(params: {
       if (resp.status === 401 || resp.status === 402 || resp.status === 403) {
         throw new Error(lastErr)
       }
+      await new Promise((r) => setTimeout(r, 250))
       continue
     }
 
