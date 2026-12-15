@@ -527,10 +527,12 @@ export function evaluateFrameFit(
   }
 }
 
+const cachedMetricsByFaceSrc = new Map<string, FaceMetrics | null>()
+
 /**
- * Anatomical fallback renderer using MediaPipe 478-point Face Landmarker + transparent RGBA frame PNG.
- * Used automatically if the remote AI server is temporarily unavailable or unconfigured on deployment,
- * so the selected glasses still appear accurately on the user's nose bridge & pupils.
+ * Local in-browser renderer using MediaPipe 478-point Face Landmarker + transparent frame image.
+ * Positions, scales, and tilts the frame naturally on the eyes & nose bridge directly on the phone,
+ * without ever sending the client's photo to any external server.
  */
 export async function renderAnatomicalFallbackTryOn(params: {
   userFaceDataUrl: string
@@ -563,7 +565,7 @@ export async function renderAnatomicalFallbackTryOn(params: {
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(faceImg, 0, 0, w, h)
 
-  // Compute tight non-transparent bounding box of the frame PNG so width scales accurately
+  // Compute tight non-transparent bounding box of the frame image so width scales accurately
   const fCanvas = document.createElement('canvas')
   fCanvas.width = frameImg.naturalWidth
   fCanvas.height = frameImg.naturalHeight
@@ -575,7 +577,12 @@ export async function renderAnatomicalFallbackTryOn(params: {
 
   if (fCtx) {
     fCtx.drawImage(frameImg, 0, 0)
-    const { data, width: fw, height: fh } = fCtx.getImageData(0, 0, fwOr(frameImg.naturalWidth), fwOr(frameImg.naturalHeight))
+    const { data, width: fw, height: fh } = fCtx.getImageData(
+      0,
+      0,
+      fwOr(frameImg.naturalWidth),
+      fwOr(frameImg.naturalHeight),
+    )
     let minX = fw
     let minY = fh
     let maxX = 0
@@ -604,19 +611,33 @@ export async function renderAnatomicalFallbackTryOn(params: {
   let rollRad = 0
 
   try {
-    const landmarker = await getImageFaceLandmarker()
-    const detection = landmarker.detect(faceImg)
-    const faces = detection.faceLandmarks
-    const bestIdx = selectPrimaryFaceIndex(faces)
-    if (bestIdx >= 0) {
-      const matrix = detection.facialTransformationMatrixes?.[bestIdx] ?? null
-      const metrics = extractFaceMetrics(faces[bestIdx], w, h, false, matrix)
-      if (metrics) {
-        anchorX = metrics.bridgeX
-        anchorY = metrics.bridgeY + metrics.ipdPx * 0.04
-        targetW = Math.max(metrics.faceWidthPx * 0.84, metrics.pxPerMm * params.frameWidthMm)
-        rollRad = metrics.rollRad
+    let metrics = cachedMetricsByFaceSrc.get(params.userFaceDataUrl)
+    if (metrics === undefined) {
+      const landmarker = await getImageFaceLandmarker()
+      const detection = landmarker.detect(faceImg)
+      const faces = detection.faceLandmarks
+      const bestIdx = selectPrimaryFaceIndex(faces)
+      if (bestIdx >= 0) {
+        const matrix = detection.facialTransformationMatrixes?.[bestIdx] ?? null
+        metrics = extractFaceMetrics(faces[bestIdx], w, h, false, matrix)
+      } else {
+        metrics = null
       }
+      if (cachedMetricsByFaceSrc.size > 6) {
+        cachedMetricsByFaceSrc.clear()
+      }
+      cachedMetricsByFaceSrc.set(params.userFaceDataUrl, metrics)
+    }
+
+    if (metrics) {
+      anchorX = metrics.bridgeX
+      anchorY = metrics.bridgeY + metrics.ipdPx * 0.035
+      const scaledByMm = metrics.pxPerMm * params.frameWidthMm * 0.96
+      targetW = Math.min(
+        metrics.faceWidthPx * 1.04,
+        Math.max(metrics.faceWidthPx * 0.86, scaledByMm),
+      )
+      rollRad = metrics.rollRad
     }
   } catch {
     // Keep sensible portrait fallback placement if MediaPipe cannot initialize
@@ -627,11 +648,21 @@ export async function renderAnatomicalFallbackTryOn(params: {
   ctx.save()
   ctx.translate(anchorX, anchorY)
   ctx.rotate(rollRad)
-  ctx.shadowColor = 'rgba(20, 14, 10, 0.34)'
-  ctx.shadowBlur = Math.max(6, targetW * 0.03)
+  ctx.shadowColor = 'rgba(20, 14, 10, 0.32)'
+  ctx.shadowBlur = Math.max(5, targetW * 0.028)
   ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = Math.max(3, targetH * 0.06)
-  ctx.drawImage(frameImg, cropX, cropY, cropW, cropH, -targetW / 2, -targetH * 0.46, targetW, targetH)
+  ctx.shadowOffsetY = Math.max(3, targetH * 0.055)
+  ctx.drawImage(
+    frameImg,
+    cropX,
+    cropY,
+    cropW,
+    cropH,
+    -targetW / 2,
+    -targetH * 0.46,
+    targetW,
+    targetH,
+  )
   ctx.restore()
 
   return canvas.toDataURL('image/jpeg', 0.9)

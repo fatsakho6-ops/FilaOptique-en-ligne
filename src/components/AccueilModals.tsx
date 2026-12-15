@@ -147,10 +147,11 @@ export function AccueilModals({
             </button>
           </div>
 
-          <p className="font-sans text-[15px] leading-[1.5] text-[#1b2a4a]">
-            {payload.fitHeadline
-              ? `${payload.fitHeadline} (visage ~${payload.faceWidthMm} mm · monture ${payload.frame.optical.frameWidthMm} mm).`
-              : 'Aperçu de votre essayage avec cette monture.'}
+          <p className="font-sans text-[14.5px] leading-[1.5] text-[#475569]">
+            <strong className="text-[#1b2a4a]">
+              Monture {payload.frame.optical.sizeLabel} · {payload.frame.optical.frameWidthMm} mm
+            </strong>{' '}
+            — Aperçu indicatif. Un essai en boutique permet de confirmer le confort et la taille.
           </p>
 
           <div className="relative aspect-[666/504] w-full overflow-hidden rounded-[24px] bg-[#f8f9fa]">
@@ -159,17 +160,6 @@ export function AccueilModals({
               alt={`Résultat essayage ${payload.frame.name}`}
               className="size-full object-cover"
             />
-            {payload.fitBadge && (
-              <span
-                className={`absolute bottom-[16px] left-[16px] rounded-[999px] px-[14px] py-[8px] font-sans text-[13px] font-semibold shadow-md ${
-                  payload.fitStatus === 'ideal'
-                    ? 'bg-[#e1e8e4]/95 text-[#1b2a4a]'
-                    : 'bg-[#f3ecde]/95 text-[#8e4b10]'
-                }`}
-              >
-                {payload.fitBadge}
-              </span>
-            )}
           </div>
 
           <div className="flex flex-wrap gap-[12px]">
