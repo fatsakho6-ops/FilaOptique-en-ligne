@@ -204,7 +204,7 @@ async function callOpenRouterGeminiImage(params: {
     })
 
     const json = (await resp.json().catch(() => null)) as {
-      error?: { message?: string }
+      error?: { message?: string; code?: number; metadata?: { raw?: unknown; provider_name?: string } }
       choices?: Array<{
         message?: {
           images?: Array<{ image_url?: { url?: string } }>
@@ -214,7 +214,17 @@ async function callOpenRouterGeminiImage(params: {
     } | null
 
     if (!resp.ok) {
-      lastErr = json?.error?.message || `Erreur OpenRouter (${resp.status}).`
+      const meta = json?.error?.metadata
+      const rawDetail =
+        meta?.raw === undefined ? '' : typeof meta.raw === 'string' ? meta.raw : JSON.stringify(meta.raw)
+      lastErr = [
+        json?.error?.message || `Erreur OpenRouter (${resp.status}).`,
+        meta?.provider_name ? `fournisseur: ${meta.provider_name}` : '',
+        rawDetail ? `détail: ${rawDetail.slice(0, 400)}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      console.error(`[virtual-try-on] ${model} → ${resp.status} ${lastErr}`)
       if (resp.status === 401 || resp.status === 402 || resp.status === 403) {
         throw new Error(lastErr)
       }
