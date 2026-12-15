@@ -104,7 +104,7 @@ export function getTryOnFrontPngUrl(frameId: string): string {
   if (custom?.tryOnFacePng) {
     return custom.tryOnFacePng
   }
-  return `/images/montures/${frameId}.webp`
+  return `/images/montures/${frameId}.png`
 }
 
 /**

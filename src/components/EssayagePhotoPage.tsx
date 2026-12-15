@@ -7,6 +7,7 @@ import {
 } from '../data/accueilData'
 import { getTryOnFrontPngUrl, preloadFrame360Views } from '../data/frame360Views'
 import { renderAnatomicalFallbackTryOn } from '../utils/faceTryOnEngine'
+import { generatePhotorealisticAITryOn } from '../utils/geminiTryOn'
 import { saveImageToPhoneGallery } from '../utils/saveImageToGallery'
 
 export interface TryOnResultPayload {
@@ -102,9 +103,16 @@ export function EssayagePhotoPage({
   const [cameraStarting, setCameraStarting] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
 
-  // Local MediaPipe rendering state
+  // Local MediaPipe rendering state + manual fine-tuning (haut/bas, grand/petit)
   const [isApplying, setIsApplying] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [scaleMultiplier, setScaleMultiplier] = useState(1)
+  const [verticalOffsetRatio, setVerticalOffsetRatio] = useState(0)
+
+  // Option facultative « Rendu réaliste (IA) » (n'envoie JAMAIS la photo sans "Oui" explicite)
+  const [confirmingAiRender, setConfirmingAiRender] = useState(false)
+  const [isGeneratingAi, setIsGeneratingAi] = useState(false)
+  const [aiResultByFrame, setAiResultByFrame] = useState<Record<string, string>>({})
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
@@ -115,6 +123,7 @@ export function EssayagePhotoPage({
     setCatalogTab(selectedFrame.category === 'Homme' ? 'homme' : 'femme')
     setShowOriginal(false)
     setErrorMessage(null)
+    setConfirmingAiRender(false)
   }, [selectedFrame])
 
   // Filtrage strict par catégorie de la monture en cours d'essai (Soleil / Vue / Photogray)
@@ -224,6 +233,8 @@ export function EssayagePhotoPage({
       options?: {
         explicitPhoto?: string | null
         openModalAfter?: boolean
+        scaleOverride?: number
+        offsetOverride?: number
       },
     ) => {
       const seq = ++requestSeqRef.current
@@ -242,6 +253,8 @@ export function EssayagePhotoPage({
           framePngUrl: getTryOnFrontPngUrl(frame.id),
           frameWidthMm: frame.optical.frameWidthMm,
           frameType: frame.type,
+          scaleMultiplier: options?.scaleOverride ?? scaleMultiplier,
+          verticalOffsetRatio: options?.offsetOverride ?? verticalOffsetRatio,
         })
 
         if (requestSeqRef.current !== seq) return
@@ -269,8 +282,62 @@ export function EssayagePhotoPage({
         }
       }
     },
-    [userPhotoDataUrl, defaultPortraitUrl, onOpenResultModal],
+    [
+      userPhotoDataUrl,
+      defaultPortraitUrl,
+      onOpenResultModal,
+      scaleMultiplier,
+      verticalOffsetRatio,
+    ],
   )
+
+  const handleAdjustManual = (nextScale: number, nextOffset: number) => {
+    const clampedScale = Math.max(0.76, Math.min(1.26, Number(nextScale.toFixed(2))))
+    const clampedOffset = Math.max(-0.2, Math.min(0.2, Number(nextOffset.toFixed(3))))
+    setScaleMultiplier(clampedScale)
+    setVerticalOffsetRatio(clampedOffset)
+    // Si le client ajuste manuellement, on affiche immédiatement le rendu local ajusté
+    setAiResultByFrame((prev) => {
+      if (!prev[selectedFrame.id]) return prev
+      const copy = { ...prev }
+      delete copy[selectedFrame.id]
+      return copy
+    })
+    void runLocalTryOn(selectedFrame, {
+      explicitPhoto: userPhotoDataUrl,
+      scaleOverride: clampedScale,
+      offsetOverride: clampedOffset,
+    })
+  }
+
+  const handleConfirmAiRender = async () => {
+    setConfirmingAiRender(false)
+    setIsGeneratingAi(true)
+    setErrorMessage(null)
+    setShowOriginal(false)
+
+    try {
+      const sourcePhoto =
+        userPhotoDataUrl ?? (await fetchUrlAsCompressedDataUrl(defaultPortraitUrl))
+      const { imageDataUrl } = await generatePhotorealisticAITryOn({
+        userFaceDataUrl: sourcePhoto,
+        frame: selectedFrame,
+      })
+      setAiResultByFrame((prev) => ({
+        ...prev,
+        [selectedFrame.id]: imageDataUrl,
+      }))
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : ''
+      setErrorMessage(
+        msg && msg.length < 180
+          ? msg
+          : 'Le rendu IA est momentanément indisponible. Votre aperçu local reste actif.',
+      )
+    } finally {
+      setIsGeneratingAi(false)
+    }
+  }
 
   // Pose automatiquement la monture sélectionnée sur le visage dès le chargement ou changement de modèle
   useEffect(() => {
@@ -302,10 +369,17 @@ export function EssayagePhotoPage({
     stopCamera()
     setUserPhotoDataUrl(capturedDataUrl)
     setResultsByFrame({})
+    setAiResultByFrame({})
+    setScaleMultiplier(1)
+    setVerticalOffsetRatio(0)
     setShowOriginal(false)
     setErrorMessage(null)
 
-    void runLocalTryOn(selectedFrame, { explicitPhoto: capturedDataUrl })
+    void runLocalTryOn(selectedFrame, {
+      explicitPhoto: capturedDataUrl,
+      scaleOverride: 1,
+      offsetOverride: 0,
+    })
   }
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -319,10 +393,17 @@ export function EssayagePhotoPage({
       const compressedDataUrl = await compressClientPhoto(file)
       setUserPhotoDataUrl(compressedDataUrl)
       setResultsByFrame({})
+      setAiResultByFrame({})
+      setScaleMultiplier(1)
+      setVerticalOffsetRatio(0)
       setShowOriginal(false)
       setErrorMessage(null)
 
-      void runLocalTryOn(selectedFrame, { explicitPhoto: compressedDataUrl })
+      void runLocalTryOn(selectedFrame, {
+        explicitPhoto: compressedDataUrl,
+        scaleOverride: 1,
+        offsetOverride: 0,
+      })
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : 'Impossible de charger cette photo.',
@@ -340,10 +421,13 @@ export function EssayagePhotoPage({
     }
   }
 
-  const generatedForActiveFrame = resultsByFrame[selectedFrame.id] ?? null
+  const activePreviewImage =
+    aiResultByFrame[selectedFrame.id] ?? resultsByFrame[selectedFrame.id] ?? null
+  const generatedForActiveFrame = activePreviewImage
   const originalSrc = userPhotoDataUrl ?? defaultPortraitUrl
   const displayedPhotoSrc =
     generatedForActiveFrame && !showOriginal ? generatedForActiveFrame : originalSrc
+  const isManualAdjusted = scaleMultiplier !== 1 || verticalOffsetRatio !== 0
 
   const handleClickSeeResult = () => {
     if (generatedForActiveFrame) {
@@ -528,18 +612,65 @@ export function EssayagePhotoPage({
                   </button>
                 )}
 
-                {/* Indicateur léger pendant le placement local MediaPipe */}
-                {isApplying && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#1b2a4a]/30 backdrop-blur-[1px]">
+                {/* Indicateur léger pendant le placement local ou rendu IA */}
+                {(isApplying || isGeneratingAi) && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-[#1b2a4a]/35 backdrop-blur-[1.5px]">
                     <div className="size-9 animate-spin rounded-full border-[3px] border-white/30 border-t-white" />
                     <p className="rounded-full bg-[#1b2a4a]/90 px-4 py-1.5 font-sans text-[13px] font-medium text-white shadow-sm">
-                      Placement de {selectedFrame.name}…
+                      {isGeneratingAi
+                        ? `Rendu réaliste (IA) de ${selectedFrame.name}…`
+                        : `Placement de ${selectedFrame.name}…`}
                     </p>
                   </div>
                 )}
               </>
             )}
           </div>
+
+          {/* Réglage à la main : plus haut / plus bas & plus grand / plus petit */}
+          {!cameraOpen && (
+            <div className="flex flex-wrap items-center justify-between gap-[8px] rounded-[12px] border border-[#e2e8f0] bg-white px-[12px] py-[8px]">
+              <div className="flex flex-wrap items-center gap-[6px]">
+                <button
+                  type="button"
+                  onClick={() => handleAdjustManual(scaleMultiplier, verticalOffsetRatio - 0.025)}
+                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
+                >
+                  ↑ Plus haut
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAdjustManual(scaleMultiplier, verticalOffsetRatio + 0.025)}
+                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
+                >
+                  ↓ Plus bas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAdjustManual(scaleMultiplier + 0.05, verticalOffsetRatio)}
+                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
+                >
+                  + Plus grand
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAdjustManual(scaleMultiplier - 0.05, verticalOffsetRatio)}
+                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
+                >
+                  − Plus petit
+                </button>
+              </div>
+              {isManualAdjusted && (
+                <button
+                  type="button"
+                  onClick={() => handleAdjustManual(1, 0)}
+                  className="cursor-pointer font-sans text-[12px] font-semibold text-[#7a5c1e] underline underline-offset-2 hover:text-[#1b2a4a]"
+                >
+                  Réinitialiser
+                </button>
+              )}
+            </div>
+          )}
 
           {cameraError && (
             <p className="rounded-[12px] bg-[#f3ecde] px-4 py-2.5 font-sans text-[13px] text-[#1b2a4a]">
@@ -615,7 +746,7 @@ export function EssayagePhotoPage({
                     }`}
                   >
                     <img
-                      src={`/images/montures/${frame.id}.webp`}
+                      src={`/images/montures/${frame.id}.png`}
                       alt={frame.name}
                       width={64}
                       height={40}
@@ -661,12 +792,53 @@ export function EssayagePhotoPage({
           <button
             type="button"
             data-btn-primary="true"
-            disabled={isApplying}
+            disabled={isApplying || isGeneratingAi}
             onClick={handleClickSeeResult}
             className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15.5px] font-semibold leading-[1.2] text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33] disabled:cursor-wait disabled:opacity-65"
           >
             {isApplying ? 'Placement en cours…' : 'Voir le résultat'}
           </button>
+
+          {/* Option facultative « Rendu réaliste (IA) » avec confirmation unique avant tout envoi */}
+          <div className="flex w-full flex-col gap-[8px]">
+            <button
+              type="button"
+              disabled={isGeneratingAi}
+              onClick={() => setConfirmingAiRender(true)}
+              className="flex h-[44px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[18px] font-sans text-[14px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde] disabled:cursor-wait disabled:opacity-65"
+            >
+              {isGeneratingAi
+                ? 'Génération du rendu réaliste…'
+                : aiResultByFrame[selectedFrame.id]
+                  ? 'Refaire le rendu réaliste (IA)'
+                  : 'Rendu réaliste (IA)'}
+            </button>
+
+            {confirmingAiRender && (
+              <div className="flex flex-col gap-[10px] rounded-[12px] border border-[#cbd5e1] bg-[#eef2f6] p-[12px]">
+                <p className="font-sans text-[13px] font-medium leading-[1.45] text-[#1b2a4a]">
+                  Votre photo sera envoyée à un service d’IA pour ce rendu, puis supprimée.
+                  Continuer ?
+                </p>
+                <div className="flex items-center gap-[8px]">
+                  <button
+                    type="button"
+                    onClick={() => void handleConfirmAiRender()}
+                    className="h-[36px] cursor-pointer rounded-[8px] bg-[#1b2a4a] px-[18px] font-sans text-[13px] font-semibold text-white transition-colors hover:bg-[#111c33]"
+                  >
+                    Oui
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingAiRender(false)}
+                    className="h-[36px] cursor-pointer rounded-[8px] border border-[#cbd5e1] bg-white px-[16px] font-sans text-[13px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
+                  >
+                    Non
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
 
           {errorMessage && (
             <div className="flex w-full flex-col gap-2 rounded-[12px] border border-[#e6d7b8] bg-white p-3.5">

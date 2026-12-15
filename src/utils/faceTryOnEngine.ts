@@ -552,6 +552,19 @@ function prepareLensFilteredFrameCanvas(
 
   ctx.drawImage(frameImg, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH)
   if (frameType === 'Soleil') {
+    // Ajouter un reflet extérieur discret sur les verres solaires déjà légèrement translucides
+    ctx.save()
+    const halfW = cropW * 0.5
+    for (const startX of [0, halfW]) {
+      const grad = ctx.createLinearGradient(startX, 0, startX + halfW, cropH)
+      grad.addColorStop(0.18, 'rgba(255,255,255,0)')
+      grad.addColorStop(0.32, 'rgba(255,255,255,0.12)')
+      grad.addColorStop(0.42, 'rgba(255,255,255,0)')
+      ctx.globalCompositeOperation = 'source-atop'
+      ctx.fillStyle = grad
+      ctx.fillRect(startX, 0, halfW, cropH)
+    }
+    ctx.restore()
     return out
   }
 
@@ -635,15 +648,52 @@ function prepareLensFilteredFrameCanvas(
 }
 
 /**
- * Local in-browser renderer using MediaPipe 478-point Face Landmarker + transparent frame image.
- * Positions, scales, and tilts the frame naturally on the eyes & nose bridge directly on the phone,
- * without ever sending the client's photo to any external server.
+ * Samples average lighting brightness of the client's portrait around the eyes/cheeks
+ * so the overlaid frame naturally matches dark or bright photos.
+ */
+function samplePortraitBrightnessFactor(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  sampleSpan: number,
+  canvasW: number,
+  canvasH: number,
+): number {
+  try {
+    const sx = Math.max(0, Math.round(centerX - sampleSpan * 0.45))
+    const sy = Math.max(0, Math.round(centerY - sampleSpan * 0.25))
+    const sw = Math.max(4, Math.min(canvasW - sx, Math.round(sampleSpan * 0.9)))
+    const sh = Math.max(4, Math.min(canvasH - sy, Math.round(sampleSpan * 0.6)))
+    const { data } = ctx.getImageData(sx, sy, sw, sh)
+    let sum = 0
+    let count = 0
+    for (let i = 0; i < data.length; i += 16) {
+      sum += data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114
+      count++
+    }
+    if (count === 0) return 1
+    const avgLuma = sum / count // 0..255 (typical balanced portrait ~125..155)
+    return Math.max(0.8, Math.min(1.15, 0.72 + (avgLuma / 255) * 0.56))
+  } catch {
+    return 1
+  }
+}
+
+/**
+ * Local in-browser renderer using MediaPipe 478-point Face Landmarker + transparent PNG frame.
+ * - Calibrates width to temple-to-temple face width
+ * - Centers bridge on the top of the nose
+ * - Tilts along the eye line
+ * - Adapts brightness to the portrait & adds soft contact shadows on nose and cheeks
+ * - Supports user manual fine-tuning (up/down, larger/smaller)
  */
 export async function renderAnatomicalFallbackTryOn(params: {
   userFaceDataUrl: string
   framePngUrl: string
   frameWidthMm: number
   frameType?: 'Vue' | 'Soleil' | 'Photogray'
+  scaleMultiplier?: number
+  verticalOffsetRatio?: number
 }): Promise<string> {
   const loadImage = (src: string) =>
     new Promise<HTMLImageElement>((resolve, reject) => {
@@ -736,18 +786,24 @@ export async function renderAnatomicalFallbackTryOn(params: {
     }
 
     if (metrics) {
-      anchorX = metrics.bridgeX
-      anchorY = metrics.bridgeY + metrics.ipdPx * 0.035
-      const scaledByMm = metrics.pxPerMm * params.frameWidthMm * 0.96
-      targetW = Math.min(
-        metrics.faceWidthPx * 1.04,
-        Math.max(metrics.faceWidthPx * 0.86, scaledByMm),
-      )
+      // Centre du pont posé sur le haut du nez (repères MediaPipe 168 & 6)
+      anchorX = metrics.noseTopX * 0.42 + metrics.noseSaddleX * 0.58
+      anchorY = metrics.noseTopY * 0.32 + metrics.noseSaddleY * 0.68 + metrics.ipdPx * 0.04
+      // Largeur calée sur la largeur du visage aux tempes (repères 234 & 454), modulée par la taille réelle de la monture
+      const sizeRatio = Math.max(0.93, Math.min(1.07, params.frameWidthMm / 138))
+      targetW = metrics.faceWidthPx * 0.98 * sizeRatio
+      // Inclinaison alignée sur la ligne des yeux (iris 468 & 473)
       rollRad = metrics.rollRad
     }
   } catch {
     // Keep sensible portrait fallback placement if MediaPipe cannot initialize
   }
+
+  // Réglages manuels client : plus grand / plus petit & plus haut / plus bas
+  const scaleMult = Math.max(0.75, Math.min(1.28, params.scaleMultiplier ?? 1))
+  const vOffsetRatio = Math.max(-0.22, Math.min(0.22, params.verticalOffsetRatio ?? 0))
+  targetW = targetW * scaleMult
+  anchorY = anchorY + targetW * vOffsetRatio
 
   const targetH = targetW * (cropH / Math.max(1, cropW))
   const preparedFrame = prepareLensFilteredFrameCanvas(
@@ -759,13 +815,52 @@ export async function renderAnatomicalFallbackTryOn(params: {
     params.frameType ?? 'Vue',
   )
 
+  // Adaptation douce de la luminosité de la monture à celle de la photo
+  const brightnessFactor = samplePortraitBrightnessFactor(ctx, anchorX, anchorY, targetW, w, h)
+
   ctx.save()
   ctx.translate(anchorX, anchorY)
   ctx.rotate(rollRad)
-  ctx.shadowColor = 'rgba(20, 14, 10, 0.28)'
-  ctx.shadowBlur = Math.max(5, targetW * 0.024)
+
+  // 1. Ombre douce de contact sur le haut du nez (pont nasal)
+  const noseShadowGrad = ctx.createRadialGradient(
+    0,
+    -targetH * 0.02,
+    targetW * 0.01,
+    0,
+    targetH * 0.05,
+    targetW * 0.13,
+  )
+  noseShadowGrad.addColorStop(0, 'rgba(22, 12, 6, 0.28)')
+  noseShadowGrad.addColorStop(1, 'rgba(22, 12, 6, 0)')
+  ctx.fillStyle = noseShadowGrad
+  ctx.beginPath()
+  ctx.ellipse(0, targetH * 0.03, targetW * 0.12, targetH * 0.12, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 2. Ombre douce projetée sous les cercles de la monture sur les joues
+  ctx.save()
+  ctx.globalAlpha = 0.26
+  ctx.filter = `blur(${Math.max(3, Math.round(targetW * 0.018))}px) brightness(0.15)`
+  ctx.drawImage(
+    preparedFrame,
+    0,
+    0,
+    cropW,
+    cropH,
+    -targetW / 2,
+    -targetH * 0.46 + Math.max(3, targetH * 0.075),
+    targetW,
+    targetH,
+  )
+  ctx.restore()
+
+  // 3. Pose de la monture HD adaptée à la luminosité de la photo + ombre de contact fine
+  ctx.filter = `brightness(${brightnessFactor.toFixed(2)}) contrast(1.03)`
+  ctx.shadowColor = 'rgba(20, 12, 8, 0.22)'
+  ctx.shadowBlur = Math.max(4, targetW * 0.016)
   ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = Math.max(2, targetH * 0.045)
+  ctx.shadowOffsetY = Math.max(2, targetH * 0.035)
   ctx.drawImage(
     preparedFrame,
     0,
