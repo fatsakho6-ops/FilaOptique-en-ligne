@@ -439,11 +439,11 @@ export function EssayagePhotoPage({
         </p>
       </div>
 
-      {/* Corps 2 colonnes (ordre mobile : Photo -> Rangée montures -> Prix/Stock -> Voir le résultat -> Reste) */}
-      <div className="flex w-full flex-col items-start gap-[18px] lg:flex-row lg:gap-[32px]">
+      {/* Corps 2 colonnes équilibrées (zéro débordement sur tous les écrans) */}
+      <div className="grid w-full grid-cols-1 items-start gap-[20px] lg:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)] lg:gap-[32px]">
         {/* COLONNE GAUCHE : Photo + fondu doux automatique IA */}
-        <section className="flex w-full shrink-0 flex-col gap-[10px] lg:w-[666px] lg:gap-[12px]">
-          <div className="relative h-[360px] w-full overflow-hidden rounded-[20px] bg-[#eceae5] sm:h-[504px] sm:rounded-[28.8px]">
+        <section className="flex w-full min-w-0 flex-col gap-[12px]">
+          <div className="relative aspect-[4/3] max-h-[520px] w-full overflow-hidden rounded-[20px] bg-[#eceae5] shadow-[0_8px_28px_rgba(27,42,74,0.08)] sm:rounded-[24px]">
             {cameraOpen ? (
               <>
                 <video
@@ -591,24 +591,28 @@ export function EssayagePhotoPage({
               {cameraError}
             </p>
           )}
+
+          {/* Mention indicative calme sous la photo (desktop) */}
+          <p className="hidden font-sans text-[12.5px] font-normal leading-[1.45] text-[#49556e] lg:block">
+            Aperçu indicatif. Un essai en boutique permet de confirmer le confort et la taille.
+          </p>
         </section>
 
-        {/* COLONNE DROITE (et juste sous la photo sur mobile) :
-            1. Rangée des montures -> 2. Prix & stock -> 3. Voir le résultat -> 4. Reste */}
-        <aside className="flex w-full min-w-0 flex-1 flex-col items-start gap-[18px]">
+        {/* COLONNE DROITE (et juste sous la photo sur mobile) : Carte structurée, espacements harmonieux */}
+        <aside className="flex w-full min-w-0 flex-col gap-[18px] rounded-[20px] border border-[#e2e8f0] bg-white p-[18px] shadow-[0_6px_24px_rgba(27,42,74,0.06)] sm:p-[24px]">
           {/* 1. RANGÉE DES MONTURES (Femme / Homme + vignettes défilables) */}
           <div className="flex w-full flex-col gap-[10px]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-[8px]">
+              <div className="flex flex-wrap items-center gap-[8px]">
                 {womenSameCategory.length > 0 && (
                   <button
                     type="button"
                     data-active-pill={catalogTab === 'femme' ? 'true' : undefined}
                     onClick={() => setCatalogTab('femme')}
-                    className={`cursor-pointer rounded-full px-3.5 py-1.5 font-sans text-[12.5px] font-semibold transition-colors ${
+                    className={`h-[32px] cursor-pointer rounded-full px-[14px] font-sans text-[12.5px] font-semibold transition-colors ${
                       catalogTab === 'femme'
                         ? 'bg-[#1b2a4a] text-white'
-                        : 'border border-[#cbd5e1] bg-white text-[#475569] hover:text-[#1b2a4a]'
+                        : 'border border-[#cbd5e1] bg-[#f8f9fa] text-[#475569] hover:border-[#1b2a4a] hover:text-[#1b2a4a]'
                     }`}
                   >
                     Femme ({womenSameCategory.length})
@@ -619,22 +623,22 @@ export function EssayagePhotoPage({
                     type="button"
                     data-active-pill={catalogTab === 'homme' ? 'true' : undefined}
                     onClick={() => setCatalogTab('homme')}
-                    className={`cursor-pointer rounded-full px-3.5 py-1.5 font-sans text-[12.5px] font-semibold transition-colors ${
+                    className={`h-[32px] cursor-pointer rounded-full px-[14px] font-sans text-[12.5px] font-semibold transition-colors ${
                       catalogTab === 'homme'
                         ? 'bg-[#1b2a4a] text-white'
-                        : 'border border-[#cbd5e1] bg-white text-[#475569] hover:text-[#1b2a4a]'
+                        : 'border border-[#cbd5e1] bg-[#f8f9fa] text-[#475569] hover:border-[#1b2a4a] hover:text-[#1b2a4a]'
                     }`}
                   >
                     Homme ({menSameCategory.length})
                   </button>
                 )}
               </div>
-              <span className="rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[10px] py-[3px] font-sans text-[11.5px] font-semibold text-[#7a5c1e]">
+              <span className="inline-flex h-[28px] items-center rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[10px] font-sans text-[11.5px] font-semibold text-[#7a5c1e]">
                 {activeCategoryBadge}
               </span>
             </div>
 
-            <div className="flex w-full gap-[8px] overflow-x-auto px-0.5 py-1.5 [scrollbar-width:thin]">
+            <div className="flex w-full gap-[10px] overflow-x-auto px-[2px] py-[4px] [scrollbar-width:thin]">
               {catalogFrames.map((frame) => {
                 const isSelected = frame.id === selectedFrame.id
                 return (
@@ -645,10 +649,10 @@ export function EssayagePhotoPage({
                     onClick={() => handleSelectFrameThumbnail(frame)}
                     onMouseEnter={() => preloadFrame360Views(frame)}
                     title={`${frame.name} — ${frame.price}`}
-                    className={`flex h-[72px] w-[92px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] p-2 transition-all ${
+                    className={`flex h-[68px] w-[88px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] p-2 transition-all ${
                       isSelected
                         ? 'border-2 border-[#1b2a4a] bg-[#eef2f6] shadow-xs'
-                        : 'border border-[#cbd5e1] bg-white hover:border-[#1b2a4a]'
+                        : 'border border-[#e2e8f0] bg-[#f8f9fa] hover:border-[#1b2a4a] hover:bg-white'
                     }`}
                   >
                     <img
@@ -667,17 +671,17 @@ export function EssayagePhotoPage({
             </div>
           </div>
 
-          {/* 2. NOM, PRIX ET STOCK */}
-          <div className="flex w-full flex-col items-start gap-[8px]">
+          {/* 2. NOM, PRIX, STOCK & TAILLE */}
+          <div className="flex w-full flex-col gap-[8px] border-t border-[#eceef2] pt-[16px]">
             <h2 className="font-serif text-[26px] font-bold leading-[1.15] text-[#1b2a4a]">
               {selectedFrame.name}
             </h2>
-            <div className="flex flex-wrap items-center gap-[12px]">
-              <p className="font-sans text-[20px] font-bold leading-[1.3] text-[#1b2a4a]">
+            <div className="flex flex-wrap items-center gap-[10px]">
+              <p className="font-sans text-[20px] font-bold leading-[1.2] text-[#1b2a4a]">
                 {selectedFrame.price}
               </p>
               <span
-                className={`inline-flex items-center gap-[6px] rounded-[999px] px-[10px] py-[4px] font-sans text-[13px] font-semibold leading-[1.4] ${
+                className={`inline-flex h-[28px] items-center gap-[6px] rounded-full px-[10px] font-sans text-[12.5px] font-semibold ${
                   selectedFrame.inStock
                     ? 'bg-[#e1e8e4] text-[#1b2a4a]'
                     : 'border border-[#c5a059] bg-[#fbf7ee] text-[#7a5c1e]'
@@ -685,59 +689,63 @@ export function EssayagePhotoPage({
               >
                 <span
                   aria-hidden="true"
-                  className={`size-[8px] rounded-full ${
+                  className={`size-[7px] rounded-full ${
                     selectedFrame.inStock ? 'bg-[#3d6b52]' : 'bg-[#c5a059]'
                   }`}
                 />
                 <span>{selectedFrame.inStock ? 'En stock' : 'Sur commande'}</span>
               </span>
+              <span className="inline-flex h-[28px] items-center rounded-full border border-[#e2e8f0] bg-[#f8f9fa] px-[10px] font-sans text-[12px] font-semibold text-[#475569]">
+                Monture {selectedFrame.optical.sizeLabel} · {selectedFrame.optical.frameWidthMm} mm
+              </span>
             </div>
           </div>
 
-          {/* 3. BOUTON PRINCIPAL « VOIR LE RÉSULTAT » */}
-          <button
-            type="button"
-            data-btn-primary="true"
-            onClick={handleClickSeeResult}
-            className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15.5px] font-semibold leading-[1.2] text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"
-          >
-            Voir le résultat
-          </button>
-
-          {/* 4. TOUT LE RESTE EN DESSOUS : Ajouter / Changer ma photo + Accord sans clic + Taille + Conseil */}
-          <div className="flex w-full flex-col gap-[8px]">
+          {/* 3. ACTIONS ALIGNÉES (Voir le résultat + Changer photo / Galerie) */}
+          <div className="flex w-full flex-col gap-[10px]">
             <button
               type="button"
-              data-btn-secondary="true"
-              onClick={() => setShowPhotoSourceMenu((prev) => !prev)}
-              className="flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[24px] font-sans text-[15px] font-semibold leading-[1.2] text-[#1b2a4a] transition-colors hover:bg-[#eef2f6]"
+              data-btn-primary="true"
+              onClick={handleClickSeeResult}
+              className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[20px] font-sans text-[15px] font-semibold text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"
             >
-              {userPhotoDataUrl ? 'Changer ma photo' : 'Ajouter ma photo'}
+              Voir le résultat
             </button>
-            <p className="font-sans text-[12.5px] leading-[1.45] text-[#475569]">
+
+            <div
+              className={`grid w-full gap-[10px] ${
+                localSrc || aiSrc ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
+              }`}
+            >
+              <button
+                type="button"
+                data-btn-secondary="true"
+                onClick={() => setShowPhotoSourceMenu((prev) => !prev)}
+                className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[16px] font-sans text-[14px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#eef2f6]"
+              >
+                {userPhotoDataUrl ? 'Changer ma photo' : 'Ajouter ma photo'}
+              </button>
+
+              {(localSrc || aiSrc) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void saveImageToPhoneGallery(bestAvailableSrc, `fila-optique-${selectedFrame.id}`)
+                  }}
+                  className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[16px] font-sans text-[14px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
+                >
+                  Enregistrer en galerie
+                </button>
+              )}
+            </div>
+
+            <p className="font-sans text-[12px] leading-[1.45] text-[#475569]">
               Votre photo est utilisée par une IA uniquement pour cet essayage, puis supprimée.
             </p>
           </div>
 
-          {(localSrc || aiSrc) && (
-            <button
-              type="button"
-              onClick={() => {
-                void saveImageToPhoneGallery(bestAvailableSrc, `fila-optique-${selectedFrame.id}`)
-              }}
-              className="flex h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[20px] font-sans text-[14.5px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
-            >
-              Enregistrer dans ma galerie
-            </button>
-          )}
-
-          {/* Taille de la monture + aide lecture branche */}
-          <div className="flex w-full flex-col gap-[10px] rounded-[14px] border border-[#e2e8f0] bg-white p-[16px]">
-            <div className="flex items-center gap-[8px]">
-              <span className="inline-flex items-center rounded-[999px] border border-[#c5a059] bg-[#fbf7ee] px-[12px] py-[4px] font-sans text-[13px] font-semibold text-[#7a5c1e]">
-                Monture {selectedFrame.optical.sizeLabel} · {selectedFrame.optical.frameWidthMm} mm
-              </span>
-            </div>
+          {/* 4. AIDE TAILLE & CONSEIL PHOTO (regroupés proprement en bas) */}
+          <div className="flex w-full flex-col gap-[10px] border-t border-[#eceef2] pt-[16px]">
             <p className="font-sans text-[13px] leading-[1.55] text-[#475569]">
               Pour connaître votre taille, regardez les chiffres à l’intérieur de la branche de vos
               lunettes actuelles (ex. 52□18 140), ou{' '}
@@ -753,17 +761,17 @@ export function EssayagePhotoPage({
               </a>
               .
             </p>
-          </div>
 
-          <div className="w-full rounded-[12px] bg-[#f3ecde] p-[14px]">
-            <p className="font-sans text-[13px] font-normal leading-[1.45] text-[#1b2a4a]">
-              Une photo de face, bien éclairée et sans lunettes, pour un meilleur aperçu.
+            <div className="w-full rounded-[10px] bg-[#f3ecde] px-[14px] py-[11px]">
+              <p className="font-sans text-[12.5px] font-normal leading-[1.45] text-[#1b2a4a]">
+                Une photo de face, bien éclairée et sans lunettes, pour un meilleur aperçu.
+              </p>
+            </div>
+
+            <p className="font-sans text-[12.5px] font-normal leading-[1.45] text-[#49556e] lg:hidden">
+              Aperçu indicatif. Un essai en boutique permet de confirmer le confort et la taille.
             </p>
           </div>
-
-          <p className="font-sans text-[13px] font-normal leading-[1.45] text-[#49556e]">
-            Aperçu indicatif. Un essai en boutique permet de confirmer le confort et la taille.
-          </p>
         </aside>
       </div>
     </main>

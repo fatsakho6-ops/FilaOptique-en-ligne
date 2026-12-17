@@ -114,12 +114,12 @@ export function ProductCard({
         </div>
       </div>
 
-      <div className="flex w-full flex-col items-start gap-[6px] px-[12px] pt-[12px] pb-[14px]">
-        <h3 className="w-full truncate font-sans text-[14px] font-semibold leading-[1.4] text-[#1b2a4a]">
+      <div className="flex w-full flex-col items-start gap-[8px] px-[12px] pt-[12px] pb-[14px]">
+        <h3 className="w-full truncate font-sans text-[14px] font-semibold leading-[1.35] text-[#1b2a4a]">
           {frame.name}
         </h3>
         <div className="flex w-full items-center justify-between gap-[8px]">
-          <p className="font-sans text-[18px] font-bold leading-[1.3] text-[#1b2a4a] whitespace-nowrap">
+          <p className="font-sans text-[15.5px] font-bold leading-[1.25] text-[#1b2a4a] whitespace-nowrap sm:text-[17px]">
             {frame.price}
           </p>
           {onQuickAdd && (
@@ -132,7 +132,7 @@ export function ProductCard({
               }}
               aria-label={`Ajouter rapidement ${frame.name}`}
               title={`Ajouter ${frame.name}`}
-              className="flex size-[32px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#1b2a4a] font-sans text-[18px] font-bold leading-none text-white shadow-xs transition-all hover:bg-[#c5a059] hover:text-[#1b2a4a] active:scale-95"
+              className="flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#1b2a4a] font-sans text-[17px] font-bold leading-none text-white shadow-xs transition-all hover:bg-[#c5a059] hover:text-[#1b2a4a] active:scale-95 sm:size-[32px]"
             >
               +
             </button>
