@@ -103,10 +103,6 @@ export function EssayagePhotoPage({
   const [cameraStarting, setCameraStarting] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
 
-  // Réglages manuels (haut/bas, grand/petit)
-  const [scaleMultiplier, setScaleMultiplier] = useState(1)
-  const [verticalOffsetRatio, setVerticalOffsetRatio] = useState(0)
-
   // État discret non-bloquant du rendu IA en cours + fondu doux à l'arrivée
   const [aiPendingFrameId, setAiPendingFrameId] = useState<string | null>(null)
   const [aiFadedInSrc, setAiFadedInSrc] = useState<string | null>(null)
@@ -236,9 +232,6 @@ export function EssayagePhotoPage({
       frame: FrameProduct,
       options?: {
         explicitPhoto?: string | null
-        skipAi?: boolean
-        scaleOverride?: number
-        offsetOverride?: number
       },
     ) => {
       const seq = ++localSeqRef.current
@@ -255,15 +248,13 @@ export function EssayagePhotoPage({
         return
       }
 
-      // 2. Aperçu immédiat dans le téléphone (MediaPipe)
+      // 2. Pose automatique immédiate sur le visage dans le téléphone (MediaPipe)
       try {
         const localUrl = await renderAnatomicalFallbackTryOn({
           userFaceDataUrl: sourcePhoto,
           framePngUrl: getTryOnFrontPngUrl(frame.id),
           frameWidthMm: frame.optical.frameWidthMm,
           frameType: frame.type,
-          scaleMultiplier: options?.scaleOverride ?? scaleMultiplier,
-          verticalOffsetRatio: options?.offsetOverride ?? verticalOffsetRatio,
         })
         if (localSeqRef.current === seq) {
           localCacheRef.current = { ...localCacheRef.current, [frame.id]: localUrl }
@@ -273,8 +264,8 @@ export function EssayagePhotoPage({
         // Keep base photo if local render cannot initialize
       }
 
-      // 3. Si skipAi (ex. réglage manuel) ou déjà en cache IA pour cette visite → terminé !
-      if (options?.skipAi || aiCacheRef.current[frame.id]) {
+      // 3. Si déjà en cache IA pour cette visite → terminé !
+      if (aiCacheRef.current[frame.id]) {
         return
       }
 
@@ -296,7 +287,7 @@ export function EssayagePhotoPage({
         aiCacheRef.current = { ...aiCacheRef.current, [frame.id]: imageDataUrl }
         setAiResultsByFrame((prev) => ({ ...prev, [frame.id]: imageDataUrl }))
       } catch {
-        // Échec ou délai > 10 s : on garde silencieusement l'aperçu local, sans aucun message d'erreur
+        // Échec ou crédit épuisé : on garde silencieusement la pose automatique sur le visage
       } finally {
         if (aiAbortRef.current === controller) {
           aiAbortRef.current = null
@@ -304,7 +295,7 @@ export function EssayagePhotoPage({
         }
       }
     },
-    [userPhotoDataUrl, defaultPortraitUrl, scaleMultiplier, verticalOffsetRatio],
+    [userPhotoDataUrl, defaultPortraitUrl],
   )
 
   // Déclenchement automatique dès l'ouverture de la page ou changement de monture
@@ -324,8 +315,6 @@ export function EssayagePhotoPage({
     localCacheRef.current = {}
     setAiResultsByFrame({})
     setLocalResultsByFrame({})
-    setScaleMultiplier(1)
-    setVerticalOffsetRatio(0)
     setShowOriginal(false)
   }
 
@@ -355,8 +344,6 @@ export function EssayagePhotoPage({
 
     void runInstantAndAutoAiTryOn(selectedFrame, {
       explicitPhoto: capturedDataUrl,
-      scaleOverride: 1,
-      offsetOverride: 0,
     })
   }
 
@@ -374,8 +361,6 @@ export function EssayagePhotoPage({
 
       void runInstantAndAutoAiTryOn(selectedFrame, {
         explicitPhoto: compressedDataUrl,
-        scaleOverride: 1,
-        offsetOverride: 0,
       })
     } catch {
       // Ignore unreadable file silently
@@ -391,32 +376,11 @@ export function EssayagePhotoPage({
     }
   }
 
-  const handleAdjustManual = (nextScale: number, nextOffset: number) => {
-    const clampedScale = Math.max(0.76, Math.min(1.26, Number(nextScale.toFixed(2))))
-    const clampedOffset = Math.max(-0.2, Math.min(0.2, Number(nextOffset.toFixed(3))))
-    setScaleMultiplier(clampedScale)
-    setVerticalOffsetRatio(clampedOffset)
-    // Si le client ajuste à la main, on affiche le rendu local ajusté pour cette monture
-    if (aiCacheRef.current[selectedFrame.id]) {
-      const nextAi = { ...aiCacheRef.current }
-      delete nextAi[selectedFrame.id]
-      aiCacheRef.current = nextAi
-      setAiResultsByFrame(nextAi)
-    }
-    void runInstantAndAutoAiTryOn(selectedFrame, {
-      explicitPhoto: userPhotoDataUrl,
-      skipAi: true,
-      scaleOverride: clampedScale,
-      offsetOverride: clampedOffset,
-    })
-  }
-
   const originalSrc = userPhotoDataUrl ?? defaultPortraitUrl
   const localSrc = localResultsByFrame[selectedFrame.id] ?? null
   const aiSrc = aiResultsByFrame[selectedFrame.id] ?? null
   const bestAvailableSrc = aiSrc ?? localSrc ?? originalSrc
   const isAiRunningForCurrent = aiPendingFrameId === selectedFrame.id && !aiSrc
-  const isManualAdjusted = scaleMultiplier !== 1 || verticalOffsetRatio !== 0
 
   const handleClickSeeResult = () => {
     onOpenResultModal({
@@ -621,51 +585,6 @@ export function EssayagePhotoPage({
               </>
             )}
           </div>
-
-          {/* Réglage à la main (plus haut / plus bas & plus grand / plus petit) */}
-          {!cameraOpen && (
-            <div className="flex flex-wrap items-center justify-between gap-[8px] rounded-[12px] border border-[#e2e8f0] bg-white px-[12px] py-[8px]">
-              <div className="flex flex-wrap items-center gap-[6px]">
-                <button
-                  type="button"
-                  onClick={() => handleAdjustManual(scaleMultiplier, verticalOffsetRatio - 0.025)}
-                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
-                >
-                  ↑ Plus haut
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAdjustManual(scaleMultiplier, verticalOffsetRatio + 0.025)}
-                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
-                >
-                  ↓ Plus bas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAdjustManual(scaleMultiplier + 0.05, verticalOffsetRatio)}
-                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
-                >
-                  + Plus grand
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAdjustManual(scaleMultiplier - 0.05, verticalOffsetRatio)}
-                  className="inline-flex h-[34px] cursor-pointer items-center gap-1 rounded-[8px] border border-[#cbd5e1] bg-[#f8f9fa] px-[10px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
-                >
-                  − Plus petit
-                </button>
-              </div>
-              {isManualAdjusted && (
-                <button
-                  type="button"
-                  onClick={() => handleAdjustManual(1, 0)}
-                  className="cursor-pointer font-sans text-[12px] font-semibold text-[#7a5c1e] underline underline-offset-2 hover:text-[#1b2a4a]"
-                >
-                  Réinitialiser
-                </button>
-              )}
-            </div>
-          )}
 
           {cameraError && (
             <p className="rounded-[12px] bg-[#f3ecde] px-4 py-2.5 font-sans text-[13px] text-[#1b2a4a]">
