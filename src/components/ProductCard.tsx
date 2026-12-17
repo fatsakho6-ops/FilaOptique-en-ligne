@@ -35,7 +35,7 @@ export function ProductCard({
       role="button"
       tabIndex={0}
       aria-label={`${frame.name}, ${frame.price}, ${frame.inStock ? 'en stock' : 'sur commande'}`}
-      className="group flex cursor-pointer flex-col items-start overflow-hidden rounded-[16px] border border-[#d1d4db] bg-white shadow-[0px_2px_12px_0px_rgba(27,42,74,0.07)] transition-all duration-200 hover:border-[#c5a059] hover:ring-[0.5px] hover:ring-[#c5a059] hover:shadow-[0px_14px_30px_0px_rgba(27,42,74,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5a059]"
+      className="group flex min-w-0 cursor-pointer flex-col items-start overflow-hidden rounded-[16px] border border-[#d1d4db] bg-white shadow-[0px_2px_12px_0px_rgba(27,42,74,0.07)] transition-all duration-200 hover:border-[#c5a059] hover:ring-[0.5px] hover:ring-[#c5a059] hover:shadow-[0px_14px_30px_0px_rgba(27,42,74,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5a059]"
     >
       <div
         data-studio-photo="true"
@@ -114,12 +114,12 @@ export function ProductCard({
         </div>
       </div>
 
-      <div className="flex w-full flex-col items-start gap-[8px] px-[12px] pt-[12px] pb-[14px]">
-        <h3 className="w-full truncate font-sans text-[14px] font-semibold leading-[1.35] text-[#1b2a4a]">
+      <div className="flex w-full min-w-0 flex-col items-start gap-[8px] px-[12px] pt-[12px] pb-[14px]">
+        <h3 className="w-full truncate font-sans text-[13.5px] font-semibold leading-[1.35] text-[#1b2a4a] sm:text-[14px]">
           {frame.name}
         </h3>
-        <div className="flex w-full items-center justify-between gap-[8px]">
-          <p className="font-sans text-[15.5px] font-bold leading-[1.25] text-[#1b2a4a] whitespace-nowrap sm:text-[17px]">
+        <div className="flex w-full min-w-0 items-center justify-between gap-[6px]">
+          <p className="min-w-0 truncate font-sans text-[14.5px] font-bold leading-[1.25] text-[#1b2a4a] sm:text-[15.5px]">
             {frame.price}
           </p>
           {onQuickAdd && (
@@ -132,9 +132,23 @@ export function ProductCard({
               }}
               aria-label={`Ajouter rapidement ${frame.name}`}
               title={`Ajouter ${frame.name}`}
-              className="flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#1b2a4a] font-sans text-[17px] font-bold leading-none text-white shadow-xs transition-all hover:bg-[#c5a059] hover:text-[#1b2a4a] active:scale-95 sm:size-[32px]"
+              className="flex size-[28px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#1b2a4a] text-white shadow-xs transition-all hover:bg-[#c5a059] hover:text-[#1b2a4a] active:scale-95 sm:size-[30px]"
             >
-              +
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 14 14"
+                fill="none"
+                aria-hidden="true"
+                className="block"
+              >
+                <path
+                  d="M7 2.5v9M2.5 7h9"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                />
+              </svg>
             </button>
           )}
         </div>
