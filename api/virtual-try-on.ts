@@ -185,6 +185,7 @@ async function callOpenRouterGeminiImage(params: {
   }
 
   let lastErr = 'Impossible de générer l’image via OpenRouter.'
+  const allErrors: string[] = []
   for (let i = 0; i < attempts.length; i++) {
     const model = attempts[i]
     const resp = await fetch('https://openrouter.ai/api/v1/chat/completions', {
@@ -204,7 +205,7 @@ async function callOpenRouterGeminiImage(params: {
     })
 
     const json = (await resp.json().catch(() => null)) as {
-      error?: { message?: string }
+      error?: { message?: string; code?: number; metadata?: { raw?: unknown; provider_name?: string } }
       choices?: Array<{
         message?: {
           images?: Array<{ image_url?: { url?: string } }>
@@ -214,11 +215,24 @@ async function callOpenRouterGeminiImage(params: {
     } | null
 
     if (!resp.ok) {
-      lastErr = json?.error?.message || `Erreur OpenRouter (${resp.status}).`
+      const meta = json?.error?.metadata
+      const rawDetail =
+        meta?.raw === undefined ? '' : typeof meta.raw === 'string' ? meta.raw : JSON.stringify(meta.raw)
+      lastErr = [
+        json?.error?.message || `Erreur OpenRouter (${resp.status}).`,
+        meta?.provider_name ? `fournisseur: ${meta.provider_name}` : '',
+        rawDetail ? `détail: ${rawDetail.slice(0, 400)}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')
+      console.error(`[virtual-try-on] ${model} → ${resp.status} ${lastErr}`)
+      allErrors.push(`[${i + 1}] ${model} (${resp.status}): ${lastErr}`)
       if (resp.status === 401 || resp.status === 402 || resp.status === 403) {
         throw new Error(lastErr)
       }
-      await new Promise((r) => setTimeout(r, 250))
+      // Limite de débit chez le fournisseur : attendre un peu plus avant de réessayer
+      const rateLimited = resp.status === 429 || /rate-limit|rate limit|quota/i.test(lastErr)
+      await new Promise((r) => setTimeout(r, rateLimited ? 1500 * (i + 1) : 400))
       continue
     }
 
@@ -234,8 +248,9 @@ async function callOpenRouterGeminiImage(params: {
       }
     }
     lastErr = `Le modèle ${model} n’a retourné aucune image.`
+    allErrors.push(`[${i + 1}] ${model}: aucune image`)
   }
-  throw new Error(lastErr)
+  throw new Error(allErrors.length ? allErrors.join(' | ') : lastErr)
 }
 
 export default async function handler(req: VercelReq, res: ServerResponse) {

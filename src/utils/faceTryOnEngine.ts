@@ -765,6 +765,8 @@ export async function renderAnatomicalFallbackTryOn(params: {
   let anchorY = h * 0.43
   let targetW = w * 0.44
   let rollRad = 0
+  let yawRatio = 0
+  let yawRad = 0
 
   try {
     let metrics = cachedMetricsByFaceSrc.get(params.userFaceDataUrl)
@@ -796,6 +798,9 @@ export async function renderAnatomicalFallbackTryOn(params: {
       targetW = metrics.faceWidthPx * 0.98 * sizeRatio
       // Inclinaison alignée sur la ligne des yeux (iris 468 & 473)
       rollRad = metrics.rollRad
+      // Rotation gauche/droite de la tête, pour la perspective
+      yawRatio = metrics.yawRatio
+      yawRad = metrics.yawRad
     }
   } catch {
     // Keep sensible portrait fallback placement if MediaPipe cannot initialize
@@ -816,6 +821,10 @@ export async function renderAnatomicalFallbackTryOn(params: {
     cropH,
     params.frameType ?? 'Vue',
   )
+
+  // Perspective quand la tête est un peu tournée : le côté le plus proche paraît
+  // un peu plus grand, le côté éloigné un peu plus petit, et la face se resserre.
+  const warped = warpFrameForHeadTurn(preparedFrame, cropW, cropH, targetW, targetH, yawRatio, yawRad)
 
   // Adaptation douce de la luminosité de la monture à celle de la photo
   const brightnessFactor = samplePortraitBrightnessFactor(ctx, anchorX, anchorY, targetW, w, h)
@@ -844,17 +853,7 @@ export async function renderAnatomicalFallbackTryOn(params: {
   ctx.save()
   ctx.globalAlpha = 0.26
   ctx.filter = `blur(${Math.max(3, Math.round(targetW * 0.018))}px) brightness(0.15)`
-  ctx.drawImage(
-    preparedFrame,
-    0,
-    0,
-    cropW,
-    cropH,
-    -targetW / 2,
-    -targetH * 0.42 + Math.max(3, targetH * 0.075),
-    targetW,
-    targetH,
-  )
+  ctx.drawImage(warped.canvas, -warped.bridgeX, -warped.bridgeY + Math.max(3, targetH * 0.075))
   ctx.restore()
 
   // 3. Pose de la monture HD adaptée à la luminosité de la photo + ombre de contact fine
@@ -863,20 +862,77 @@ export async function renderAnatomicalFallbackTryOn(params: {
   ctx.shadowBlur = Math.max(4, targetW * 0.016)
   ctx.shadowOffsetX = 0
   ctx.shadowOffsetY = Math.max(2, targetH * 0.035)
-  ctx.drawImage(
-    preparedFrame,
-    0,
-    0,
-    cropW,
-    cropH,
-    -targetW / 2,
-    -targetH * 0.42,
-    targetW,
-    targetH,
-  )
+  ctx.drawImage(warped.canvas, -warped.bridgeX, -warped.bridgeY)
   ctx.restore()
 
   return canvas.toDataURL('image/jpeg', 0.9)
+}
+
+/**
+ * Déforme légèrement la monture selon la rotation de la tête (gauche/droite).
+ * Renvoie une image déjà à la taille finale, et la position du pont (bridgeX, bridgeY)
+ * à poser sur le nez. Visage de face : aucune déformation.
+ */
+function warpFrameForHeadTurn(
+  frame: HTMLCanvasElement,
+  srcW: number,
+  srcH: number,
+  targetW: number,
+  targetH: number,
+  yawRatio: number,
+  yawRad: number,
+): { canvas: HTMLCanvasElement; bridgeX: number; bridgeY: number } {
+  const BRIDGE_RATIO = 0.42
+  // a > 0 : la moitié gauche (sur la photo) est la plus proche, donc plus grande
+  const a = Math.max(-0.16, Math.min(0.16, yawRatio * 0.7))
+  // Resserrement léger de la face (la largeur du visage mesurée est déjà en partie raccourcie)
+  const squeeze = Math.max(0.86, Math.sqrt(Math.max(0, Math.cos(yawRad))))
+  const halfW = targetW / 2
+  const leftW = halfW * squeeze * (1 + a)
+  const rightW = halfW * squeeze * (1 - a)
+  const hMax = 1 + Math.abs(a) * 0.5
+  const outW = Math.max(1, Math.ceil(leftW + rightW))
+  const outH = Math.max(1, Math.ceil(targetH * hMax))
+  const bridgeY = targetH * BRIDGE_RATIO * hMax
+
+  const out = document.createElement('canvas')
+  out.width = outW
+  out.height = outH
+  const o = out.getContext('2d')
+  if (!o) return { canvas: frame, bridgeX: halfW, bridgeY: targetH * BRIDGE_RATIO }
+  o.imageSmoothingEnabled = true
+  o.imageSmoothingQuality = 'high'
+
+  // Visage de face : simple mise à l'échelle, sans découpage
+  if (Math.abs(a) < 0.015 && squeeze > 0.985) {
+    o.drawImage(frame, 0, 0, srcW, srcH, 0, bridgeY - targetH * BRIDGE_RATIO, targetW, targetH)
+    return { canvas: out, bridgeX: halfW, bridgeY }
+  }
+
+  // Découpage en bandes verticales : largeur et hauteur varient d'un côté à l'autre
+  const strips = 64
+  const xAt = (u: number) => (u <= 0.5 ? (u / 0.5) * leftW : leftW + ((u - 0.5) / 0.5) * rightW)
+  for (let i = 0; i < strips; i++) {
+    const u0 = i / strips
+    const u1 = (i + 1) / strips
+    const t = (u0 + u1) - 1 // -1 à gauche, +1 à droite
+    const hf = 1 - a * 0.5 * t
+    const dh = targetH * hf
+    const dx0 = xAt(u0)
+    const dx1 = xAt(u1)
+    o.drawImage(
+      frame,
+      u0 * srcW,
+      0,
+      (u1 - u0) * srcW,
+      srcH,
+      dx0,
+      bridgeY - targetH * BRIDGE_RATIO * hf,
+      dx1 - dx0 + 0.6, // léger chevauchement pour éviter les fines lignes entre bandes
+      dh,
+    )
+  }
+  return { canvas: out, bridgeX: leftW, bridgeY }
 }
 
 function fwOr(n: number): number {
