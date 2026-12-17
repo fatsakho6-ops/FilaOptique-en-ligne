@@ -1,5 +1,5 @@
 import type { FrameProduct } from '../data/accueilData'
-import { getTryOnFrontPngUrl } from '../data/frame360Views'
+import { getTryOnColorFrontImagePath } from '../data/frame360Views'
 import { getCustomFrameAssets } from './customFrameAssets'
 
 export interface GeminiServerStatus {
@@ -21,11 +21,11 @@ export async function checkGeminiServerStatus(): Promise<GeminiServerStatus> {
 }
 
 export function getHighResFrameImagePath(frame: FrameProduct): string {
-  const customFront = getCustomFrameAssets(frame.id)?.tryOnFacePng
+  const customFront = getCustomFrameAssets(frame.id)?.face360
   if (customFront) {
     return customFront
   }
-  return getTryOnFrontPngUrl(frame.id)
+  return getTryOnColorFrontImagePath(frame)
 }
 
 async function callVirtualTryOnApi(
@@ -33,7 +33,7 @@ async function callVirtualTryOnApi(
   options?: { signal?: AbortSignal; timeoutMs?: number },
 ): Promise<{ imageDataUrl: string; modelUsed: string }> {
   const controller = new AbortController()
-  const timeoutMs = options?.timeoutMs ?? 18000
+  const timeoutMs = options?.timeoutMs ?? 25000
   const timer = window.setTimeout(() => controller.abort(), timeoutMs)
 
   const onExternalAbort = () => controller.abort()
@@ -113,6 +113,6 @@ export async function generatePhotorealisticAITryOn(params: {
       quality: params.quality ?? 'ultra-4k',
       lightingMode: params.lightingMode ?? 'studio',
     },
-    { signal: params.signal, timeoutMs: params.timeoutMs ?? 18000 },
+    { signal: params.signal, timeoutMs: params.timeoutMs ?? 25000 },
   )
 }
