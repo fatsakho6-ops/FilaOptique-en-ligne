@@ -129,13 +129,19 @@ export function EssayagePhotoPage({
 
   // Filtrage strict par catégorie de la monture en cours d'essai (Soleil / Vue / Photogray)
   const activeLensType = selectedFrame.type
-  const womenSameCategory = useMemo(
-    () => WOMEN_CATALOG_FRAMES.filter((f) => f.type === activeLensType),
+  const matchesLensCategory = useCallback(
+    (f: FrameProduct) =>
+      f.type === activeLensType ||
+      (activeLensType === 'Photogray' && Boolean(f.compatibleTypes?.includes('Photogray'))),
     [activeLensType],
   )
+  const womenSameCategory = useMemo(
+    () => WOMEN_CATALOG_FRAMES.filter(matchesLensCategory),
+    [matchesLensCategory],
+  )
   const menSameCategory = useMemo(
-    () => MEN_CATALOG_FRAMES.filter((f) => f.type === activeLensType),
-    [activeLensType],
+    () => MEN_CATALOG_FRAMES.filter(matchesLensCategory),
+    [matchesLensCategory],
   )
   const allSameCategoryFrames = useMemo(
     () => [...womenSameCategory, ...menSameCategory],

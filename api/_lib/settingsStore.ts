@@ -1,4 +1,4 @@
-import { list, put } from '@vercel/blob'
+import { hasPersistentStore, kvGetJson, kvSetJson } from './kvStore.js'
 import {
   authenticateAgainstRoster,
   getDefaultTeamMembers,
@@ -59,16 +59,12 @@ function createDefaultSettings(): ServerBoutiqueSettings {
 let memorySettings: ServerBoutiqueSettings = createDefaultSettings()
 
 export async function loadServerSettings(): Promise<ServerBoutiqueSettings> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!hasPersistentStore()) {
     return memorySettings
   }
   try {
-    const { blobs } = await list({ prefix: SETTINGS_BLOB_PATH, limit: 5 })
-    const exact = blobs.find((b) => b.pathname === SETTINGS_BLOB_PATH)
-    if (!exact) return memorySettings
-    const resp = await fetch(exact.url, { cache: 'no-store' })
-    if (!resp.ok) return memorySettings
-    const parsed = (await resp.json()) as Partial<ServerBoutiqueSettings>
+    const parsed = await kvGetJson<Partial<ServerBoutiqueSettings>>(SETTINGS_BLOB_PATH)
+    if (!parsed) return memorySettings
     memorySettings = {
       updatedAt: parsed.updatedAt ?? Date.now(),
       shopInfo: {
@@ -93,13 +89,8 @@ export async function loadServerSettings(): Promise<ServerBoutiqueSettings> {
 export async function saveServerSettings(next: ServerBoutiqueSettings): Promise<void> {
   next.updatedAt = Date.now()
   memorySettings = next
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return
-  await put(SETTINGS_BLOB_PATH, JSON.stringify(next), {
-    access: 'public',
-    contentType: 'application/json',
-    addRandomSuffix: false,
-    allowOverwrite: true,
-  })
+  if (!hasPersistentStore()) return
+  await kvSetJson(SETTINGS_BLOB_PATH, next)
 }
 
 export function sanitizeTeamMembers(members: StoredTeamMember[]): TeamMemberInfo[] {

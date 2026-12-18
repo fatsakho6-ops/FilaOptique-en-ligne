@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { list, put } from '@vercel/blob'
+import { hasPersistentStore, kvGetJson, kvSetBinary, kvSetJson } from './_lib/kvStore.js'
 import { encryptRxBuffer, setSecureCors, verifyTeamRequest } from './_lib/teamAuth.js'
 import {
   buildCallbackWhatsAppMessage,
@@ -71,20 +71,14 @@ async function readBody(req: VercelReq): Promise<Record<string, unknown>> {
 }
 
 async function loadState(): Promise<BoutiqueSyncState> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!hasPersistentStore()) {
     return memoryFallbackState
   }
   try {
-    const { blobs } = await list({ prefix: BLOB_PATHNAME, limit: 5 })
-    const exact = blobs.find((b) => b.pathname === BLOB_PATHNAME) ?? blobs[0]
-    if (!exact?.url) {
+    const parsed = await kvGetJson<Partial<BoutiqueSyncState>>(BLOB_PATHNAME)
+    if (!parsed) {
       return { ...EMPTY_STATE }
     }
-    const resp = await fetch(`${exact.url}?t=${Date.now()}`, { cache: 'no-store' })
-    if (!resp.ok) {
-      return { ...EMPTY_STATE }
-    }
-    const parsed = (await resp.json()) as Partial<BoutiqueSyncState>
     return {
       updatedAt: parsed.updatedAt ?? 0,
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
@@ -102,16 +96,10 @@ async function loadState(): Promise<BoutiqueSyncState> {
 async function saveState(state: BoutiqueSyncState): Promise<void> {
   state.updatedAt = Date.now()
   memoryFallbackState = state
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!hasPersistentStore()) {
     return
   }
-  await put(BLOB_PATHNAME, JSON.stringify(state), {
-    access: 'public',
-    allowOverwrite: true,
-    addRandomSuffix: false,
-    contentType: 'application/json',
-    cacheControlMaxAge: 0,
-  })
+  await kvSetJson(BLOB_PATHNAME, state)
 }
 
 function upsertFront(listItems: SyncRecord[], item: SyncRecord, maxItems = 40): SyncRecord[] {
@@ -268,16 +256,12 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
       const encryptedBuf = encryptRxBuffer(rawBuf)
       const privatePath = `rx-private/rx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.enc`
 
-      if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      if (!hasPersistentStore()) {
         sendJson(req, res, 200, { ok: true, privateUrl: body.dataUrl })
         return
       }
 
-      await put(privatePath, encryptedBuf, {
-        access: 'public',
-        contentType: 'application/octet-stream',
-        addRandomSuffix: false,
-      })
+      await kvSetBinary(privatePath, encryptedBuf)
 
       // Retourne UNIQUEMENT l'endpoint proxy authentifié /api/rx-photo?id=... (illisible sans session équipe)
       sendJson(req, res, 200, {

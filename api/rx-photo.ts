@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { list } from '@vercel/blob'
+import { hasPersistentStore, kvGetBinary } from './_lib/kvStore.js'
 import { decryptRxBuffer, setSecureCors, verifyTeamRequest } from './_lib/teamAuth.js'
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
@@ -38,28 +38,19 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       return
     }
 
-    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+    if (!hasPersistentStore()) {
       res.statusCode = 404
       res.end()
       return
     }
 
-    const { blobs } = await list({ prefix: id, limit: 2 })
-    const exact = blobs.find((b) => b.pathname === id) ?? blobs[0]
-    if (!exact?.url) {
+    const encryptedBuf = await kvGetBinary(id)
+    if (!encryptedBuf) {
       res.statusCode = 404
       res.end()
       return
     }
 
-    const blobResp = await fetch(exact.url, { cache: 'no-store' })
-    if (!blobResp.ok) {
-      res.statusCode = 404
-      res.end()
-      return
-    }
-
-    const encryptedBuf = Buffer.from(await blobResp.arrayBuffer())
     const decryptedBuf = decryptRxBuffer(encryptedBuf)
 
     res.statusCode = 200

@@ -140,8 +140,13 @@ export function CataloguePage({
     const sourcePool = normalizedTargetBrand ? ALL_FRAMES : genderFrames
 
     const filtered = sourcePool.filter((frame) => {
-      if (state.category !== 'all' && frame.type !== state.category) {
-        return false
+      if (state.category !== 'all') {
+        const matchesType =
+          frame.type === state.category ||
+          (state.category === 'Photogray' && Boolean(frame.compatibleTypes?.includes('Photogray')))
+        if (!matchesType) {
+          return false
+        }
       }
       if (state.price !== 'all' && frame.priceNumeric !== state.price) {
         return false

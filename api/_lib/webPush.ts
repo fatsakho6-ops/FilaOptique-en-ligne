@@ -1,5 +1,5 @@
 import { sendNotification, setVapidDetails, type PushSubscription } from 'web-push'
-import { list, put } from '@vercel/blob'
+import { hasPersistentStore, kvGetJson, kvSetJson } from './kvStore.js'
 
 const SUBS_BLOB_PATH = 'fila-optique-push-subs-v1.json'
 
@@ -66,16 +66,12 @@ function configureWebPush(): boolean {
 }
 
 async function loadSubsStore(): Promise<PushSubscriptionsStore> {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!hasPersistentStore()) {
     return memoryStore
   }
   try {
-    const { blobs } = await list({ prefix: SUBS_BLOB_PATH, limit: 5 })
-    const exact = blobs.find((b) => b.pathname === SUBS_BLOB_PATH)
-    if (!exact) return memoryStore
-    const resp = await fetch(exact.url, { cache: 'no-store' })
-    if (!resp.ok) return memoryStore
-    const parsed = (await resp.json()) as Partial<PushSubscriptionsStore>
+    const parsed = await kvGetJson<Partial<PushSubscriptionsStore>>(SUBS_BLOB_PATH)
+    if (!parsed) return memoryStore
     memoryStore = {
       updatedAt: parsed.updatedAt ?? Date.now(),
       team: Array.isArray(parsed.team) ? parsed.team : [],
@@ -90,14 +86,9 @@ async function loadSubsStore(): Promise<PushSubscriptionsStore> {
 async function saveSubsStore(next: PushSubscriptionsStore): Promise<void> {
   next.updatedAt = Date.now()
   memoryStore = next
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return
+  if (!hasPersistentStore()) return
   try {
-    await put(SUBS_BLOB_PATH, JSON.stringify(next), {
-      access: 'public',
-      contentType: 'application/json',
-      addRandomSuffix: false,
-      allowOverwrite: true,
-    })
+    await kvSetJson(SUBS_BLOB_PATH, next)
   } catch {
     // Non-blocking: ne jamais bloquer la boutique en cas d'erreur de sauvegarde push
   }
