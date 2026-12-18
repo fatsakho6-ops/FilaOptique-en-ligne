@@ -113,6 +113,7 @@ export function EssayagePhotoPage({
   const streamRef = useRef<MediaStream | null>(null)
   const localSeqRef = useRef(0)
   const aiAbortRef = useRef<AbortController | null>(null)
+  const aiInFlightKeyRef = useRef<string | null>(null)
   const aiCacheRef = useRef<Record<string, string>>({})
   const localCacheRef = useRef<Record<string, string>>({})
 
@@ -260,17 +261,17 @@ export function EssayagePhotoPage({
       setShowOriginal(false)
 
       // 1. Préparer la photo source (photo du client ou portrait démo)
+      const clientPhoto = options?.explicitPhoto ?? userPhotoDataUrl
+      const isRealClientPhoto = Boolean(clientPhoto)
       let sourcePhoto: string
       try {
         sourcePhoto =
-          options?.explicitPhoto ??
-          userPhotoDataUrl ??
-          (await fetchUrlAsCompressedDataUrl(defaultPortraitUrl))
+          clientPhoto ?? (await fetchUrlAsCompressedDataUrl(defaultPortraitUrl))
       } catch {
         return
       }
 
-      // 2. Lancer en VRAI PARALLÈLE : pose locale immédiate (MediaPipe) + rendu réaliste IA dès la milliseconde 0
+      // 2. Lancer en VRAI PARALLÈLE : pose locale immédiate (MediaPipe) + rendu réaliste IA (uniquement sur la vraie photo du client)
       const localPromise = localCacheRef.current[frame.id]
         ? Promise.resolve()
         : renderAnatomicalFallbackTryOn({
@@ -289,8 +290,15 @@ export function EssayagePhotoPage({
               // Keep base photo if local render cannot initialize
             })
 
-      // 3. Si déjà en cache IA pour cette visite attendre seulement le local si besoin
-      if (aiCacheRef.current[frame.id]) {
+      // Ne jamais consommer de crédit IA payant sur le portrait de démonstration par défaut
+      if (!isRealClientPhoto) {
+        await localPromise
+        return
+      }
+
+      // 3. Si déjà en cache IA ou déjà en cours pour exactement cette photo + monture -> ne pas relancer (évite tout doublon facturé)
+      const requestKey = `${sourcePhoto.length}:${sourcePhoto.slice(-24)}:${frame.id}`
+      if (aiCacheRef.current[frame.id] || aiInFlightKeyRef.current === requestKey) {
         await localPromise
         return
       }
@@ -299,6 +307,7 @@ export function EssayagePhotoPage({
       aiAbortRef.current?.abort()
       const controller = new AbortController()
       aiAbortRef.current = controller
+      aiInFlightKeyRef.current = requestKey
       setAiPendingFrameId(frame.id)
 
       const aiPromise = generatePhotorealisticAITryOn({
@@ -318,6 +327,7 @@ export function EssayagePhotoPage({
         .finally(() => {
           if (aiAbortRef.current === controller) {
             aiAbortRef.current = null
+            aiInFlightKeyRef.current = null
             setAiPendingFrameId((curr) => (curr === frame.id ? null : curr))
           }
         })
@@ -327,10 +337,10 @@ export function EssayagePhotoPage({
     [userPhotoDataUrl, defaultPortraitUrl],
   )
 
-  // Déclenchement automatique dès l'ouverture de la page ou changement de monture
+  // Déclenchement unique (1 seul appel par monture, zéro doublon)
   useEffect(() => {
     if (cameraOpen) return
-    if (aiCacheRef.current[selectedFrame.id] && localCacheRef.current[selectedFrame.id]) {
+    if (localCacheRef.current[selectedFrame.id] && (!userPhotoDataUrl || aiCacheRef.current[selectedFrame.id])) {
       return
     }
     void runInstantAndAutoAiTryOn(selectedFrame, { explicitPhoto: userPhotoDataUrl })
@@ -339,6 +349,7 @@ export function EssayagePhotoPage({
   const resetCachesForNewPhoto = () => {
     aiAbortRef.current?.abort()
     aiAbortRef.current = null
+    aiInFlightKeyRef.current = null
     setAiPendingFrameId(null)
     aiCacheRef.current = {}
     localCacheRef.current = {}
@@ -370,10 +381,6 @@ export function EssayagePhotoPage({
     stopCamera()
     resetCachesForNewPhoto()
     setUserPhotoDataUrl(capturedDataUrl)
-
-    void runInstantAndAutoAiTryOn(selectedFrame, {
-      explicitPhoto: capturedDataUrl,
-    })
   }
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -387,10 +394,6 @@ export function EssayagePhotoPage({
       const compressedDataUrl = await compressClientPhoto(file)
       resetCachesForNewPhoto()
       setUserPhotoDataUrl(compressedDataUrl)
-
-      void runInstantAndAutoAiTryOn(selectedFrame, {
-        explicitPhoto: compressedDataUrl,
-      })
     } catch {
       // Ignore unreadable file silently
     }
@@ -399,10 +402,6 @@ export function EssayagePhotoPage({
   const handleSelectFrameThumbnail = (frame: FrameProduct) => {
     onSelectFrame(frame)
     setShowOriginal(false)
-    // Si la monture est déjà en cache IA, elle s'affiche immédiatement ; sinon aperçu local + IA en parallèle
-    if (!aiCacheRef.current[frame.id] || !localCacheRef.current[frame.id]) {
-      void runInstantAndAutoAiTryOn(frame, { explicitPhoto: userPhotoDataUrl })
-    }
   }
 
   const originalSrc = userPhotoDataUrl ?? defaultPortraitUrl
