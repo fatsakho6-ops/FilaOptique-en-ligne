@@ -701,7 +701,7 @@ export function EssayagePhotoPage({
             </div>
           </div>
 
-          {/* 3. ACTIONS ALIGNÉES (Voir le résultat + Changer photo / Galerie) */}
+          {/* 3. ACTIONS ALIGNÉES (Voir le résultat + Importer une photo / Selfie / Galerie) */}
           <div className="flex w-full flex-col gap-[10px]">
             <button
               type="button"
@@ -712,32 +712,67 @@ export function EssayagePhotoPage({
               Voir le résultat
             </button>
 
-            <div
-              className={`grid w-full gap-[10px] ${
-                localSrc || aiSrc ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-              }`}
-            >
+            <div className="grid w-full grid-cols-1 gap-[10px] sm:grid-cols-2">
               <button
                 type="button"
                 data-btn-secondary="true"
-                onClick={() => setShowPhotoSourceMenu((prev) => !prev)}
-                className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[16px] font-sans text-[14px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#eef2f6]"
+                onClick={() => {
+                  setShowPhotoSourceMenu(false)
+                  fileInputRef.current?.click()
+                }}
+                className="flex h-[44px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[14px] font-sans text-[13.5px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#eef2f6]"
               >
-                {userPhotoDataUrl ? 'Changer ma photo' : 'Ajouter ma photo'}
+                <svg
+                  className="size-[17px] shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>{userPhotoDataUrl ? 'Changer la photo' : 'Importer une photo'}</span>
               </button>
 
-              {(localSrc || aiSrc) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void saveImageToPhoneGallery(bestAvailableSrc, `fila-optique-${selectedFrame.id}`)
-                  }}
-                  className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[16px] font-sans text-[14px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
+              <button
+                type="button"
+                data-btn-secondary="true"
+                onClick={() => void openCamera()}
+                className="flex h-[44px] w-full cursor-pointer items-center justify-center gap-[8px] rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[14px] font-sans text-[13.5px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#eef2f6]"
+              >
+                <svg
+                  className="size-[17px] shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  Enregistrer en galerie
-                </button>
-              )}
+                  <path d="M4 8a2 2 0 0 1 2-2h2l1.4-2h5.2L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" />
+                  <circle cx="12" cy="12.5" r="3" />
+                </svg>
+                <span>Prendre un selfie</span>
+              </button>
             </div>
+
+            {(localSrc || aiSrc) && (
+              <button
+                type="button"
+                onClick={() => {
+                  void saveImageToPhoneGallery(bestAvailableSrc, `fila-optique-${selectedFrame.id}`)
+                }}
+                className="flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[16px] font-sans text-[14px] font-semibold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
+              >
+                Enregistrer dans ma galerie
+              </button>
+            )}
 
             <p className="font-sans text-[12px] leading-[1.45] text-[#475569]">
               Votre photo est utilisée par une IA uniquement pour cet essayage, puis supprimée.
