@@ -168,14 +168,14 @@ export function FaceMeshAnalysisCard({
         {/* IPD label */}
         <div
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full bg-[#0f172a]/75 px-2.5 py-0.5 font-sans text-[11px] font-semibold whitespace-nowrap text-white backdrop-blur-xs"
-          style={{ top: `${Math.max(10, Math.min(34, ly - 19))}%` }}
+          style={{ top: `${Math.max(10, Math.min(34, ly - 19))}%`}}
         >
           Écart pupillaire : {ipdMm} mm
         </div>
 
         {/* Bottom-left active model pill */}
         <div className="pointer-events-none absolute right-2.5 bottom-2.5 left-2.5 flex items-center gap-1.5 rounded-[8px] bg-[#0f172a]/80 px-2.5 py-1.5 font-sans text-[11px] font-medium text-white backdrop-blur-xs">
-          <span aria-hidden="true">📷</span>
+          <span aria-hidden="true"></span>
           <span className="truncate">
             Modèle : {frame.brand} - {frame.name}
           </span>
@@ -198,8 +198,7 @@ export function FaceMeshAnalysisCard({
               autoRemoveGlasses ? 'bg-[#16a34a]' : 'bg-[#94a3b8]'
             }`}
           >
-            ✓
-          </span>
+            </span>
           <span className="font-sans text-[12px] font-semibold leading-[1.3] text-[#1b2a4a]">
             Retrait automatique de vos anciennes lunettes
           </span>

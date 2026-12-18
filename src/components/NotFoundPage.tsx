@@ -42,8 +42,7 @@ export function NotFoundPage({
           onClick={onOpenTryOn}
           className="mt-[4px] cursor-pointer font-sans text-[13.5px] font-semibold text-[#7a5c1e] underline underline-offset-4 hover:text-[#1b2a4a]"
         >
-          Ou essayer nos montures avec votre photo →
-        </button>
+          Ou essayer nos montures avec votre photo </button>
       </section>
     </main>
   )

@@ -107,7 +107,7 @@ export async function verifyTeamSessionServer(): Promise<TeamMemberSession | nul
     const resp = await fetch(`${getApiBaseUrl()}/api/team-auth`, {
       method: 'GET',
       credentials: 'include',
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${token}`},
       cache: 'no-store',
     })
     if (!resp.ok) {
@@ -200,7 +200,7 @@ export async function fetchAuthorizedRxPhotoBlobUrl(photoPath: string): Promise<
 
   try {
     const resp = await fetch(fullUrl, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${token}`},
       credentials: 'include',
       cache: 'no-store',
     })
@@ -217,7 +217,7 @@ export async function fetchTeamLiveSync(): Promise<LiveBoutiqueSyncState | null>
   if (!token) return null
   try {
     const resp = await fetch(`${getApiBaseUrl()}/api/boutique-sync?t=${Date.now()}`, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${token}`},
       credentials: 'include',
       cache: 'no-store',
     })
@@ -337,18 +337,18 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     clientName: order.fullName,
     clientGender: 'F',
     phone: order.phone,
-    address: isDelivery ? order.address : 'Retrait à la boutique · Pikine, en face Saf Bar',
+    address: isDelivery ? order.address : 'Retrait à la boutique - Pikine, en face Saf Bar',
     cityShort: isDelivery ? (order.address.split(',')[0]?.trim() || 'Dakar') : 'Pikine',
     dateShort: formatNowDateShort(),
     createdAtLabel: `aujourd’hui à ${timeStr}`,
     modelName,
-    modelSubtitle: primary ? `${primary.frame.brand} · ${primary.frame.type}` : undefined,
+    modelSubtitle: primary ? `${primary.frame.brand} - ${primary.frame.type}`: undefined,
     modelImage: primary?.frame.image ?? '/assets/cartier-soleil-ronde.webp',
     hasPrescription,
     prescriptionStatus: hasPrescription ? 'À vérifier' : 'Sans ordonnance',
     reception: isDelivery ? 'Livraison' : 'Retrait boutique',
     status: 'nouvelle',
-    paymentBadge: isPaidOnline ? `Payé · ${paymentMethodLabel}` : paymentMethodLabel,
+    paymentBadge: isPaidOnline ? `Payé - ${paymentMethodLabel}`: paymentMethodLabel,
     paymentMethodLabel,
     total: order.total,
     paidAmount: isPaidOnline ? order.total : 0,
@@ -356,8 +356,8 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     remainingLabel: isPaidOnline ? undefined : `À encaisser (${paymentMethodLabel})`,
     items: [
       ...order.items.map((it) => ({
-        label: `${it.frame.name}${it.quantity > 1 ? ` × ${it.quantity}` : ''}`,
-        subtitle: `${it.frame.brand} · ${it.frame.type}`,
+        label: `${it.frame.name}${it.quantity > 1 ? `× ${it.quantity}`: ''}`,
+        subtitle: `${it.frame.brand} - ${it.frame.type}`,
         amount: it.frame.priceNumeric * it.quantity,
       })),
       ...(order.shippingFee > 0 ? [{ label: 'Livraison Dakar (livreur)', amount: order.shippingFee }] : []),
@@ -367,8 +367,8 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
 
   const notification: TeamNotification = {
     id: `notif-ord-${order.orderNumber}-${Date.now()}`,
-    title: `Nouvelle commande · ${order.orderNumber}`,
-    body: `${order.fullName} — ${modelName} (${formatFcfa(order.total)})`,
+    title: `Nouvelle commande - ${order.orderNumber}`,
+    body: `${order.fullName} - ${modelName} (${formatFcfa(order.total)})`,
     timeLabel: `À l’instant (${timeStr})`,
     unread: true,
     kind: 'payment',
@@ -413,22 +413,22 @@ export async function syncClientPrescriptionToTeam(params: {
     status: 'À vérifier',
     photoUrl: privatePhotoPath,
     odSphere: 'À lire',
-    odCylinder: '—',
-    odAxis: '—',
+    odCylinder: '-',
+    odAxis: '-',
     ogSphere: 'À lire',
-    ogCylinder: '—',
-    ogAxis: '—',
+    ogCylinder: '-',
+    ogAxis: '-',
     pupillaryDistance: 'À lire',
     recommendedLens: 'Correcteurs antireflet',
-    recommendedLensNote: 'Ordonnance reçue en ligne · lecture directe par l’opticien',
-    clinicLabel: `Reçue en ligne · ${formatNowDateShort()}`,
+    recommendedLensNote: 'Ordonnance reçue en ligne - lecture directe par l’opticien',
+    clinicLabel: `Reçue en ligne - ${formatNowDateShort()}`,
     defaultLensPrice: 25000,
   }
 
   const notification: TeamNotification = {
     id: `notif-rx-${Date.now()}`,
     title: `Nouvelle ordonnance reçue`,
-    body: `${teamRx.clientName} — ${teamRx.frameName} (${teamRx.phone})`,
+    body: `${teamRx.clientName} - ${teamRx.frameName} (${teamRx.phone})`,
     timeLabel: `À l’instant (${timeStr})`,
     unread: true,
     kind: 'prescription',
@@ -463,7 +463,7 @@ export async function syncClientCallbackToTeam(params: {
   const notification: TeamNotification = {
     id: `notif-cb-${Date.now()}`,
     title: `Nouvelle demande de rappel`,
-    body: `${params.fullName} (${params.phone}) · ${params.moment}`,
+    body: `${params.fullName} (${params.phone}) - ${params.moment}`,
     timeLabel: `À l’instant (${timeStr})`,
     unread: true,
     kind: 'callback',

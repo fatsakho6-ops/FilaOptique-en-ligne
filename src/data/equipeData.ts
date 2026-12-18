@@ -127,8 +127,8 @@ const CUSTOM_STOCK_OVERRIDES: Record<
   string,
   { stock: number; dimensions?: string; inStock?: boolean; price?: number }
 > = {
-  'boss-ronde-ecaille': { stock: 6, dimensions: '44 □ 26 – 148', inStock: true, price: 15000 },
-  'puma-carree-noire': { stock: 9, dimensions: '53 □ 17 – 142', inStock: true, price: 10000 },
+  'boss-ronde-ecaille': { stock: 6, dimensions: '44-26 - 148', inStock: true, price: 15000 },
+  'puma-carree-noire': { stock: 9, dimensions: '53-17 - 142', inStock: true, price: 10000 },
   'louis-vuitton-soleil': { stock: 2, inStock: true, price: 15000 },
   'photogray-carre': { stock: 5, inStock: true, price: 15000 },
   'monture-fine-metal': { stock: 0, inStock: false, price: 15000 },
@@ -162,7 +162,7 @@ export function buildInitialTeamProducts(): TeamProduct[] {
       (FULL_SHEET_360_IDS.has(frame.id)
         ? (() => {
             const m = getFrameMeasurements360(frame)
-            return `${m.lensWidthMm} □ ${m.bridgeMm} – ${m.templeMm}`
+            return `${m.lensWidthMm}-${m.bridgeMm} - ${m.templeMm}`
           })()
         : undefined)
     const stock = ov?.stock ?? (frame.inStock ? 4 + ((idx * 3) % 6) : 0)
@@ -201,7 +201,7 @@ export function getInitials(fullName: string): string {
 }
 
 export function formatShortAmount(amount: number): string {
-  if (amount <= 0) return '—'
+  if (amount <= 0) return '-'
   return Math.round(amount)
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ' ')

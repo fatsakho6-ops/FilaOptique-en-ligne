@@ -53,7 +53,7 @@ export function MobileHeaderBar({
               <button
                 type="button"
                 onClick={onGoHome}
-                aria-label="Fila Optique — Accueil"
+                aria-label="Fila Optique - Accueil"
                 className="flex cursor-pointer items-center"
               >
                 <img
@@ -337,7 +337,7 @@ export function MobileMenuDrawer({
                 className="flex w-full cursor-pointer items-center justify-between rounded-[12px] px-[12px] py-[12px] text-left font-sans text-[15px] font-semibold text-[#1b2a4a] active:bg-[#faf8f4]"
               >
                 <span>{item.label}</span>
-                <span className="text-[#8e6e30]">›</span>
+                <span className="text-[#8e6e30]">&gt;</span>
               </button>
             ))}
           </div>
@@ -361,7 +361,7 @@ export function MobileMenuDrawer({
                 className="flex w-full cursor-pointer items-center justify-between rounded-[12px] px-[12px] py-[11px] text-left font-sans text-[14.5px] font-medium text-[#1b2a4a] active:bg-[#faf8f4]"
               >
                 <span>{item.label}</span>
-                <span className="text-[#7a8396]">›</span>
+                <span className="text-[#7a8396]">&gt;</span>
               </button>
             ))}
           </div>
@@ -509,7 +509,7 @@ export function MobileBottomNavBar({
         </a>
       )}
 
-      {/* Barre de navigation téléphone exacte Figma (44:696 — 68px) */}
+      {/* Barre de navigation téléphone exacte Figma (44:696 - 68px) */}
       <nav
         aria-label="Navigation mobile"
         className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#e8eaef] bg-white/98 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(27,42,74,0.06)] backdrop-blur-sm lg:hidden"

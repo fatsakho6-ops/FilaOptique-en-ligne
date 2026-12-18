@@ -16,7 +16,7 @@ export interface TeamPushSubRecord {
 export interface ClientPushSubRecord {
   endpoint: string
   subscription: PushSubscription
-  /** Numéro de commande ou référence devis uniquement — JAMAIS de numéro de téléphone */
+  /** Numéro de commande ou référence devis uniquement - JAMAIS de numéro de téléphone */
   orderRef: string
   clientToken: string
   createdAt: number
@@ -158,7 +158,7 @@ export async function sendWebPushToTeam(payload: PushPayload): Promise<{ sent: n
       store.team.map(async (sub) => {
         try {
           const targetUrl =
-            sub.origin && payload.url.startsWith('/') ? `${sub.origin}${payload.url}` : payload.url
+            sub.origin && payload.url.startsWith('/') ? `${sub.origin}${payload.url}`: payload.url
           await sendNotification(
             sub.subscription,
             JSON.stringify({ ...payload, url: targetUrl }),

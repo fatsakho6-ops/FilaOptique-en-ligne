@@ -68,7 +68,7 @@ export function BeforeAfterCompareStage({
       {/* RIGHT / FULL LAYER: Après (Rendu IA Ultra-HD ou aperçu instantané) */}
       <img
         src={afterSrc}
-        alt={`Après — Essai virtuel avec ${frameName}`}
+        alt={`Après - Essai virtuel avec ${frameName}`}
         draggable={false}
         className="absolute inset-0 size-full object-cover"
       />
@@ -77,10 +77,10 @@ export function BeforeAfterCompareStage({
       {compareEnabled && (
         <img
           src={beforeSrc}
-          alt="Avant — Photo originale du client"
+          alt="Avant - Photo originale du client"
           draggable={false}
           className="absolute inset-0 size-full object-cover"
-          style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)` }}
+          style={{ clipPath: `inset(0 ${100 - splitPercent}% 0 0)`}}
         />
       )}
 
@@ -110,10 +110,10 @@ export function BeforeAfterCompareStage({
       {compareEnabled && (
         <div
           className="pointer-events-none absolute inset-y-0 z-10 w-[2px] -translate-x-1/2 bg-white/95 shadow-[0_0_12px_rgba(0,0,0,0.45)]"
-          style={{ left: `${splitPercent}%` }}
+          style={{ left: `${splitPercent}%`}}
         >
           <div className="absolute top-1/2 left-1/2 flex size-[36px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#e2e8f0] bg-white text-[13px] font-bold text-[#1b2a4a] shadow-lg">
-            ‹ ›
+            &lt; &gt;
           </div>
         </div>
       )}
@@ -126,7 +126,7 @@ export function BeforeAfterCompareStage({
           </div>
           <p className="font-sans text-[15px] font-bold">{loadingLabel}</p>
           <p className="max-w-[340px] font-sans text-[13px] text-white/85">
-            Nous ajustons délicatement la monture sur votre visage pour un rendu naturel…
+            Nous ajustons délicatement la monture sur votre visage pour un rendu naturel...
           </p>
         </div>
       )}

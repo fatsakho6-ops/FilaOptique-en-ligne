@@ -282,11 +282,11 @@ export function EquipeReceiptModal({
             </div>
             <div>
               <p className="font-sans text-[12px] font-semibold tracking-[1.1px] text-[#8e6e30] uppercase">
-                Reçu officiel · Fila Optique
+                Reçu officiel - Fila Optique
               </p>
               <div className="mt-[2px] flex items-center gap-[10px]">
                 <h3 className="font-serif text-[26px] font-semibold leading-[1.1] text-[#1b2a4a]">
-                  Reçu · {order.id}
+                  Reçu - {order.id}
                 </h3>
                 <span className="inline-flex items-center gap-[4px] rounded-full bg-[#e1e8e4] px-[9px] py-[4px] font-sans text-[12px] font-semibold text-[#6b8e78]">
                   <IconCheck size={12} />
@@ -378,7 +378,7 @@ export function EquipeReceiptModal({
 
         {/* Boutique signature */}
         <p className="mt-[16px] text-center font-sans text-[12px] leading-[1.5] text-[#7a8396]">
-          Fila Optique · Pikine, en face Saf Bar · Tél. 77 243 58 22 · NINEA 010039510
+          Fila Optique - Pikine, en face Saf Bar - Tél. 77 243 58 22 - NINEA 010039510
         </p>
 
         {/* Actions */}

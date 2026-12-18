@@ -17,10 +17,10 @@ interface Real360TurntableProps {
 
 /**
  * Full-resolution HiDPI canvas renderer for 360° views:
- * - Uses full native `img.naturalWidth` and `img.naturalHeight` (never downscales on a small canvas)
- * - Scales backing store by `window.devicePixelRatio` for Retina / HiDPI clarity
+ * - Uses full native `img.naturalWidth`and `img.naturalHeight`(never downscales on a small canvas)
+ * - Scales backing store by `window.devicePixelRatio`for Retina / HiDPI clarity
  * - Zero intermediate JPEG/WebP compression
- * - Renders cleanly with `object-fit: contain` geometry and `image-rendering: high-quality`
+ * - Renders cleanly with `object-fit: contain`geometry and `image-rendering: high-quality`
  */
 function HiDpi360AngleStage({
   src,
@@ -270,20 +270,20 @@ export function Real360Turntable({
           className="flex size-full items-center justify-center"
           style={
             isDragging && dragTiltDeg !== 0
-              ? { transform: `perspective(1000px) rotateY(${dragTiltDeg}deg)` }
+              ? { transform: `perspective(1000px) rotateY(${dragTiltDeg}deg)`}
               : undefined
           }
         >
           <HiDpi360AngleStage
             key={`${frame.id}-${currentView.id}`}
             src={currentView.src}
-            alt={`${frame.name} — ${currentView.label}`}
+            alt={`${frame.name} - ${currentView.label}`}
           />
         </div>
 
         {/* Top-left Navy Position Pill */}
         <div className="pointer-events-none absolute top-[16px] left-[16px] rounded-[999px] bg-[#1B2A4A] px-[14px] py-[6px] text-[13px] font-normal leading-[1.4] text-white">
-          {currentView.label} · {Math.min(activeIndex, views.length - 1) + 1}/{views.length}
+          {currentView.label} - {Math.min(activeIndex, views.length - 1) + 1}/{views.length}
         </div>
 
         {/* Top-right Controls: Macro 360° Sheet + Auto Spin */}
@@ -342,7 +342,7 @@ export function Real360Turntable({
               aria-label="Angle précédent"
               className="absolute top-1/2 left-[16px] flex size-[48px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-[#1B2A4A] shadow-[0px_4px_12px_0px_rgba(26,41,74,0.15)] transition-transform hover:scale-105 hover:bg-[#F8F9FA]"
             >
-              <span className="-mt-0.5 font-serif text-[32px] font-bold leading-[1]">‹</span>
+              <span className="-mt-0.5 font-serif text-[32px] font-bold leading-[1]">&lt;</span>
             </button>
 
             <button
@@ -354,7 +354,7 @@ export function Real360Turntable({
               aria-label="Angle suivant"
               className="absolute top-1/2 right-[16px] flex size-[48px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-[#1B2A4A] shadow-[0px_4px_12px_0px_rgba(26,41,74,0.15)] transition-transform hover:scale-105 hover:bg-[#F8F9FA]"
             >
-              <span className="-mt-0.5 font-serif text-[32px] font-bold leading-[1]">›</span>
+              <span className="-mt-0.5 font-serif text-[32px] font-bold leading-[1]">&gt;</span>
             </button>
 
             <div className="pointer-events-none absolute bottom-[12px] left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3.5 py-1 text-[11px] font-medium whitespace-nowrap text-[#49556E] backdrop-blur-sm">
@@ -391,7 +391,7 @@ export function Real360Turntable({
                 <div className="flex size-full items-center justify-center bg-white p-1.5">
                   <img
                     src={view.src}
-                    alt={`${frame.name} — ${view.label}`}
+                    alt={`${frame.name} - ${view.label}`}
                     decoding="async"
                     style={{
                       imageRendering: 'high-quality' as React.CSSProperties['imageRendering'],
@@ -433,7 +433,7 @@ export function Real360Turntable({
         </div>
       )}
 
-      {/* Full 3x3 Macro Studio Sheet Lightbox — Lossless 2x PNG + high-quality contain */}
+      {/* Full 3x3 Macro Studio Sheet Lightbox - Lossless 2x PNG + high-quality contain */}
       {showPlancheModal && plancheUrl && (
         <div
           role="dialog"
@@ -449,7 +449,7 @@ export function Real360Turntable({
             <div className="flex items-center justify-between border-b border-[#E5E7EB] px-5 py-3">
               <div>
                 <p className="font-sans text-[11px] font-bold tracking-wider text-[#8E6E30] uppercase">
-                  Planche studio 360° haute définition · Détails macro &amp; mesures
+                  Planche studio 360° haute définition - Détails macro &amp; mesures
                 </p>
                 <h3 className="font-serif text-[22px] font-bold text-[#1B2A4A]">{frame.name}</h3>
               </div>
@@ -465,7 +465,7 @@ export function Real360Turntable({
             <div className="flex flex-1 items-center justify-center overflow-auto bg-white p-4">
               <img
                 src={plancheUrl}
-                alt={`Planche 360° complète — ${frame.name}`}
+                alt={`Planche 360° complète - ${frame.name}`}
                 decoding="async"
                 style={{
                   imageRendering: 'high-quality' as React.CSSProperties['imageRendering'],

@@ -65,7 +65,7 @@ export function EquipeOrdonnancesView({
             className="inline-flex h-[40px] cursor-pointer items-center gap-[6px] rounded-full border border-[#d1d4db] bg-white px-[16px] font-sans text-[13px] font-medium text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#faf8f4]"
           >
             Page ordonnance client
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true"></span>
           </button>
 
           <button
@@ -140,7 +140,7 @@ export function EquipeOrdonnancesView({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="font-serif text-[26px] font-semibold leading-[1.15] text-[#1b2a4a]">
-                  {selected.clientName} · {selected.orderId}
+                  {selected.clientName} - {selected.orderId}
                 </h2>
                 <p className="mt-[4px] font-sans text-[14px] text-[#49556e]">
                   {selected.frameName} + verres correcteurs
@@ -215,7 +215,7 @@ export function EquipeOrdonnancesView({
               </div>
 
               <p className="mt-[10px] font-sans text-[12.5px] text-[#49556e]">
-                {selected.clinicLabel} · Écart pupillaire : {selected.pupillaryDistance}
+                {selected.clinicLabel} - Écart pupillaire : {selected.pupillaryDistance}
               </p>
             </div>
 
@@ -301,7 +301,7 @@ export function EquipeFaireDevisView({
   const [delayLabel, setDelayLabel] = useState('Selon la commande')
   const [channel, setChannel] = useState<'SMS' | 'WhatsApp'>('WhatsApp')
   const [message, setMessage] = useState(
-    `Bonjour ${rx.clientName.split(' ')[0]}, j’ai bien lu votre ordonnance (OD ${rx.odSphere} · OG ${rx.ogSphere}). Je vous propose des verres ${rx.recommendedLens.toLowerCase()} avec antireflet, adaptés à votre vue.`,
+    `Bonjour ${rx.clientName.split(' ')[0]}, j’ai bien lu votre ordonnance (OD ${rx.odSphere} - OG ${rx.ogSphere}). Je vous propose des verres ${rx.recommendedLens.toLowerCase()} avec antireflet, adaptés à votre vue.`,
   )
   const [sent, setSent] = useState(false)
 
@@ -339,7 +339,7 @@ export function EquipeFaireDevisView({
             {sent ? 'Devis envoyé' : 'Faire le devis'}
           </h1>
           <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">
-            Ordonnance vérifiée · commande {rx.orderId} · {rx.clientName}
+            Ordonnance vérifiée - commande {rx.orderId} - {rx.clientName}
           </p>
         </div>
 
@@ -373,7 +373,7 @@ export function EquipeFaireDevisView({
 
           <div className="mt-[22px] rounded-[14px] border border-[#f3ecde] bg-[#faf8f4] p-[16px] font-sans text-[13.5px] text-[#1b2a4a]">
             <p className="font-semibold">
-              {frameName} + {lensOption} · Délai {delayLabel}
+              {frameName} + {lensOption} - Délai {delayLabel}
             </p>
             <p className="mt-[4px] text-[#49556e]">{message}</p>
           </div>
@@ -391,8 +391,7 @@ export function EquipeFaireDevisView({
               onClick={onPreviewClientDevis}
               className="inline-flex h-[46px] cursor-pointer items-center justify-center rounded-[12px] border border-[#c5a059] bg-[#f3ecde]/60 px-[20px] font-sans text-[14px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#f3ecde]"
             >
-              Voir le devis côté client ↗
-            </button>
+              Voir le devis côté client </button>
           </div>
         </div>
       ) : (
@@ -844,7 +843,7 @@ export function EquipeAjouterModeleView({
     editingProduct?.audience ?? 'Homme',
   )
   const [stockStr, setStockStr] = useState(editingProduct ? String(editingProduct.stock) : '5')
-  const [dimensions, setDimensions] = useState(editingProduct?.dimensions ?? '50 □ 20 – 145')
+  const [dimensions, setDimensions] = useState(editingProduct?.dimensions ?? '50-20 - 145')
   const [inStock, setInStock] = useState(editingProduct ? editingProduct.inStock : true)
   const [photos, setPhotos] = useState<string[]>([
     editingProduct?.image ?? '/assets/monture-carree-ecaille.webp',
@@ -906,7 +905,7 @@ export function EquipeAjouterModeleView({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-serif text-[32px] font-bold leading-[1.12] text-[#1b2a4a]">
-            {editingProduct ? `Modifier · ${editingProduct.name}` : 'Ajouter un modèle'}
+            {editingProduct ? `Modifier - ${editingProduct.name}`: 'Ajouter un modèle'}
           </h1>
           <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">
             Le modèle apparaît dans le catalogue dès qu’il est enregistré.
@@ -1102,7 +1101,7 @@ export function EquipeAjouterModeleView({
                 type="text"
                 value={dimensions}
                 onChange={(e) => setDimensions(e.target.value)}
-                placeholder="50 □ 20 – 145"
+                placeholder="50-20 - 145"
                 className="mt-[6px] h-[44px] w-full rounded-[10px] border border-[#1b2a4a]/60 bg-white px-[14px] font-sans text-[14.5px] text-[#1b2a4a] outline-none focus:border-[#1b2a4a]"
               />
             </div>

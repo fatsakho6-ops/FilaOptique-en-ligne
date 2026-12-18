@@ -37,7 +37,7 @@ export const DEFAULT_SHOP_INFO: ShopInfoSettings = {
   address: 'Pikine, en face Saf Bar, Dakar',
   phonePrimary: '77 243 58 22',
   phoneSecondary: '33 834 60 90',
-  hours: 'Lun – Sam · 9 h 00 – 20 h 00',
+  hours: 'Lun - Sam - 9 h 00 - 20 h 00',
   whatsappUrl: 'https://wa.me/221772435822',
 }
 

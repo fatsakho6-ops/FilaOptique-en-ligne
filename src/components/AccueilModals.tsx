@@ -84,7 +84,7 @@ export function AccueilModals({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Photo agrandie — ${modal.frame.name}`}
+        aria-label={`Photo agrandie - ${modal.frame.name}`}
         onClick={onClose}
         className="fixed inset-0 z-50 flex items-center justify-center bg-[#1b2a4a]/80 p-[20px] backdrop-blur-[2px]"
       >
@@ -126,7 +126,7 @@ export function AccueilModals({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Résultat essayage — ${payload.frame.name}`}
+        aria-label={`Résultat essayage - ${payload.frame.name}`}
         onClick={onClose}
         className="fixed inset-0 z-50 flex items-center justify-center bg-[#1b2a4a]/75 p-[20px] backdrop-blur-[2px]"
       >
@@ -149,9 +149,9 @@ export function AccueilModals({
 
           <p className="font-sans text-[14.5px] leading-[1.5] text-[#475569]">
             <strong className="text-[#1b2a4a]">
-              Monture {payload.frame.optical.sizeLabel} · {payload.frame.optical.frameWidthMm} mm
+              Monture {payload.frame.optical.sizeLabel} - {payload.frame.optical.frameWidthMm} mm
             </strong>{' '}
-            — Aperçu indicatif. Un essai en boutique permet de confirmer le confort et la taille.
+            - Aperçu indicatif. Un essai en boutique permet de confirmer le confort et la taille.
           </p>
 
           <div className="relative aspect-[666/504] w-full overflow-hidden rounded-[24px] bg-[#f8f9fa]">
@@ -261,7 +261,7 @@ export function AccueilModals({
             <a
               href={`${WHATSAPP_URL}?text=${encodeURIComponent(
                 `Bonjour Fila Optique, je m'appelle ${modal.payload.fullName} (${modal.payload.phone}). Je viens de transmettre mon ordonnance${
-                  modal.payload.frame ? ` pour la monture ${modal.payload.frame.name}` : ''
+                  modal.payload.frame ? `pour la monture ${modal.payload.frame.name}`: ''
                 } et je souhaite recevoir mon devis.`,
               )}`}
               target="_blank"
@@ -395,7 +395,11 @@ export function AccueilModals({
                   }`}
                 >
                   <span>{option.label}</span>
-                  {isActive && <span aria-hidden="true">✓</span>}
+                  {isActive && (
+                    <svg className="size-[16px] shrink-0 text-[#1b2a4a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                  )}
                 </button>
               )
             })}
@@ -418,7 +422,7 @@ export function AccueilModals({
                 <p className="text-[#49556e]">
                   {shopSettings.shopInfo.phonePrimary}
                   {shopSettings.shopInfo.phoneSecondary
-                    ? ` · ${shopSettings.shopInfo.phoneSecondary}`
+                    ? `- ${shopSettings.shopInfo.phoneSecondary}`
                     : ''}
                 </p>
                 <p className="text-[12.5px] text-[#49556e]">{shopSettings.shopInfo.hours}</p>
@@ -426,7 +430,7 @@ export function AccueilModals({
               <div>
                 <p className="font-semibold">Livraison Dakar</p>
                 <p className="text-[#49556e]">
-                  {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) ·{' '}
+                  {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) -{' '}
                   {shopSettings.salesRules.delayText}
                 </p>
               </div>
@@ -456,11 +460,11 @@ export function AccueilModals({
               photogray) et la vérification de votre ordonnance avant fabrication.
             </p>
             <ul className="flex flex-col gap-[10px] rounded-[12px] border border-[#cbd5e1] bg-[#eef2f6] p-[16px] text-[14px] font-medium text-[#1e293b]">
-              <li>• Prix et stock affichés en direct sur chaque modèle</li>
-              <li>• Essai miroir avec caméra ou photo + vérification de la taille</li>
-              <li>• Ordonnance vérifiée par notre opticien avant montage</li>
+              <li>- Prix et stock affichés en direct sur chaque modèle</li>
+              <li>- Essai miroir avec caméra ou photo + vérification de la taille</li>
+              <li>- Ordonnance vérifiée par notre opticien avant montage</li>
               <li>
-                • Livraison à Dakar ({formatFcfa(shopSettings.salesRules.deliveryFee)} —{' '}
+                - Livraison à Dakar ({formatFcfa(shopSettings.salesRules.deliveryFee)} -{' '}
                 {shopSettings.salesRules.delayText}) ou retrait gratuit à{' '}
                 {shopSettings.shopInfo.address}
               </li>
@@ -497,7 +501,7 @@ export function AccueilModals({
             <div className="flex flex-wrap items-center justify-between gap-[12px]">
               <div>
                 <p className="font-sans text-[13px] font-semibold tracking-[0.8px] text-[#8e6e30] uppercase">
-                  {modal.frame.brand} · {modal.frame.category} · {modal.frame.type}
+                  {modal.frame.brand} - {modal.frame.category} - {modal.frame.type}
                 </p>
                 <h2 className="font-serif text-[30px] font-bold leading-[1.15] text-[#1b2a4a]">
                   {modal.frame.name}

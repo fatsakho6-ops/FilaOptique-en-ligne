@@ -118,7 +118,7 @@ export function CommandePage({
       address:
         deliveryMode === 'livraison'
           ? cleanAddress
-          : 'Fila Optique · Pikine, en face Saf Bar',
+          : 'Fila Optique - Pikine, en face Saf Bar',
       subtotal,
       shippingFee,
       total,
@@ -158,9 +158,9 @@ export function CommandePage({
     <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[20px] px-[16px] pt-[16px] pb-[136px] md:px-[24px] lg:gap-[24px] lg:px-[40px] lg:py-[32px]">
       {/* Bandeau sauge Mobile (Figma 594:5659) */}
       <div className="flex w-full items-center gap-[8px] rounded-[12px] bg-[#e1e8e4] px-[14px] py-[10px] font-sans text-[13px] font-semibold text-[#1b2a4a] lg:hidden">
-        <span aria-hidden="true" className="text-[#3d6b52]">
-          ✓
-        </span>
+        <svg className="size-[16px] shrink-0 text-[#3d6b52]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
         <span>Pas besoin de créer un compte</span>
       </div>
 
@@ -208,7 +208,7 @@ export function CommandePage({
                   Livraison à domicile
                 </span>
                 <span className="font-sans text-[13px] font-normal text-[#49556e]">
-                  {formatFcfa(activeDeliveryFee)} (payés au livreur) ·{' '}
+                  {formatFcfa(activeDeliveryFee)} (payés au livreur) -{' '}
                   {shopSettings.salesRules.delayText}
                 </span>
               </span>
@@ -235,7 +235,7 @@ export function CommandePage({
                   Retrait à la boutique
                 </span>
                 <span className="font-sans text-[13px] font-normal text-[#49556e]">
-                  Gratuit · Pikine, en face Saf Bar
+                  Gratuit - Pikine, en face Saf Bar
                 </span>
               </span>
             </button>
@@ -330,10 +330,10 @@ export function CommandePage({
             /* Encart sauge exact Figma 09 (783:5567) */
             <div className="flex w-full flex-col gap-[8px] rounded-[12px] bg-[#e1e8e4] p-[16px] leading-[1.4] text-[#1b2a4a]">
               <p className="font-sans text-[14px] font-semibold">
-                Fila Optique · Pikine, en face Saf Bar
+                Fila Optique - Pikine, en face Saf Bar
               </p>
               <p className="font-sans text-[13px] font-normal">
-                Retrait gratuit · Nous vous prévenons quand votre commande est prête.
+                Retrait gratuit - Nous vous prévenons quand votre commande est prête.
               </p>
             </div>
           )}
@@ -582,7 +582,7 @@ export function CommandePage({
               <div>
                 <p className="font-sans text-[12px] font-semibold text-[#8e6e30]">
                   Paiement{' '}
-                  {pendingMobileOrder.paymentMethod === 'wave' ? 'Wave' : 'Orange Money'} · Fila
+                  {pendingMobileOrder.paymentMethod === 'wave' ? 'Wave' : 'Orange Money'} - Fila
                   Optique
                 </p>
                 <h2 className="font-serif text-[28px] font-bold leading-[1.12] text-[#1b2a4a]">
@@ -626,7 +626,7 @@ export function CommandePage({
                   2
                 </span>
                 <span>
-                  Vérifiez le bénéficiaire « Fila Optique Pikine ·{' '}
+                  Vérifiez le bénéficiaire « Fila Optique Pikine -{' '}
                   {formatFcfa(pendingMobileOrder.total)} ».
                 </span>
               </li>
@@ -662,7 +662,7 @@ export function CommandePage({
                   />
                 </svg>
                 J’ai validé sur{' '}
-                {pendingMobileOrder.paymentMethod === 'wave' ? 'Wave' : 'Orange Money'} · Confirmer
+                {pendingMobileOrder.paymentMethod === 'wave' ? 'Wave' : 'Orange Money'} - Confirmer
               </button>
               <button
                 type="button"

@@ -290,11 +290,11 @@ export function EspaceEquipePage({
 
         if (hasInitialSyncRef.current && freshlyArrived.length > 0) {
           const latest = freshlyArrived[0]
-          showToast(`${latest.title} — ${latest.body}`, latest.kind === 'callback' ? 'phone' : 'bag')
+          showToast(`${latest.title} - ${latest.body}`, latest.kind === 'callback' ? 'phone' : 'bag')
           playTeamNotificationChime()
           if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
             try {
-              new Notification(`Fila Optique · ${latest.title}`, { body: latest.body })
+              new Notification(`Fila Optique - ${latest.title}`, { body: latest.body })
             } catch {
               // ignore notification error on mobile browsers
             }
@@ -380,13 +380,13 @@ export function EspaceEquipePage({
 
     if (order.status === 'nouvelle') {
       nextStatus = 'en-preparation'
-      toastMessage = `Commande ${order.id} passée en préparation · ${order.clientName} prévenu.`
+      toastMessage = `Commande ${order.id} passée en préparation - ${order.clientName} prévenu.`
       toastIcon = 'message'
     } else if (order.status === 'en-preparation') {
       nextStatus = isPickup ? 'prete' : 'en-livraison'
       toastMessage = isPickup
-        ? `Commande ${order.id} prête en boutique · ${order.clientName} prévenu par SMS.`
-        : `Livraison lancée pour ${order.id} · ${order.clientName} prévenu.`
+        ? `Commande ${order.id} prête en boutique - ${order.clientName} prévenu par SMS.`
+        : `Livraison lancée pour ${order.id} - ${order.clientName} prévenu.`
       toastIcon = 'message'
     } else if (order.status === 'prete') {
       nextStatus = 'retiree'
@@ -407,7 +407,7 @@ export function EspaceEquipePage({
           status: nextStatus,
           paidAmount: settled ? o.total : o.paidAmount,
           remainingAmount: settled ? 0 : o.remainingAmount,
-          paymentBadge: settled ? `${o.paymentMethodLabel.split(' · ')[0]} · payé` : o.paymentBadge,
+          paymentBadge: settled ? `${o.paymentMethodLabel.split(' - ')[0]} - payé`: o.paymentBadge,
         }
       }),
     )
@@ -571,7 +571,7 @@ export function EspaceEquipePage({
     )
     setActiveCallModal(null)
     if (target) {
-      showToast(`${target.clientName} marqué rappelé · note visible par l’équipe.`, 'check')
+      showToast(`${target.clientName} marqué rappelé - note visible par l’équipe.`, 'check')
     }
   }
 
@@ -592,12 +592,12 @@ export function EspaceEquipePage({
   }
 
   // ==============================================================
-  // SCREEN 12 · CONNEXION ÉQUIPE (vérifiée côté serveur)
+  // SCREEN 12 - CONNEXION ÉQUIPE (vérifiée côté serveur)
   // ==============================================================
   if (checkingSession) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8f9fa] font-sans text-[15px] text-[#49556e]">
-        Vérification de votre session équipe…
+        Vérification de votre session équipe...
       </div>
     )
   }
@@ -623,8 +623,7 @@ export function EspaceEquipePage({
               type="button"
               onClick={onReturnToBoutique}
               className="inline-flex cursor-pointer items-center gap-[6px] font-sans text-[13px] font-medium text-[#f3ecde]/85 transition-colors hover:text-[#c5a059]"
-            >
-              ← Retour à la boutique en ligne
+            > Retour à la boutique en ligne
             </button>
           </div>
 
@@ -647,7 +646,7 @@ export function EspaceEquipePage({
           </div>
 
           <div className="relative z-10 font-sans text-[12.5px] text-white/65">
-            Fila Optique · Pikine, en face Saf Bar · NINEA 010039510
+            Fila Optique - Pikine, en face Saf Bar - NINEA 010039510
           </div>
         </div>
 
@@ -710,7 +709,7 @@ export function EspaceEquipePage({
               disabled={loginLoading}
               className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[16px] font-bold text-white shadow-[0_4px_10px_rgba(27,42,74,0.22)] transition-all hover:bg-[#24365c] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {loginLoading ? 'Vérification en cours…' : 'Se connecter'}
+              {loginLoading ? 'Vérification en cours...' : 'Se connecter'}
             </button>
 
             <p className="font-sans text-[13px] text-[#49556e]">
@@ -933,9 +932,9 @@ export function EspaceEquipePage({
           >
             <span>
               {teamPushLoading
-                ? 'Activation…'
+                ? 'Activation...'
                 : teamPushActive
-                  ? '✓ Notifications actives'
+                  ? 'Notifications actives'
                   : 'Activer les notifications'}
             </span>
           </button>
@@ -961,8 +960,7 @@ export function EspaceEquipePage({
               onClick={onReturnToBoutique}
               className="cursor-pointer font-sans text-[12px] text-white/65 transition-colors hover:text-white"
             >
-              Voir la boutique client ↗
-            </button>
+              Voir la boutique client </button>
             <button
               type="button"
               onClick={() => {
@@ -1004,7 +1002,7 @@ export function EspaceEquipePage({
                 </p>
                 {iosNeedsHomeScreen && (
                   <p className="mt-[2px] font-sans text-[12px] text-[#7a5c1e]">
-                    Sur iPhone : ajoutez le site à l’écran d’accueil (Partager → Sur l’écran d’accueil) pour recevoir les notifications.
+                    Sur iPhone : ajoutez le site à l’écran d’accueil (Partager puis Sur l’écran d’accueil) pour recevoir les notifications.
                   </p>
                 )}
               </div>
@@ -1014,7 +1012,7 @@ export function EspaceEquipePage({
                 disabled={teamPushLoading}
                 className="shrink-0 cursor-pointer rounded-[10px] bg-[#1b2a4a] px-[16px] py-[9px] font-sans text-[13px] font-semibold text-white transition-colors hover:bg-[#111c33] disabled:opacity-65"
               >
-                {teamPushLoading ? 'Activation…' : 'Activer les notifications'}
+                {teamPushLoading ? 'Activation...' : 'Activer les notifications'}
               </button>
             </div>
           )}

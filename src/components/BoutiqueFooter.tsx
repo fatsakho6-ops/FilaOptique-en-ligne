@@ -43,7 +43,7 @@ export function BoutiqueFooter({
           <button
             type="button"
             onClick={onNavigateHome}
-            aria-label="Fila Optique — Retour à l’accueil"
+            aria-label="Fila Optique - Retour à l’accueil"
             className="cursor-pointer rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5a059]"
           >
             <img
@@ -105,7 +105,7 @@ export function BoutiqueFooter({
                   href={`tel:+221${shopSettings.shopInfo.phoneSecondary.replace(/\D/g, '').replace(/^221/, '')}`}
                   className="font-medium text-white/80 transition-colors hover:text-[#e3c683]"
                 >
-                  · {shopSettings.shopInfo.phoneSecondary}
+                  - {shopSettings.shopInfo.phoneSecondary}
                 </a>
               )}
             </div>
@@ -283,7 +283,7 @@ export function BoutiqueFooter({
       <div className="border-t border-white/12">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col items-start justify-between gap-[10px] px-[20px] pt-[16px] pb-[92px] font-sans text-[12.5px] text-white/65 sm:flex-row sm:items-center lg:px-[40px] lg:py-[18px]">
           <p>
-            © Fila Optique · Pikine, Dakar · Magnone Biteye · NINEA 010039510
+            © Fila Optique - Pikine, Dakar - Magnone Biteye - NINEA 010039510
           </p>
           <div className="flex flex-wrap items-center gap-[18px]">
             <button

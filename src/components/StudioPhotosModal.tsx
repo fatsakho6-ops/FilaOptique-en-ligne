@@ -31,22 +31,22 @@ const SLOT_META: {
 }[] = [
   {
     key: 'face',
-    label: '1 · Vue de Face (essayage + 360°)',
-    hint: 'Monture bien droite de face sur papier blanc — détourée automatiquement pour le visage.',
+    label: '1 - Vue de Face (essayage + 360°)',
+    hint: 'Monture bien droite de face sur papier blanc - détourée automatiquement pour le visage.',
   },
   {
     key: 'trois-quarts',
-    label: '2 · Vue Trois-quarts',
+    label: '2 - Vue Trois-quarts',
     hint: 'Angle légèrement tourné montrant la face et le début de la branche.',
   },
   {
     key: 'cote',
-    label: '3 · Vue de Côté (profil)',
+    label: '3 - Vue de Côté (profil)',
     hint: 'Profil complet de la branche (logo, dorures, épaisseur) sur fond blanc.',
   },
   {
     key: 'arriere',
-    label: '4 · Vue Arrière (dos)',
+    label: '4 - Vue Arrière (dos)',
     hint: 'Intérieur de la monture, pont nasal et branches ouvertes.',
   },
 ]
@@ -129,17 +129,17 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
           face360: studioWhiteFaceJpg,
         })
         setStatusMessage(
-          `✓ Vue de face détourée automatiquement et activée sur l’essayage + 360° pour ${selectedFrame.name} !`,
+          `Vue de face détourée automatiquement et activée sur l’essayage + 360° pour ${selectedFrame.name} !`,
         )
       } else if (slot === 'trois-quarts') {
         await saveCustomFrameAssets(selectedFrame.id, { troisQuarts360: optimizedDataUrl })
-        setStatusMessage(`✓ Photo Trois-quarts enregistrée pour ${selectedFrame.name}.`)
+        setStatusMessage(`Photo Trois-quarts enregistrée pour ${selectedFrame.name}.`)
       } else if (slot === 'cote') {
         await saveCustomFrameAssets(selectedFrame.id, { cote360: optimizedDataUrl })
-        setStatusMessage(`✓ Photo Côté ajoutée à la Vue 360° de ${selectedFrame.name} !`)
+        setStatusMessage(`Photo Côté ajoutée à la Vue 360° de ${selectedFrame.name} !`)
       } else {
         await saveCustomFrameAssets(selectedFrame.id, { arriere360: optimizedDataUrl })
-        setStatusMessage(`✓ Photo Arrière ajoutée à la Vue 360° de ${selectedFrame.name} !`)
+        setStatusMessage(`Photo Arrière ajoutée à la Vue 360° de ${selectedFrame.name} !`)
       }
     } catch (err) {
       setStatusMessage(
@@ -187,14 +187,14 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#1b2a4a]/65 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
-      aria-label="Studio Photos Boutique — Import et détourage 360°"
+      aria-label="Studio Photos Boutique - Import et détourage 360°"
     >
       <div className="flex max-h-[92vh] w-full max-w-[980px] flex-col overflow-hidden rounded-[18px] bg-white shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#e5e7eb] bg-[#1b2a4a] px-6 py-4 text-white">
           <div>
             <p className="font-sans text-[12px] font-semibold tracking-wider text-[#c5a059] uppercase">
-              Studio Photos Boutique · 0 frais
+              Studio Photos Boutique - 0 frais
             </p>
             <h2 className="font-serif text-[26px] font-bold leading-tight">
               Photos exactes &amp; détourage automatique (22 montures)
@@ -242,7 +242,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
                         {frame.name}
                       </p>
                       <p className="font-sans text-[11px] text-[#49556e]">
-                        {frame.category} ·{' '}
+                        {frame.category} -{' '}
                         <span
                           className={
                             viewsCount >= 4
@@ -318,7 +318,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
                       <p className="font-sans text-[13px] font-bold text-[#1b2a4a]">{slot.label}</p>
                       {preview ? (
                         <span className="rounded-full bg-[#dcfce7] px-2 py-0.5 font-sans text-[10px] font-bold text-[#166534]">
-                          ✓ Prête
+                          Prête
                         </span>
                       ) : (
                         <span className="rounded-full bg-[#fef3c7] px-2 py-0.5 font-sans text-[10px] font-bold text-[#92400e]">
@@ -343,7 +343,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
                       {preview ? (
                         <img
                           src={preview}
-                          alt={`${selectedFrame.name} — ${slot.label}`}
+                          alt={`${selectedFrame.name} - ${slot.label}`}
                           className="max-h-[92%] max-w-[92%] object-contain"
                         />
                       ) : (
@@ -354,7 +354,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
 
                       {isBusy && (
                         <div className="absolute inset-0 flex items-center justify-center bg-[#1b2a4a]/60 font-sans text-[12px] font-semibold text-white">
-                          Traitement…
+                          Traitement...
                         </div>
                       )}
                     </div>
@@ -392,8 +392,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
                           title="Télécharger ce PNG détouré"
                           className="cursor-pointer rounded-[8px] border border-[#d1d4db] bg-white px-2.5 py-2 font-sans text-[11px] font-semibold text-[#1b2a4a] hover:bg-[#f8f9fa]"
                         >
-                          PNG ↓
-                        </button>
+                          PNG </button>
                       )}
                     </div>
                   </div>

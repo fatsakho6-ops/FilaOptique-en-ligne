@@ -13,7 +13,7 @@ export function LogoFilaOptique({
     <button
       type="button"
       onClick={onClick}
-      aria-label="Fila Optique — Retour en haut de page"
+      aria-label="Fila Optique - Retour en haut de page"
       className={`relative flex h-[44px] w-[158px] shrink-0 cursor-pointer items-center rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5a059] ${className}`}
     >
       <img

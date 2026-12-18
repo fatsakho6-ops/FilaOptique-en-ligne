@@ -337,7 +337,7 @@ export function drawRealisticGlasses(
   ctx.stroke()
   ctx.restore()
 
-  // 6. Rims (with tortoiseshell gradient & subtle inner bevel — no floating double outline)
+  // 6. Rims (with tortoiseshell gradient & subtle inner bevel - no floating double outline)
   for (const [cx, side] of [
     [leftCx, -1],
     [rightCx, 1],

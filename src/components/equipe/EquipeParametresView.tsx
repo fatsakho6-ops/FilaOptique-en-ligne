@@ -245,7 +245,7 @@ export function EquipeParametresView({
 
       {loading && (
         <div className="rounded-[14px] border border-[#e2e8f0] bg-white p-[24px] font-sans text-[14px] text-[#475569]">
-          Chargement des paramètres serveur…
+          Chargement des paramètres serveur...
         </div>
       )}
 
@@ -355,7 +355,7 @@ export function EquipeParametresView({
               type="text"
               value={shopInfo.hours}
               onChange={(e) => setShopInfo((prev) => ({ ...prev, hours: e.target.value }))}
-              placeholder="Lun – Sam · 9 h 00 – 20 h 00"
+              placeholder="Lun - Sam - 9 h 00 - 20 h 00"
               className="h-[44px] w-full rounded-[10px] border border-[#cbd5e1] bg-white px-[14px] font-sans text-[14.5px] text-[#1e293b] focus:border-[#1b2a4a] focus:outline-none"
             />
           </label>
@@ -380,7 +380,7 @@ export function EquipeParametresView({
             disabled={savingShop}
             className="h-[44px] cursor-pointer rounded-[12px] bg-[#1b2a4a] px-[22px] font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#111c33] disabled:opacity-60"
           >
-            {savingShop ? 'Enregistrement…' : 'Enregistrer les infos boutique'}
+            {savingShop ? 'Enregistrement...' : 'Enregistrer les infos boutique'}
           </button>
         </div>
       </form>
@@ -420,7 +420,7 @@ export function EquipeParametresView({
 
           <label className="block space-y-[5px]">
             <span className="font-sans text-[13px] font-semibold text-[#1b2a4a]">
-              Prix de la livraison (FCFA · payés au livreur)
+              Prix de la livraison (FCFA - payés au livreur)
             </span>
             <input
               type="number"
@@ -457,7 +457,7 @@ export function EquipeParametresView({
             disabled={savingSales}
             className="h-[44px] cursor-pointer rounded-[12px] bg-[#1b2a4a] px-[22px] font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#111c33] disabled:opacity-60"
           >
-            {savingSales ? 'Enregistrement…' : 'Enregistrer les règles de vente'}
+            {savingSales ? 'Enregistrement...' : 'Enregistrer les règles de vente'}
           </button>
         </div>
       </form>
@@ -471,7 +471,7 @@ export function EquipeParametresView({
           <h2 className="font-serif text-[22px] font-bold text-[#1b2a4a]">Mon compte</h2>
           <p className="mt-[2px] font-sans text-[13.5px] text-[#475569]">
             Connecté en tant que <strong>{currentMember?.name || 'Équipe'}</strong> (
-            {currentMember?.role || 'Opticien'}) ·{' '}
+            {currentMember?.role || 'Opticien'}) -{' '}
             {formatSenegalPhoneDisplay(currentMember?.phone || '')}.
           </p>
         </div>
@@ -530,7 +530,7 @@ export function EquipeParametresView({
             disabled={savingPassword}
             className="h-[44px] cursor-pointer rounded-[12px] bg-[#1b2a4a] px-[22px] font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#111c33] disabled:opacity-60"
           >
-            {savingPassword ? 'Mise à jour…' : 'Changer mon mot de passe'}
+            {savingPassword ? 'Mise à jour...' : 'Changer mon mot de passe'}
           </button>
         </div>
       </form>
@@ -568,7 +568,7 @@ export function EquipeParametresView({
                       )}
                     </p>
                     <p className="font-sans text-[13px] text-[#475569]">
-                      {m.role} · {formatSenegalPhoneDisplay(m.phone)}
+                      {m.role} - {formatSenegalPhoneDisplay(m.phone)}
                     </p>
                   </div>
                   {!isSelfOrMain && (
@@ -640,7 +640,7 @@ export function EquipeParametresView({
                 disabled={memberBusy}
                 className="h-[42px] cursor-pointer rounded-[10px] bg-[#1b2a4a] px-[18px] font-sans text-[13.5px] font-semibold text-white transition-colors hover:bg-[#111c33] disabled:opacity-60"
               >
-                {memberBusy ? 'Ajout…' : 'Ajouter le membre'}
+                {memberBusy ? 'Ajout...' : 'Ajouter le membre'}
               </button>
             </div>
           </form>

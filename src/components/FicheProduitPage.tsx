@@ -47,16 +47,16 @@ export function FicheProduitPage({
 
   const categoryHeading =
     frame.type === 'Soleil'
-      ? `${frame.brand.toUpperCase()} · Lunettes de soleil ${genderSlug}`
+      ? `${frame.brand.toUpperCase()} - Lunettes de soleil ${genderSlug}`
       : frame.type === 'Photogray'
-        ? `${frame.brand.toUpperCase()} · Lunettes photogray ${genderSlug}`
-        : `${frame.brand.toUpperCase()} · Lunettes de vue ${genderSlug}`
+        ? `${frame.brand.toUpperCase()} - Lunettes photogray ${genderSlug}`
+        : `${frame.brand.toUpperCase()} - Lunettes de vue ${genderSlug}`
 
   const withLensesTotal = formatFcfa(frame.priceNumeric + 25000)
 
   const priceNote = isPrescriptionFrame
     ? `Monture seule. Avec les verres de vue : ${withLensesTotal} au total.`
-    : 'Prix complet · prêtes à porter (sans ordonnance)'
+    : 'Prix complet - prêtes à porter (sans ordonnance)'
 
   const detailText = isPrescriptionFrame
     ? 'Monture légère et solide. L’opticien pose vos verres de vue selon votre ordonnance.'
@@ -74,7 +74,7 @@ export function FicheProduitPage({
       return (
         <img
           src={activeAngleView.src}
-          alt={`${altText} — ${activeAngleView.label}`}
+          alt={`${altText} - ${activeAngleView.label}`}
           className={`pointer-events-none absolute inset-0 size-full ${
             activeAngleView.objectFit === 'cover' ? 'object-cover' : 'object-contain p-4'
           }`}
@@ -107,7 +107,7 @@ export function FicheProduitPage({
 
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[20px] px-[16px] pt-[16px] pb-[112px] md:px-[24px] lg:gap-[24px] lg:px-[40px] lg:py-[32px]">
-      {/* Fil d'Ariane (Desktop — sur mobile le retour est dans la barre du haut) */}
+      {/* Fil d'Ariane (Desktop - sur mobile le retour est dans la barre du haut) */}
       <nav
         aria-label="Fil d’Ariane"
         className="hidden w-full flex-wrap items-center gap-[6px] font-sans text-[13px] font-normal leading-[1.4] text-[#49556e] lg:flex"
@@ -158,7 +158,7 @@ export function FicheProduitPage({
                   type="button"
                   data-studio-photo="true"
                   onClick={() => setActiveThumbIdx(idx)}
-                  aria-label={`${frame.name} — Vue ${view.label}`}
+                  aria-label={`${frame.name} - Vue ${view.label}`}
                   className={`relative flex h-[72px] w-[96px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-[12px] bg-white transition-all ${
                     isSelectedThumb
                       ? 'border-2 border-[#1b2a4a] bg-[#eef2f6]'
@@ -167,7 +167,7 @@ export function FicheProduitPage({
                 >
                   <img
                     src={view.src}
-                    alt={`${frame.name} — ${view.label}`}
+                    alt={`${frame.name} - ${view.label}`}
                     className={
                       view.objectFit === 'cover'
                         ? 'size-full object-cover'
@@ -191,7 +191,7 @@ export function FicheProduitPage({
           </div>
 
           <p className="w-full font-sans text-[13px] font-normal leading-[1.4] text-[#49556e]">
-            Largeur {frame.optical.frameWidthMm} mm ({frame.optical.sizeLabel}) · {views360.length}{' '}
+            Largeur {frame.optical.frameWidthMm} mm ({frame.optical.sizeLabel}) - {views360.length}{' '}
             vues réelles
           </p>
         </section>
@@ -225,8 +225,8 @@ export function FicheProduitPage({
           <div className="flex w-full flex-col items-start gap-[8px] rounded-[12px] bg-[#e1e8e4] p-[16px] leading-[1.4] text-[#1b2a4a]">
             <p className="w-full font-sans text-[14px] font-semibold">
               {frame.inStock
-                ? `En stock · ${shopSettings.salesRules.delayText}`
-                : `Sur commande · ${shopSettings.salesRules.delayText}`}
+                ? `En stock - ${shopSettings.salesRules.delayText}`
+                : `Sur commande - ${shopSettings.salesRules.delayText}`}
             </p>
             <p className="w-full font-sans text-[13px] font-normal">
               Livraison {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) ou retrait

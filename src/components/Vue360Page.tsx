@@ -98,7 +98,7 @@ export function Vue360Page({
         {/* Right: Info & Actions (Figma 809:927) */}
         <div className="flex min-w-0 flex-1 flex-col gap-[16px]">
           <p className="text-[14px] font-semibold leading-[1.4] text-[#7A5C1E]">
-            {frame.brand.toUpperCase()} · {typeLabel} {frame.category.toLowerCase()}
+            {frame.brand.toUpperCase()} - {typeLabel} {frame.category.toLowerCase()}
           </p>
 
           <h1 className="font-serif text-[40px] font-bold leading-[1.1] text-[#1B2A4A] sm:text-[48px]">
@@ -122,8 +122,8 @@ export function Vue360Page({
 
           <p className="text-[18px] font-bold leading-[1.3] text-[#1B2A4A]">
             {isPrescriptionFrame
-              ? `${frame.price} · avec les verres de vue : ${withLensesPrice}`
-              : `${frame.price} · Prix complet · prêtes à porter`}
+              ? `${frame.price} - avec les verres de vue : ${withLensesPrice}`
+              : `${frame.price} - Prix complet - prêtes à porter`}
           </p>
 
           <div className="mt-1 flex w-full flex-col gap-[12px]">

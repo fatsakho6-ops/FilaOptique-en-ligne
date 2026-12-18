@@ -256,7 +256,7 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
     }
 
     // =========================================================================
-    // ACTIONS PUBLIQUES CLIENT (Écriture seule — ne retourne aucune donnée d'autres clients)
+    // ACTIONS PUBLIQUES CLIENT (Écriture seule - ne retourne aucune donnée d'autres clients)
     // =========================================================================
     if (action === 'upload-rx-photo' && typeof body.dataUrl === 'string') {
       const match = body.dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/)
@@ -309,8 +309,8 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
       // Push Équipe (aucun numéro de téléphone, aucune donnée médicale)
       const pushPromises: Promise<unknown>[] = [
         sendWebPushToTeam({
-          title: 'Fila Optique · Équipe',
-          body: `Nouvelle commande ${orderId} · ${modelName} · ${amountLabel}`,
+          title: 'Fila Optique - Équipe',
+          body: `Nouvelle commande ${orderId} - ${modelName} - ${amountLabel}`,
           url: `/equipe?order=${encodeURIComponent(orderId)}`,
           tag: `order-${orderId}`,
         }),
@@ -319,7 +319,7 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
       if (Number.isFinite(paidAmount) && paidAmount > 0) {
         pushPromises.push(
           sendWebPushToTeam({
-            title: 'Fila Optique · Paiement',
+            title: 'Fila Optique - Paiement',
             body: `Avance reçue pour ${orderId}`,
             url: `/equipe?order=${encodeURIComponent(orderId)}`,
             tag: `advance-${orderId}`,
@@ -346,8 +346,8 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
       // Push Équipe : aucune donnée d'ordonnance ni téléphone dans la notification
       await Promise.allSettled([
         sendWebPushToTeam({
-          title: 'Fila Optique · Équipe',
-          body: `Nouvelle commande ${refId} · ${frameName} · Devis à préparer`,
+          title: 'Fila Optique - Équipe',
+          body: `Nouvelle commande ${refId} - ${frameName} - Devis à préparer`,
           url: `/equipe?rx=${encodeURIComponent(String(rxRec.id || refId))}`,
           tag: `rx-${refId}`,
         }),

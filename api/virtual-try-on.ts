@@ -230,12 +230,12 @@ async function callOpenRouterGeminiImage(params: {
         meta?.raw === undefined ? '' : typeof meta.raw === 'string' ? meta.raw : JSON.stringify(meta.raw)
       lastErr = [
         json?.error?.message || `Erreur OpenRouter (${resp.status}).`,
-        meta?.provider_name ? `fournisseur: ${meta.provider_name}` : '',
-        rawDetail ? `détail: ${rawDetail.slice(0, 400)}` : '',
+        meta?.provider_name ? `fournisseur: ${meta.provider_name}`: '',
+        rawDetail ? `détail: ${rawDetail.slice(0, 400)}`: '',
       ]
         .filter(Boolean)
-        .join(' · ')
-      console.error(`[virtual-try-on] ${model} → ${resp.status} ${lastErr}`)
+        .join(' - ')
+      console.error(`[virtual-try-on] ${model} ${resp.status} ${lastErr}`)
       allErrors.push(`[${i + 1}] ${model} (${resp.status}): ${lastErr}`)
       if (resp.status === 401 || resp.status === 402 || resp.status === 403) {
         throw new Error(lastErr)
@@ -249,12 +249,12 @@ async function callOpenRouterGeminiImage(params: {
     const msg = json?.choices?.[0]?.message
     const fromImages = msg?.images?.[0]?.image_url?.url
     if (fromImages && fromImages.startsWith('data:image/')) {
-      return { imageDataUrl: fromImages, modelUsed: `${model} (openrouter)` }
+      return { imageDataUrl: fromImages, modelUsed: `${model} (openrouter)`}
     }
     if (Array.isArray(msg?.content)) {
       const part = msg.content.find((c) => c.image_url?.url?.startsWith('data:image/'))
       if (part?.image_url?.url) {
-        return { imageDataUrl: part.image_url.url, modelUsed: `${model} (openrouter)` }
+        return { imageDataUrl: part.image_url.url, modelUsed: `${model} (openrouter)`}
       }
     }
     lastErr = `Le modèle ${model} n’a retourné aucune image.`
@@ -280,7 +280,7 @@ export default async function handler(req: VercelReq, res: ServerResponse) {
     if (!apiKey) {
       sendJson(res, 400, {
         error:
-          'Clé API absente sur Vercel. Ajoutez OPENROUTER_API_KEY (ou GEMINI_API_KEY) dans Project Settings → Environment Variables sur Vercel puis redéployez.',
+          'Clé API absente sur Vercel. Ajoutez OPENROUTER_API_KEY (ou GEMINI_API_KEY) dans Project Settings Environment Variables sur Vercel puis redéployez.',
         code: 'MISSING_API_KEY',
       })
       return

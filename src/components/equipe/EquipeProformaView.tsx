@@ -253,19 +253,19 @@ export function EquipeProformaView({
 
   const whatsappInvoiceHref = `${waTargetBase}?text=${encodeURIComponent(
     [
-      `FILA OPTIQUE · ${isDefinitiveMode ? 'Facture définitive' : 'Facture Proforma'} N° ${draft.proformaNumber}`,
-      `${draft.dateLabel} · ${draft.boutiqueAddress}`,
+      `FILA OPTIQUE - ${isDefinitiveMode ? 'Facture définitive' : 'Facture Proforma'} N° ${draft.proformaNumber}`,
+      `${draft.dateLabel} - ${draft.boutiqueAddress}`,
       `${isProgressive ? 'Commande de correcteur Progressif' : 'Commande de correcteur Simple'}`,
       `Client : ${draft.firstName} ${draft.lastName}`,
-      `OD : Sph ${draft.odSphere} | Cyl ${draft.odCylinder} (Axe ${draft.odAxis}) — ${formatProformaAmount(draft.odPrice)}`,
-      `OG : Sph ${draft.ogSphere} | Cyl ${draft.ogCylinder} (Axe ${draft.ogAxis}) — ${formatProformaAmount(draft.ogPrice)}`,
+      `OD : Sph ${draft.odSphere} | Cyl ${draft.odCylinder} (Axe ${draft.odAxis}) - ${formatProformaAmount(draft.odPrice)}`,
+      `OG : Sph ${draft.ogSphere} | Cyl ${draft.ogCylinder} (Axe ${draft.ogAxis}) - ${formatProformaAmount(draft.ogPrice)}`,
       ...(isProgressive
-        ? [`Addition : ${draft.additionValue || '+1,50'} — ${formatProformaAmount(draft.additionPrice)}`]
+        ? [`Addition : ${draft.additionValue || '+1,50'} - ${formatProformaAmount(draft.additionPrice)}`]
         : []),
-      `Monture + Montage${draft.frameName ? ` (${draft.frameName})` : ''} : ${formatProformaAmount(draft.montureMontagePrice)}`,
+      `Monture + Montage${draft.frameName ? `(${draft.frameName})`: ''} : ${formatProformaAmount(draft.montureMontagePrice)}`,
       `Total général : ${formatProformaAmount(total)}`,
-      `DIP : ${draft.dip} · Teinte : ${draft.teinte}${draft.lentille ? ` · Lentille : ${draft.lentille}` : ''} · Verre : ${draft.verre}`,
-      `Date de livraison : ${draft.dateLivraison} · Le Gérant : ${draft.gerantName}`,
+      `DIP : ${draft.dip} - Teinte : ${draft.teinte}${draft.lentille ? `- Lentille : ${draft.lentille}`: ''} - Verre : ${draft.verre}`,
+      `Date de livraison : ${draft.dateLivraison} - Le Gérant : ${draft.gerantName}`,
     ].join('\n'),
   )}`
 
@@ -300,7 +300,7 @@ export function EquipeProformaView({
             className="inline-flex h-[40px] cursor-pointer items-center gap-[6px] rounded-full border border-[#d1d4db] bg-white px-[16px] font-sans text-[13px] font-semibold text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#faf8f4]"
           >
             Voir la facture côté client
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true"></span>
           </button>
 
           <button
@@ -359,7 +359,7 @@ export function EquipeProformaView({
                 }`}
               >
                 <span>
-                  {rx.clientName} · {rx.orderId}
+                  {rx.clientName} - {rx.orderId}
                 </span>
               </button>
             )
@@ -396,7 +396,7 @@ export function EquipeProformaView({
                     !isProgressive ? 'text-white/80' : 'text-[#475569]'
                   }`}
                 >
-                  Unifocal · OD / OG + Monture
+                  Unifocal - OD / OG + Monture
                 </span>
               </button>
 
@@ -427,7 +427,7 @@ export function EquipeProformaView({
             <div className="rounded-[12px] border border-[#e6e8ec] bg-[#f8f9fa] p-[12px]">
               <div className="mb-[8px] flex items-center justify-between gap-2">
                 <p className="font-sans text-[12.5px] font-bold text-[#1b2a4a]">
-                  Ordonnance reçue · {activeRx.clientName} ({activeRx.frameName})
+                  Ordonnance reçue - {activeRx.clientName} ({activeRx.frameName})
                 </p>
                 <button
                   type="button"
@@ -806,8 +806,7 @@ export function EquipeProformaView({
                 onClick={onPreviewClientProforma}
                 className="cursor-pointer underline underline-offset-2"
               >
-                Ouvrir la vue client ↗
-              </button>
+                Ouvrir la vue client </button>
             </div>
           )}
 
@@ -849,8 +848,7 @@ export function EquipeProformaView({
                 onClick={() => onConvertToDefinitive(draft)}
                 className="flex h-[42px] w-full cursor-pointer items-center justify-center rounded-[12px] border border-[#c5a059] bg-[#fbf7ee] px-[16px] font-sans text-[13.5px] font-bold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
               >
-                Passer cette proforma en Facture définitive →
-              </button>
+                Passer cette proforma en Facture définitive </button>
             )}
           </div>
         </form>
@@ -859,7 +857,7 @@ export function EquipeProformaView({
         <div className="space-y-[14px]">
           <div className="fila-no-print flex flex-wrap items-center justify-between gap-2">
             <p className="font-sans text-[13px] font-bold text-[#1b2a4a]">
-              Aperçu exact ({isDefinitiveMode ? 'Facture définitive' : 'Facture Proforma'} ·{' '}
+              Aperçu exact ({isDefinitiveMode ? 'Facture définitive' : 'Facture Proforma'} -{' '}
               {isProgressive ? 'Progressif' : 'Simple'})
             </p>
             <span className="rounded-full bg-[#e1e8e4] px-[10px] py-[3px] font-sans text-[11.5px] font-semibold text-[#1b2a4a]">
@@ -880,7 +878,7 @@ export function EquipeProformaView({
               : `Factures proforma enregistrées (${categoryInvoices.length})`}
           </h2>
           <span className="font-sans text-[12.5px] text-[#475569]">
-            Classement séparé · Simple &amp; Progressif
+            Classement séparé - Simple &amp; Progressif
           </span>
         </div>
 
@@ -898,7 +896,7 @@ export function EquipeProformaView({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-[8px]">
                     <p className="font-sans text-[14px] font-bold text-[#1b2a4a]">
-                      N° {item.proformaNumber} · {item.firstName} {item.lastName}
+                      N° {item.proformaNumber} - {item.firstName} {item.lastName}
                     </p>
                     <span
                       className={`rounded-full px-[8px] py-[2px] font-sans text-[11px] font-bold ${
@@ -911,9 +909,9 @@ export function EquipeProformaView({
                     </span>
                   </div>
                   <p className="mt-[2px] font-sans text-[12.5px] text-[#475569]">
-                    {item.dateLabel} · Total :{' '}
+                    {item.dateLabel} - Total :{' '}
                     <strong>{formatProformaAmount(getProformaTotal(item))}</strong>
-                    {item.sentAtLabel ? ` · ${item.sentAtLabel}` : ''}
+                    {item.sentAtLabel ? `- ${item.sentAtLabel}`: ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-[8px]">
@@ -933,8 +931,7 @@ export function EquipeProformaView({
                       type="button"
                       onClick={() => onConvertToDefinitive(item)}
                       className="cursor-pointer rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[12px] py-[6px] font-sans text-[12px] font-bold text-[#7a5c1e] transition-colors hover:bg-[#f3ecde]"
-                    >
-                      → Définitive
+                    >Passer en définitive
                     </button>
                   )}
                 </div>

@@ -91,7 +91,7 @@ export function EquipeCommandesListView({
             className="inline-flex h-[40px] cursor-pointer items-center gap-[6px] rounded-full border border-[#d1d4db] bg-white px-[16px] font-sans text-[13px] font-medium text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#faf8f4]"
           >
             Voir le suivi client
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true"></span>
           </button>
 
           <button
@@ -116,7 +116,7 @@ export function EquipeCommandesListView({
               <IconBell size={16} />
             </span>
             <p className="font-sans text-[13.5px] font-medium leading-[1.45] text-white">
-              Nouvelle commande {highlightOrder.id} · {highlightOrder.clientName} ·{' '}
+              Nouvelle commande {highlightOrder.id} - {highlightOrder.clientName} -{' '}
               {highlightOrder.paidAmount > 0
                 ? `avance de ${formatFcfa(
                     highlightOrder.reception === 'Livraison' && highlightOrder.paidAmount === 27000
@@ -224,7 +224,7 @@ export function EquipeCommandesListView({
         })}
       </div>
 
-      {/* Orders Table — Vue cartes sur mobile & tablette (zéro débordement), tableau sur grand écran */}
+      {/* Orders Table - Vue cartes sur mobile & tablette (zéro débordement), tableau sur grand écran */}
       <div className="space-y-[12px] xl:hidden">
         {filteredOrders.length === 0 ? (
           <div className="rounded-[14px] border border-[#e6e8ec] bg-white px-[20px] py-[36px] text-center font-sans text-[14px] text-[#49556e]">
@@ -366,7 +366,7 @@ export function EquipeCommandesListView({
                         </span>
                       )}
                       {order.prescriptionStatus === 'Sans ordonnance' && (
-                        <span className="text-[13px] text-[#7a8396]">—</span>
+                        <span className="text-[13px] text-[#7a8396]">-</span>
                       )}
                     </td>
                     <td className="px-[12px] py-[14px] whitespace-nowrap">{order.reception}</td>
@@ -498,8 +498,7 @@ export function EquipeCommandeDetailView({
         type="button"
         onClick={onBack}
         className="inline-flex cursor-pointer items-center gap-[6px] font-sans text-[13.5px] font-semibold text-[#8e6e30] underline underline-offset-4 hover:text-[#1b2a4a]"
-      >
-        ← Retour aux commandes
+      > Retour aux commandes
       </button>
 
       {/* Header */}
@@ -509,7 +508,7 @@ export function EquipeCommandeDetailView({
             Commande {order.id}
           </h1>
           <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">
-            {order.clientName} · {order.createdAtLabel} ·{' '}
+            {order.clientName} - {order.createdAtLabel} -{' '}
             {isPickup ? 'retrait en boutique à Pikine' : `livraison à ${order.cityShort}`}
           </p>
         </div>

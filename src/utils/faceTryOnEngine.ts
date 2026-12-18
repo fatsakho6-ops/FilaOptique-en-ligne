@@ -519,7 +519,7 @@ export function evaluateFrameFit(
     status: 'ideal',
     shortBadge: 'Taille adaptée',
     headline: 'Taille idéale pour votre visage',
-    detail: `Votre visage (~${faceWidthMm} mm · ${faceCat}) s’accorde très bien avec cette monture de ${frameWidthMm} mm (${frame.optical.sizeLabel}). Le maintien sur le nez et aux tempes est équilibré.`,
+    detail: `Votre visage (~${faceWidthMm} mm - ${faceCat}) s’accorde très bien avec cette monture de ${frameWidthMm} mm (${frame.optical.sizeLabel}). Le maintien sur le nez et aux tempes est équilibré.`,
     faceWidthMm,
     frameWidthMm,
     diffMm,

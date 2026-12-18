@@ -180,11 +180,11 @@ export function CataloguePage({
   const brandSummary = state.brand ? normalizeBrandLabel(state.brand) : 'Toutes les marques'
   const availabilitySuffix =
     state.availability === 'in-stock'
-      ? ' · En stock'
+      ? ' - En stock'
       : state.availability === 'on-order'
-        ? ' · Sur commande'
+        ? ' - Sur commande'
         : ''
-  const searchSuffix = searchQuery.trim() ? ` · « ${searchQuery.trim()} »` : ''
+  const searchSuffix = searchQuery.trim() ? `- « ${searchQuery.trim()} »`: ''
 
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[18px] px-[16px] pt-[16px] pb-[108px] md:px-[40px] lg:gap-[24px] lg:py-[32px]">
@@ -407,13 +407,13 @@ export function CataloguePage({
               <strong className="font-semibold text-[#1b2a4a]">
                 {filteredAndSorted.length} {filteredAndSorted.length > 1 ? 'modèles' : 'modèle'}
               </strong>{' '}
-              · {categorySummary} · {brandSummary}
+              - {categorySummary} - {brandSummary}
               {availabilitySuffix}
               {searchSuffix}
             </p>
             {state.brand && (
               <span className="rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[10px] py-[3px] font-sans text-[12px] font-semibold text-[#7a5c1e]">
-                Trié du moins cher au plus cher (10 000 → 25 000 FCFA)
+                Trié du moins cher au plus cher (10 000 à 25 000 FCFA)
               </span>
             )}
           </div>

@@ -79,7 +79,7 @@ export function VerifierOrdonnancePage({
           Vérifier et <span className="italic text-[#8e6e30]">envoyer</span>
         </h1>
         <p className="inline-flex items-center rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[12px] py-[4px] font-sans text-[13px] font-semibold text-[#7a5c1e]">
-          Étape 3 sur 3 · Mon ordonnance
+          Étape 3 sur 3 - Mon ordonnance
         </p>
       </div>
 
@@ -99,7 +99,7 @@ export function VerifierOrdonnancePage({
 
             <div className="flex min-w-0 flex-1 flex-col items-start gap-[10px]">
               <span className="rounded-[999px] bg-[#e1e8e4] px-[12px] py-[6px] font-sans text-[13px] font-medium text-[#3d6b52]">
-                ✓ La photo est nette et lisible
+                La photo est nette et lisible
               </span>
               <p className="font-sans text-[16px] leading-[1.5] text-[#49556e]">
                 Toute l’ordonnance est visible, signée et lisible. L’opticien va la vérifier avant
@@ -219,7 +219,7 @@ export function VerifierOrdonnancePage({
             {
               code: '04',
               title: 'Préparation & remise',
-              desc: 'Le délai dépend de la commande · livraison 2 000 FCFA ou retrait gratuit à Pikine',
+              desc: 'Le délai dépend de la commande - livraison 2 000 FCFA ou retrait gratuit à Pikine',
               state: 'pending',
             },
           ].map((step) => (
@@ -279,7 +279,7 @@ export function OrdonnanceEnvoyeePage({
   const firstName = data.fullName.trim().split(/\s+/)[0] || 'Client'
   const hasProformaReady = Boolean(activeProforma)
   const opticianWhatsappUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(
-    `Bonjour Fila Optique, je viens d’envoyer mon ordonnance sur le site.\nNom : ${data.fullName || 'Client'}\nTéléphone : ${data.phone || '—'}\nMonture souhaitée : ${data.frame.name} (${formatFcfa(data.frame.priceNumeric)})\nRéférence : ${data.quoteNumber || 'En cours'}`,
+    `Bonjour Fila Optique, je viens d’envoyer mon ordonnance sur le site.\nNom : ${data.fullName || 'Client'}\nTéléphone : ${data.phone || '-'}\nMonture souhaitée : ${data.frame.name} (${formatFcfa(data.frame.priceNumeric)})\nRéférence : ${data.quoteNumber || 'En cours'}`,
   )}`
 
   return (
@@ -314,7 +314,7 @@ export function OrdonnanceEnvoyeePage({
           <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-3">
             {[
               { code: '01', title: 'Ordonnance reçue', subtitle: data.sentTimeLabel, status: 'Validé' },
-              { code: '02', title: 'Vérification opticien', subtitle: 'Magnone Biteye · Pikine', status: 'Validé' },
+              { code: '02', title: 'Vérification opticien', subtitle: 'Magnone Biteye - Pikine', status: 'Validé' },
               { code: '03', title: 'Devis prêt', subtitle: 'Envoyé par SMS & WhatsApp', status: 'En cours' },
             ].map((step) => (
               <div
@@ -353,7 +353,7 @@ export function OrdonnanceEnvoyeePage({
             <p className="font-sans text-[14.5px] font-semibold text-[#1b2a4a]">
               {hasProformaReady
                 ? `Votre ${activeProforma?.invoiceCategory === 'definitive' ? 'Facture définitive' : 'Facture proforma'} N° ${activeProforma?.proformaNumber} est prête !`
-                : 'En attente de validation par votre opticien…'}
+                : 'En attente de validation par votre opticien...'}
             </p>
             <p className="font-sans text-[13px] text-[#49556e]">
               {hasProformaReady
@@ -472,11 +472,11 @@ export function MonDevisPage({
             Mon devis n° {data.quoteNumber}
           </h1>
           <p className="font-sans text-[16px] text-[#49556e]">
-            Valable 7 jours · envoyé par l’opticien
+            Valable 7 jours - envoyé par l’opticien
           </p>
         </div>
         <span className="rounded-[999px] bg-[#e1e8e4] px-[14px] py-[6px] font-sans text-[13px] font-medium text-[#3d6b52]">
-          ● Ordonnance vérifiée
+          Ordonnance vérifiée
         </span>
       </div>
 
@@ -513,7 +513,7 @@ export function MonDevisPage({
                 Verres correcteurs photogray + antireflet
               </span>
               <span className="font-sans text-[13px] text-[#49556e]">
-                OD −2,25 · OG −1,75 · écart des pupilles 64 mm
+                OD −2,25 - OG −1,75 - écart des pupilles 64 mm
               </span>
             </div>
             <span className="shrink-0 font-sans text-[14px] font-semibold text-[#1b2a4a]">
@@ -545,7 +545,7 @@ export function MonDevisPage({
             onClick={onOpenProforma}
             className="cursor-pointer self-start font-sans text-[14px] font-semibold text-[#7a5c1e] underline underline-offset-2 transition-colors hover:text-[#1b2a4a]"
           >
-            Voir la facture proforma (ordonnance + prix) ›
+            Voir la facture proforma (ordonnance + prix)
           </button>
 
           <div className="flex flex-col gap-[6px] rounded-[12px] bg-[#f8f9fa] p-[20px]">
@@ -592,7 +592,7 @@ export function MonDevisPage({
             onClick={onAcceptQuote}
             className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[20px] font-sans text-[15px] font-bold text-white drop-shadow-[0px_4px_6px_rgba(27,42,74,0.18)] transition-colors hover:bg-[#24375f]"
           >
-            Accepter et payer l’avance · {formatFcfa(lensPrice)}
+            Accepter et payer l’avance - {formatFcfa(lensPrice)}
           </button>
 
           <button
@@ -631,7 +631,7 @@ export function FactureProformaPage({
 }: FactureProformaPageProps) {
   if (!proforma) {
     const waitingWa = `${WHATSAPP_URL}?text=${encodeURIComponent(
-      `Bonjour Fila Optique, j’attends ma facture proforma pour mon ordonnance (${data.fullName || 'Client'} · ${data.phone || '—'}).`,
+      `Bonjour Fila Optique, j’attends ma facture proforma pour mon ordonnance (${data.fullName || 'Client'} - ${data.phone || '-'}).`,
     )}`
     return (
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center gap-[24px] px-[20px] py-[40px] md:px-[40px]">
@@ -702,7 +702,7 @@ export function FactureProformaPage({
       <div className="fila-no-print flex w-full max-w-[820px] flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#cfe0d6] bg-[#e1e8e4] px-[18px] py-[12px] text-[#1b2a4a]">
         <div className="flex flex-col gap-[2px]">
           <p className="font-sans text-[13.5px] font-bold">
-            {docTitleLabel} officielle établie par {resolvedProforma.gerantName} ·{' '}
+            {docTitleLabel} officielle établie par {resolvedProforma.gerantName} -{' '}
             {correctionBadgeLabel}
           </p>
           <p className="font-sans text-[12.5px] opacity-85">
@@ -714,7 +714,7 @@ export function FactureProformaPage({
         </span>
       </div>
 
-      {/* Document officiel centré 820px — identique au modèle papier Fila Optique */}
+      {/* Document officiel centré 820px - identique au modèle papier Fila Optique */}
       <div className="w-full max-w-[820px]">
         <FactureProformaDocument proforma={resolvedProforma} />
       </div>

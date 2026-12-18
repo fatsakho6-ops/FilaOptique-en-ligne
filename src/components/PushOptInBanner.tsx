@@ -61,8 +61,10 @@ export function PushOptInBanner({
 
       {subscribed ? (
         <div className="inline-flex items-center gap-[8px] rounded-[10px] bg-[#e1e8e4] px-[14px] py-[10px] font-sans text-[13.5px] font-semibold text-[#1b2a4a]">
-          <span className="inline-flex size-[20px] items-center justify-center rounded-full bg-[#16a34a] text-[12px] text-white">
-            ✓
+          <span className="inline-flex size-[20px] items-center justify-center rounded-full bg-[#16a34a] text-white">
+            <svg className="size-[12px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
           </span>
           <span>Notifications activées pour la référence {orderRef}</span>
         </div>
@@ -82,7 +84,7 @@ export function PushOptInBanner({
               strokeLinejoin="round"
             />
           </svg>
-          <span>{loading ? 'Activation en cours…' : buttonLabel}</span>
+          <span>{loading ? 'Activation en cours...' : buttonLabel}</span>
         </button>
       )}
 

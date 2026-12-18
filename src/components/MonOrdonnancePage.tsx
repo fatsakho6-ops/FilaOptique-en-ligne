@@ -424,7 +424,7 @@ export function MonOrdonnancePage({
                         }`}
                       >
                         {docClarity?.isClear
-                          ? '✓ Document net et bien éclairé — Prêt à scanner'
+                          ? 'Document net et bien éclairé - Prêt à scanner'
                           : docClarity?.summary ?? 'Cadrez toute l’ordonnance bien à plat'}
                       </span>
                       {docClarity && (
@@ -437,8 +437,8 @@ export function MonOrdonnancePage({
                             }`}
                           >
                             {!docClarity.isTooDark && !docClarity.isOverexposed
-                              ? '✓ Lumière'
-                              : '• Lumière'}
+                              ? 'Lumière'
+                              : '- Lumière'}
                           </span>
                           <span
                             className={`rounded-full px-[10px] py-[2px] font-sans text-[11px] font-semibold ${
@@ -447,7 +447,7 @@ export function MonOrdonnancePage({
                                 : 'bg-[#fef3c7] text-[#92400e]'
                             }`}
                           >
-                            {!docClarity.isBlurry ? '✓ Texte net' : '• Stabilisez'}
+                            {!docClarity.isBlurry ? 'Texte net' : '- Stabilisez'}
                           </span>
                         </div>
                       )}
@@ -455,12 +455,12 @@ export function MonOrdonnancePage({
                   )}
 
                   <span className="pointer-events-none absolute bottom-[12px] left-1/2 -translate-x-1/2 rounded-[999px] bg-[#1b2a4a]/80 px-[14px] py-[5px] font-sans text-[11px] font-semibold text-white whitespace-nowrap">
-                    Posez l’ordonnance à plat · tous les chiffres doivent être visibles
+                    Posez l’ordonnance à plat - tous les chiffres doivent être visibles
                   </span>
 
                   {cameraStarting && (
                     <div className="absolute inset-0 flex items-center justify-center bg-[#1b2a4a]/60 font-sans text-[14px] font-semibold text-white">
-                      Ouverture du scanner d’ordonnance HD…
+                      Ouverture du scanner d’ordonnance HD...
                     </div>
                   )}
                 </div>
@@ -501,7 +501,7 @@ export function MonOrdonnancePage({
 
                 <div className="flex flex-wrap items-center justify-between gap-[10px]">
                   <p className="font-sans text-[13px] font-semibold text-[#1b2a4a]">
-                    ✓ Document prêt : {fileName}{' '}
+                    Document prêt : {fileName}{' '}
                     {fileSizeLabel && (
                       <span className="font-normal text-[#49556e]">({fileSizeLabel})</span>
                     )}
@@ -517,7 +517,7 @@ export function MonOrdonnancePage({
                             : 'border border-[#d1d4db] bg-white text-[#49556e]'
                         }`}
                       >
-                        {useEnhancedScan ? '✓ Mode Scan net' : 'Activer Scan net'}
+                        {useEnhancedScan ? 'Mode Scan net' : 'Activer Scan net'}
                       </button>
                     )}
                     <button

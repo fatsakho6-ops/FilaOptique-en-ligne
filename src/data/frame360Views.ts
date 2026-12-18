@@ -93,7 +93,7 @@ export function getFramePlancheUrl(frameId: string): string | null {
 
 /**
  * ALL 22 catalog models have their own dedicated transparent RGBA front cutout
- * in `public/assets/tryon/<id>.png` and `public/images/montures/<id>.png`.
+ * in `public/assets/tryon/<id>.png`and `public/images/montures/<id>.png`.
  */
 export function hasExactFrontTryOn(_frameId: string): boolean {
   return true
@@ -235,7 +235,7 @@ export function getFrameMeasurements360(frame: FrameProduct): FrameMeasurements3
           : 'Taille M (moyenne)'
     return {
       sizeHeading,
-      dimensionsLine: `${exact.lensW} – ${exact.bridge} – ${exact.temple} mm · verre, pont, branche (largeur totale ≈ ${exact.total} mm)`,
+      dimensionsLine: `${exact.lensW} - ${exact.bridge} - ${exact.temple} mm - verre, pont, branche (largeur totale environ ${exact.total} mm)`,
       totalWidthMm: exact.total,
       lensWidthMm: exact.lensW,
       lensHeightMm: exact.lensH,
@@ -258,7 +258,7 @@ export function getFrameMeasurements360(frame: FrameProduct): FrameMeasurements3
 
   return {
     sizeHeading,
-    dimensionsLine: `${lens} – ${bridge} – ${temple} mm · verre, pont, branche (largeur totale ≈ ${width} mm)`,
+    dimensionsLine: `${lens} - ${bridge} - ${temple} mm - verre, pont, branche (largeur totale environ ${width} mm)`,
     totalWidthMm: width,
     lensWidthMm: lens,
     lensHeightMm: 43,

@@ -640,7 +640,7 @@ export function drawRealPhotoGlasses(
     lighting,
   )
 
-  // LAYER 4: Real photorealistic frame PNG — RAZOR SHARP (zero blur) matched smoothly to room lighting
+  // LAYER 4: Real photorealistic frame PNG - RAZOR SHARP (zero blur) matched smoothly to room lighting
   const fw = Math.min(1000, Math.max(240, Math.round(targetWidth * 1.5)))
   const fh = Math.max(80, Math.round(targetHeight * (fw / Math.max(1, targetWidth))))
   frameWorkCanvas = getWorkCanvas(frameWorkCanvas, fw, fh)

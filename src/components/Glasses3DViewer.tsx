@@ -306,7 +306,7 @@ export function Glasses3DViewer({
 
         {!compact && (
           <p className="font-sans text-[12px] font-semibold text-[#49556e]">
-            Largeur {frame.optical.frameWidthMm} mm · Pont 18 mm · Branches 142 mm ·{' '}
+            Largeur {frame.optical.frameWidthMm} mm - Pont 18 mm - Branches 142 mm -{' '}
             {frame.optical.sizeLabel}
           </p>
         )}

@@ -53,7 +53,7 @@ import {
   type PublicShopSettings,
 } from './utils/shopSettings'
 
-// Découpage du bundle JS par route (React.lazy) — l'Espace équipe est 100 % séparé du site client
+// Découpage du bundle JS par route (React.lazy) - l'Espace équipe est 100 % séparé du site client
 const CataloguePage = lazy(() =>
   import('./components/CataloguePage').then((m) => ({ default: m.CataloguePage })),
 )
@@ -129,7 +129,7 @@ function RouteLoadingFallback() {
       aria-live="polite"
       className="flex min-h-[55vh] w-full items-center justify-center px-[20px] py-[48px] font-sans text-[14.5px] font-medium text-[#475569]"
     >
-      Chargement de la page…
+      Chargement de la page...
     </div>
   )
 }
@@ -270,7 +270,7 @@ function pageToPath(target: PageView): string {
   if (target.kind === 'produit-360') return `/produit/${encodeURIComponent(target.frameId)}/360`
   if (target.kind === 'essayage') return `/essayage/${encodeURIComponent(target.frameId)}`
   if (target.kind === 'ordonnance') {
-    return target.frameId ? `/ordonnance/${encodeURIComponent(target.frameId)}` : '/ordonnance'
+    return target.frameId ? `/ordonnance/${encodeURIComponent(target.frameId)}`: '/ordonnance'
   }
   if (target.kind === 'ordonnance-verifier') return '/ordonnance/verifier'
   if (target.kind === 'ordonnance-envoyee') return '/ordonnance/envoyee'
@@ -290,45 +290,45 @@ function pageToPath(target: PageView): string {
 function getDocumentTitleForPage(target: PageView): string {
   switch (target.kind) {
     case 'accueil':
-      return 'Fila Optique — Votre opticien à Pikine, Dakar'
+      return 'Fila Optique - Votre opticien à Pikine, Dakar'
     case 'catalogue-femme':
-      return 'Catalogue Femme · Fila Optique'
+      return 'Catalogue Femme - Fila Optique'
     case 'catalogue-homme':
-      return 'Catalogue Homme · Fila Optique'
+      return 'Catalogue Homme - Fila Optique'
     case 'produit': {
       const f = findFrameById(target.frameId)
-      return f ? `${f.name} (${f.price}) · Fila Optique` : 'Monture · Fila Optique'
+      return f ? `${f.name} (${f.price}) - Fila Optique`: 'Monture - Fila Optique'
     }
     case 'produit-360': {
       const f = findFrameById(target.frameId)
-      return f ? `Vue 360° ${f.name} · Fila Optique` : 'Vue 360° · Fila Optique'
+      return f ? `Vue 360° ${f.name} - Fila Optique`: 'Vue 360° - Fila Optique'
     }
     case 'essayage':
-      return 'Essayage virtuel avec votre photo · Fila Optique'
+      return 'Essayage virtuel avec votre photo - Fila Optique'
     case 'ordonnance':
     case 'ordonnance-verifier':
     case 'ordonnance-envoyee':
-      return 'Envoyer mon ordonnance · Fila Optique'
+      return 'Envoyer mon ordonnance - Fila Optique'
     case 'devis':
-      return 'Mon devis optique · Fila Optique'
+      return 'Mon devis optique - Fila Optique'
     case 'facture-proforma':
-      return 'Ma facture proforma · Fila Optique'
+      return 'Ma facture proforma - Fila Optique'
     case 'guide-verres':
-      return 'Guide des verres · Fila Optique'
+      return 'Guide des verres - Fila Optique'
     case 'rappel':
-      return 'Être rappelé par un opticien · Fila Optique'
+      return 'Être rappelé par un opticien - Fila Optique'
     case 'panier':
-      return 'Mon panier · Fila Optique'
+      return 'Mon panier - Fila Optique'
     case 'commande':
-      return 'Finaliser ma commande · Fila Optique'
+      return 'Finaliser ma commande - Fila Optique'
     case 'confirmation':
-      return 'Commande confirmée · Fila Optique'
+      return 'Commande confirmée - Fila Optique'
     case 'suivi':
-      return 'Suivi de commande · Fila Optique'
+      return 'Suivi de commande - Fila Optique'
     case 'equipe':
-      return 'Espace équipe · Fila Optique'
+      return 'Espace équipe - Fila Optique'
     case 'not-found':
-      return 'Page introuvable (404) · Fila Optique'
+      return 'Page introuvable (404) - Fila Optique'
   }
 }
 
@@ -733,24 +733,24 @@ export default function App() {
                   <span className="font-serif text-[15px] italic text-[#e3c683]">
                     Voir clair, voir beau
                   </span>
-                  <span className="text-white/85">— votre regard mérite une monture qui vous ressemble</span>
+                  <span className="text-white/85">- votre regard mérite une monture qui vous ressemble</span>
                 </span>
-                <span aria-hidden="true" className="text-[#c5a059]">•</span>
+                <span aria-hidden="true" className="text-[#c5a059]">- </span>
                 <span className="whitespace-nowrap text-white/90">
-                  Lunettes de vue, soleil &amp; photogray · Livraison Dakar :{' '}
+                  Lunettes de vue, soleil &amp; photogray - Livraison Dakar :{' '}
                   {shopSettings.salesRules.delayText}
                 </span>
-                <span aria-hidden="true" className="text-[#c5a059]">•</span>
+                <span aria-hidden="true" className="text-[#c5a059]">- </span>
                 <span className="whitespace-nowrap text-white/90">
-                  Retrait &amp; réglage offerts · {shopSettings.shopInfo.address} · Wave &amp; Orange Money
+                  Retrait &amp; réglage offerts - {shopSettings.shopInfo.address} - Wave &amp; Orange Money
                 </span>
-                <span aria-hidden="true" className="text-[#c5a059]">•</span>
+                <span aria-hidden="true" className="text-[#c5a059]">- </span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* En-tête Mobile (exact Figma 44:696 — Barre du haut 58px) */}
+        {/* En-tête Mobile (exact Figma 44:696 - Barre du haut 58px) */}
         <MobileHeaderBar
           isHome={page.kind === 'accueil'}
           pageTitle={mobilePageTitle}
@@ -802,7 +802,7 @@ export default function App() {
           </div>
         )}
 
-        {/* Navigation desktop (80px) — Style Jumia + Bascule Mode Clair / Sombre */}
+        {/* Navigation desktop (80px) - Style Jumia + Bascule Mode Clair / Sombre */}
         <div className="hidden w-full bg-white lg:block">
           <nav
             aria-label="Navigation principale"
@@ -882,7 +882,7 @@ export default function App() {
                     navigateTo({ kind: 'catalogue-femme' })
                   }
                 }}
-                placeholder="Rechercher une monture…"
+                placeholder="Rechercher une monture..."
                 aria-label="Rechercher une monture"
                 className="w-full !border-0 !bg-transparent font-sans text-[13px] font-normal leading-[1.4] text-[#1b2a4a] placeholder:text-[#475569] focus:outline-none"
               />
@@ -1235,7 +1235,7 @@ export default function App() {
         />
       ) : (
         <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[20px] px-[16px] pt-[14px] pb-[112px] md:px-[40px] lg:gap-[24px] lg:py-[32px]">
-          {/* Présentation de Fila Optique (Hero — Mobile 44:696 + Desktop) */}
+          {/* Présentation de Fila Optique (Hero - Mobile 44:696 + Desktop) */}
           <section
             aria-label="Présentation de Fila Optique"
             className="relative grid w-full grid-cols-1 overflow-hidden rounded-[20px] bg-[#1b2a4a] lg:grid-cols-2 lg:rounded-[12px]"
@@ -1294,7 +1294,7 @@ export default function App() {
               </div>
 
               <p className="pt-[2px] font-sans text-[12.5px] text-white/80 lg:hidden">
-                Paiement Wave et Orange Money · livraison directe
+                Paiement Wave et Orange Money - livraison directe
               </p>
             </div>
 
@@ -1436,7 +1436,7 @@ export default function App() {
                   onClick={() => setSearchQuery('')}
                   className="cursor-pointer rounded-[999px] bg-[#e1e8e4] px-[14px] py-[6px] font-sans text-[13px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#d1d4db]"
                 >
-                  Recherche : « {searchQuery.trim()} » · Effacer ×
+                  Recherche : « {searchQuery.trim()} » - Effacer ×
                 </button>
               )}
             </div>
@@ -1492,7 +1492,7 @@ export default function App() {
                     className="inline-flex shrink-0 cursor-pointer items-center gap-[4px] rounded-full bg-white/12 px-[12px] py-[5px] font-sans text-[12.5px] font-semibold text-white transition-colors hover:bg-[#c5a059] hover:text-[#1b2a4a]"
                   >
                     <span>Voir plus</span>
-                    <span aria-hidden="true">›</span>
+                    <span aria-hidden="true">&gt;</span>
                   </button>
                 </div>
 
@@ -1624,7 +1624,7 @@ export default function App() {
             >
               <p className="mb-0">Notre boutique à Pikine</p>
               <p className="mb-0">
-                {shopSettings.shopInfo.address} · {shopSettings.shopInfo.hours}
+                {shopSettings.shopInfo.address} - {shopSettings.shopInfo.hours}
               </p>
             </button>
           </section>
@@ -1702,8 +1702,10 @@ export default function App() {
           aria-live="polite"
           className="fixed right-[16px] bottom-[84px] z-50 flex items-center gap-[10px] rounded-[12px] border border-[#c5a059]/60 bg-[#1b2a4a] px-[16px] py-[11px] font-sans text-[13.5px] font-semibold text-white shadow-[0_12px_28px_rgba(15,23,42,0.3)] lg:bottom-[24px]"
         >
-          <span className="flex size-[20px] items-center justify-center rounded-full bg-[#c5a059] text-[12px] font-bold text-[#1b2a4a]">
-            ✓
+          <span className="flex size-[20px] items-center justify-center rounded-full bg-[#c5a059] text-[#1b2a4a]">
+            <svg className="size-[12px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
           </span>
           <span>{quickAddToast}</span>
           <button

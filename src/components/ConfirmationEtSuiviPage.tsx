@@ -52,7 +52,7 @@ export function ConfirmationEtSuiviPage({
           code: '02',
           shortLabel: 'Atelier',
           title: hasPrescriptionFrame ? 'Montage des verres' : 'Contrôle & mise en étui',
-          subtitle: hasPrescriptionFrame ? 'Atelier optique · Le délai dépend de la commande' : 'Étui rigide & microfibre',
+          subtitle: hasPrescriptionFrame ? 'Atelier optique - Le délai dépend de la commande' : 'Étui rigide & microfibre',
           opticianNote: hasPrescriptionFrame
             ? 'Magnone contrôle le centrage de vos verres correcteurs et ajuste l’équilibre des branches avant l’emballage.'
             : 'Magnone vérifie les charnières, nettoie les verres et prépare votre étui rigide Fila Optique avec sa chiffonnette.',
@@ -91,7 +91,7 @@ export function ConfirmationEtSuiviPage({
           code: '02',
           shortLabel: 'Atelier',
           title: hasPrescriptionFrame ? 'Montage des verres' : 'Préparation au comptoir',
-          subtitle: hasPrescriptionFrame ? 'Atelier optique · Le délai dépend de la commande' : 'Le délai dépend de la commande',
+          subtitle: hasPrescriptionFrame ? 'Atelier optique - Le délai dépend de la commande' : 'Le délai dépend de la commande',
           opticianNote: hasPrescriptionFrame
             ? 'Magnone prépare vos verres selon votre correction et vérifie la tenue de la monture avant votre venue.'
             : 'Magnone prépare votre étui rigide, vérifie les branches et met votre paire de côté à votre nom.',
@@ -124,12 +124,12 @@ export function ConfirmationEtSuiviPage({
     .join(', ')
 
   const whatsappFollowHref = `${WHATSAPP_URL}?text=${encodeURIComponent(
-    `Bonjour Fila Optique, je souhaite suivre mon bon ${order.orderNumber} : ${itemsSummaryForWa} (${order.fullName} · ${order.phone}).`,
+    `Bonjour Fila Optique, je souhaite suivre mon bon ${order.orderNumber} : ${itemsSummaryForWa} (${order.fullName} - ${order.phone}).`,
   )}`
 
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[24px] px-[16px] pt-[16px] pb-[112px] md:px-[24px] lg:gap-[28px] lg:px-[40px] lg:py-[32px]">
-      {/* En-tête éditorial « Bon de commande optique » — signature unique Fila Optique */}
+      {/* En-tête éditorial « Bon de commande optique » - signature unique Fila Optique */}
       <section className="relative overflow-hidden rounded-[18px] border border-[#dfcfa8] bg-[#faf8f3] p-[22px] sm:p-[28px] lg:p-[32px]">
         <div className="flex flex-col justify-between gap-[18px] md:flex-row md:items-end">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-[10px]">
@@ -142,8 +142,8 @@ export function ConfirmationEtSuiviPage({
               />
               <span className="font-sans text-[12px] font-semibold tracking-[0.02em] text-[#8e6e30]">
                 {mode === 'confirmation'
-                  ? 'Bon confirmé · Boutique de Pikine'
-                  : `Suivi atelier · Étape ${currentStepData.code} sur 04`}
+                  ? 'Bon confirmé - Boutique de Pikine'
+                  : `Suivi atelier - Étape ${currentStepData.code} sur 04`}
               </span>
             </div>
 
@@ -165,7 +165,7 @@ export function ConfirmationEtSuiviPage({
                 />
                 <a
                   href={`${WHATSAPP_URL}?text=${encodeURIComponent(
-                    `Bonjour Fila Optique, je viens de passer une commande sur le site.\nBon n° : ${order.orderNumber}\nClient : ${order.fullName || 'Client'}\nTéléphone : ${order.phone || '—'}\nMode : ${isDelivery ? `Livraison (${order.address})` : 'Retrait à la boutique de Pikine'}\nMontant total : ${formatFcfa(order.total)}`,
+                    `Bonjour Fila Optique, je viens de passer une commande sur le site.\nBon n° : ${order.orderNumber}\nClient : ${order.fullName || 'Client'}\nTéléphone : ${order.phone || '-'}\nMode : ${isDelivery ? `Livraison (${order.address})`: 'Retrait à la boutique de Pikine'}\nMontant total : ${formatFcfa(order.total)}`,
                   )}`}
                   target="_blank"
                   rel="noreferrer"
@@ -180,8 +180,8 @@ export function ConfirmationEtSuiviPage({
                   {currentStepData.title}
                 </h1>
                 <p className="max-w-[640px] font-sans text-[15px] leading-[1.55] text-[#49556e]">
-                  Bon n° <strong className="text-[#1b2a4a]">{order.orderNumber}</strong> ·{' '}
-                  {order.fullName} · {isDelivery ? 'Livraison à Dakar' : 'Retrait à Pikine'}
+                  Bon n° <strong className="text-[#1b2a4a]">{order.orderNumber}</strong> -{' '}
+                  {order.fullName} - {isDelivery ? 'Livraison à Dakar' : 'Retrait à Pikine'}
                 </p>
               </>
             )}
@@ -217,7 +217,7 @@ export function ConfirmationEtSuiviPage({
             </span>
           </div>
 
-          {/* Frise horizontale personnalisée 01 — 02 — 03 — 04 (remplace la liste verticale générique) */}
+          {/* Frise horizontale personnalisée 01 - 02 - 03 - 04 (remplace la liste verticale générique) */}
           <div className="rounded-[14px] bg-[#f8f9fa] px-[14px] py-[18px] sm:px-[22px]">
             <div className="relative">
               {/* Rail de fond */}
@@ -228,7 +228,7 @@ export function ConfirmationEtSuiviPage({
               {/* Rail doré d'avancement */}
               <div
                 aria-hidden="true"
-                style={{ width: `${progressPercent * 0.76}%` }}
+                style={{ width: `${progressPercent * 0.76}%`}}
                 className="absolute top-[17px] left-[12%] h-[3px] rounded-full bg-[#c5a059] transition-all duration-300"
               />
 
@@ -291,7 +291,7 @@ export function ConfirmationEtSuiviPage({
                   Magnone Biteye
                 </span>
                 <span className="font-sans text-[12px] text-[#49556e]">
-                  · Opticien à Pikine
+                  - Opticien à Pikine
                 </span>
               </div>
               <p className="font-sans text-[14px] leading-[1.55] text-[#1b2a4a]">
@@ -371,7 +371,7 @@ export function ConfirmationEtSuiviPage({
           <div className="flex w-full items-center justify-between border-b border-dashed border-[#d8ccb0] pb-[14px]">
             <div>
               <p className="font-sans text-[11.5px] font-semibold tracking-[0.05em] text-[#8e6e30] uppercase">
-                Fila Optique · Pikine
+                Fila Optique - Pikine
               </p>
               <h2 className="font-serif text-[24px] font-bold leading-[1.2] text-[#1b2a4a]">
                 Votre bon récapitulatif
@@ -429,7 +429,7 @@ export function ConfirmationEtSuiviPage({
             <div className="flex w-full items-baseline justify-between gap-[12px]">
               <span className="font-sans text-[13px] text-[#49556e]">Destinataire</span>
               <span className="text-right font-sans text-[13.5px] font-semibold text-[#1b2a4a]">
-                {order.fullName} · {order.phone}
+                {order.fullName} - {order.phone}
               </span>
             </div>
 

@@ -83,13 +83,13 @@ export function FactureProformaDocument({
         <p>
           <span className="font-bold underline underline-offset-4">Nom:</span>{' '}
           <span className="ml-[10px] font-bold uppercase tracking-[0.02em]">
-            {proforma.lastName || '—'}
+            {proforma.lastName || '-'}
           </span>
         </p>
         <p>
           <span className="font-bold underline underline-offset-4">Prénom :</span>{' '}
           <span className="ml-[6px] font-bold uppercase tracking-[0.02em]">
-            {proforma.firstName || '—'}
+            {proforma.firstName || '-'}
           </span>
         </p>
       </div>
@@ -135,13 +135,13 @@ export function FactureProformaDocument({
             <tr>
               <td className="border border-[#374151] px-[10px] py-[7px]">Œil droit</td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
-                {proforma.odSphere || '—'}
+                {proforma.odSphere || '-'}
               </td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
-                {proforma.odCylinder || '—'}
+                {proforma.odCylinder || '-'}
               </td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
-                {proforma.odAxis || '—'}
+                {proforma.odAxis || '-'}
               </td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
                 {formatProformaAmount(proforma.odPrice)}
@@ -150,13 +150,13 @@ export function FactureProformaDocument({
             <tr>
               <td className="border border-[#374151] px-[10px] py-[7px]">Œil gauche</td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
-                {proforma.ogSphere || '—'}
+                {proforma.ogSphere || '-'}
               </td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
-                {proforma.ogCylinder || '—'}
+                {proforma.ogCylinder || '-'}
               </td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
-                {proforma.ogAxis || '—'}
+                {proforma.ogAxis || '-'}
               </td>
               <td className="border border-[#374151] px-[10px] py-[7px]">
                 {formatProformaAmount(proforma.ogPrice)}
@@ -242,7 +242,7 @@ export function FactureProformaDocument({
         </p>
         <img
           src="/assets/cachet-fila-optique.png"
-          alt="Cachet officiel et signature — Fila Optique Magnone Biteye"
+          alt="Cachet officiel et signature - Fila Optique Magnone Biteye"
           className="pointer-events-none mr-[4px] h-auto w-[190px] object-contain opacity-95 select-none sm:w-[215px]"
           style={{ mixBlendMode: 'multiply' }}
         />

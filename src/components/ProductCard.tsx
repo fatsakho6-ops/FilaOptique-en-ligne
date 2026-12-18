@@ -109,8 +109,7 @@ export function ProductCard({
 
         <div className="pointer-events-none absolute bottom-[10px] left-[10px] flex items-center rounded-[999px] bg-white px-[10px] py-[6px] opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100">
           <span className="font-sans text-[13px] font-normal leading-[1.4] text-[#1b2a4a] whitespace-nowrap">
-            Voir la monture →
-          </span>
+            Voir la monture </span>
         </div>
       </div>
 

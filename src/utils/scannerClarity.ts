@@ -72,14 +72,14 @@ export function analyzeRegionClarity(
         ? 'Document net et bien éclairé'
         : 'Image claire et nette'
     if (isTooDark) {
-      summary = 'Éclairage trop faible · rapprochez-vous d’une source lumineuse'
+      summary = 'Éclairage trop faible - rapprochez-vous d’une source lumineuse'
     } else if (isOverexposed) {
-      summary = 'Trop de contre-jour · évitez la lumière directe derrière vous'
+      summary = 'Trop de contre-jour - évitez la lumière directe derrière vous'
     } else if (isBlurry) {
       summary =
         mode === 'document'
-          ? 'Image floue · stabilisez la caméra et faites la mise au point'
-          : 'Image légèrement floue · restez immobile une seconde'
+          ? 'Image floue - stabilisez la caméra et faites la mise au point'
+          : 'Image légèrement floue - restez immobile une seconde'
     }
 
     return {

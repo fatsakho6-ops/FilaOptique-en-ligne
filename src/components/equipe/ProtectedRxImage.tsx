@@ -52,7 +52,7 @@ export function ProtectedRxImage({ src, alt, className, onClick }: ProtectedRxIm
   if (loading) {
     return (
       <div className="flex h-[180px] w-full items-center justify-center rounded-[10px] bg-[#f8f9fa] font-sans text-[13px] text-[#49556e]">
-        Déchiffrement sécurisé de l’ordonnance…
+        Déchiffrement sécurisé de l’ordonnance...
       </div>
     )
   }

@@ -30,17 +30,17 @@ export function GuideDesVerresPage({
     {
       id: 'correcteurs',
       title: 'Verres correcteurs',
-      subtitle: 'Avec ordonnance · antireflet ou photogray · 25 000 FCFA',
+      subtitle: 'Avec ordonnance - antireflet ou photogray - 25 000 FCFA',
     },
     {
       id: 'blue-cut',
       title: 'Blue cut',
-      subtitle: 'Téléphone et ordinateur, moins de fatigue · 25 000 FCFA',
+      subtitle: 'Téléphone et ordinateur, moins de fatigue - 25 000 FCFA',
     },
     {
       id: 'photogray',
       title: 'Photogray',
-      subtitle: 'Prêtes à porter, sans ordonnance · voir le catalogue',
+      subtitle: 'Prêtes à porter, sans ordonnance - voir le catalogue',
     },
   ]
 
@@ -58,7 +58,7 @@ export function GuideDesVerresPage({
 
       <div className="flex flex-col gap-[4px]">
         <p className="inline-flex w-fit items-center rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[12px] py-[4px] font-sans text-[13px] font-semibold text-[#7a5c1e]">
-          Étape 2 sur 3 · Type de verre
+          Étape 2 sur 3 - Type de verre
         </p>
         <h1 className="font-serif text-[38px] font-bold leading-[1.1] text-[#1b2a4a] sm:text-[48px]">
           Quel verre vous <span className="italic text-[#7a5c1e]">convient</span> ?
@@ -232,8 +232,10 @@ export function EtreRappelePage({
         </nav>
 
         <section className="flex w-full max-w-[640px] flex-col items-center gap-[16px] rounded-[12px] bg-white p-[32px] text-center sm:p-[48px]">
-          <div className="flex size-[72px] items-center justify-center rounded-full bg-[#e1e8e4] font-serif text-[32px] font-bold text-[#6b8e78]">
-            ✓
+          <div className="flex size-[72px] items-center justify-center rounded-full bg-[#e1e8e4] text-[#3d6b52]">
+            <svg className="size-[34px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
           </div>
           <h1 className="font-serif text-[40px] font-bold leading-[1.1] text-[#1b2a4a] sm:text-[48px]">
             C’est noté, {firstName.trim()} !
@@ -386,7 +388,7 @@ export function EtreRappelePage({
           </h2>
           <p className="font-sans text-[16px] text-[#1b2a4a]">Pikine, en face Saf Bar</p>
           <p className="font-sans text-[14px] font-semibold text-[#1b2a4a]">
-            77 243 58 22 · 77 920 97 97
+            77 243 58 22 - 77 920 97 97
           </p>
           <p className="font-sans text-[13px] text-[#49556e]">Ouvert de 9 h à 20 h</p>
         </aside>

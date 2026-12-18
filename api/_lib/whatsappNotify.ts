@@ -45,7 +45,7 @@ export async function sendOpticianWhatsApp(message: string): Promise<WhatsAppNot
       if (resp.ok) {
         return { sent: true, provider: 'callmebot' }
       }
-      return { sent: false, provider: 'callmebot', error: `HTTP ${resp.status}` }
+      return { sent: false, provider: 'callmebot', error: `HTTP ${resp.status}`}
     } catch (err) {
       return {
         sent: false,
@@ -78,7 +78,7 @@ export async function sendOpticianWhatsApp(message: string): Promise<WhatsAppNot
       if (resp.ok) {
         return { sent: true, provider: 'meta-cloud' }
       }
-      return { sent: false, provider: 'meta-cloud', error: `HTTP ${resp.status}` }
+      return { sent: false, provider: 'meta-cloud', error: `HTTP ${resp.status}`}
     } catch (err) {
       return {
         sent: false,
@@ -115,7 +115,7 @@ export async function sendOpticianWhatsApp(message: string): Promise<WhatsAppNot
       if (resp.ok) {
         return { sent: true, provider: 'twilio' }
       }
-      return { sent: false, provider: 'twilio', error: `HTTP ${resp.status}` }
+      return { sent: false, provider: 'twilio', error: `HTTP ${resp.status}`}
     } catch (err) {
       return {
         sent: false,
@@ -130,14 +130,14 @@ export async function sendOpticianWhatsApp(message: string): Promise<WhatsAppNot
 
 function formatAmount(value: unknown): string {
   const num = typeof value === 'number' ? value : Number(value)
-  if (!Number.isFinite(num) || num <= 0) return '—'
+  if (!Number.isFinite(num) || num <= 0) return '-'
   return `${Math.round(num).toLocaleString('fr-FR')} FCFA`
 }
 
 export function buildOrderWhatsAppMessage(order: Record<string, unknown>): string {
   const id = String(order.id ?? 'FO-0000')
   const client = String(order.clientName ?? 'Client')
-  const phone = String(order.phone ?? '—')
+  const phone = String(order.phone ?? '-')
   const model = String(order.modelName ?? 'Monture')
   const reception = String(order.reception ?? 'Livraison')
   const address = String(order.address ?? order.cityShort ?? '')
@@ -145,44 +145,44 @@ export function buildOrderWhatsAppMessage(order: Record<string, unknown>): strin
   const total = formatAmount(order.total)
 
   return [
-    `🔔 NOUVELLE COMMANDE FILA OPTIQUE`,
+    `NOUVELLE COMMANDE FILA OPTIQUE`,
     `Bon n° : ${id}`,
     `Client : ${client} (${phone})`,
     `Modèle : ${model}`,
-    `Réception : ${reception}${address ? ` · ${address}` : ''}`,
+    `Réception : ${reception}${address ? `- ${address}`: ''}`,
     `Paiement : ${payment}`,
     `Total : ${total}`,
-    `👉 Espace équipe : https://fila-optique-agent.vercel.app`,
+    `Espace équipe : https://fila-optique-agent.vercel.app`,
   ].join('\n')
 }
 
 export function buildPrescriptionWhatsAppMessage(rx: Record<string, unknown>): string {
   const id = String(rx.orderId ?? rx.id ?? 'D-0000')
   const client = String(rx.clientName ?? 'Client')
-  const phone = String(rx.phone ?? '—')
+  const phone = String(rx.phone ?? '-')
   const frame = String(rx.frameName ?? 'Monture à confirmer')
 
   return [
-    `📋 NOUVELLE ORDONNANCE FILA OPTIQUE`,
+    `NOUVELLE ORDONNANCE FILA OPTIQUE`,
     `Référence : ${id}`,
     `Client : ${client} (${phone})`,
     `Monture souhaitée : ${frame}`,
     `La photo sécurisée est prête à vérifier dans l’Espace équipe :`,
-    `👉 https://fila-optique-agent.vercel.app`,
+    `https://fila-optique-agent.vercel.app`,
   ].join('\n')
 }
 
 export function buildCallbackWhatsAppMessage(cb: Record<string, unknown>): string {
   const client = String(cb.clientName ?? 'Client')
-  const phone = String(cb.phone ?? '—')
+  const phone = String(cb.phone ?? '-')
   const reason = String(cb.reason ?? 'Demande de conseil')
   const slot = String(cb.slot ?? 'Dès que possible')
 
   return [
-    `📞 DEMANDE DE RAPPEL FILA OPTIQUE`,
+    `DEMANDE DE RAPPEL FILA OPTIQUE`,
     `Client : ${client} (${phone})`,
     `Sujet : ${reason}`,
     `Créneau : ${slot}`,
-    `👉 Espace équipe : https://fila-optique-agent.vercel.app`,
+    `Espace équipe : https://fila-optique-agent.vercel.app`,
   ].join('\n')
 }

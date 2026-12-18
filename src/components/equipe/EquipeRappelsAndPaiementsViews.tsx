@@ -59,7 +59,7 @@ export function EquipeRappelsView({
             className="inline-flex h-[40px] cursor-pointer items-center gap-[6px] rounded-full border border-[#d1d4db] bg-white px-[16px] font-sans text-[13px] font-medium text-[#1b2a4a] transition-colors hover:border-[#1b2a4a] hover:bg-[#faf8f4]"
           >
             Formulaire de rappel
-            <span aria-hidden="true">↗</span>
+            <span aria-hidden="true"></span>
           </button>
 
           <button
@@ -80,9 +80,9 @@ export function EquipeRappelsView({
       <div className="flex flex-wrap items-center gap-[10px]">
         {(
           [
-            { id: 'a-rappeler', label: `À rappeler (${pending.length})` },
-            { id: 'rappeles', label: `Rappelés (${done.length})` },
-            { id: 'tous', label: `Tous (${callbacks.length})` },
+            { id: 'a-rappeler', label: `À rappeler (${pending.length})`},
+            { id: 'rappeles', label: `Rappelés (${done.length})`},
+            { id: 'tous', label: `Tous (${callbacks.length})`},
           ] as const
         ).map((t) => {
           const active = tab === t.id
@@ -287,8 +287,8 @@ export function EquipeLivraisonsPaiementsView({
     if (order.paidAmount > 0) {
       const label =
         order.remainingAmount > 0
-          ? `Wave · ${formatShortAmount(order.paidAmount)} payés`
-          : 'Wave · payé'
+          ? `Wave - ${formatShortAmount(order.paidAmount)} payés`
+          : 'Wave - payé'
       return (
         <span className="inline-flex items-center gap-[6px] rounded-full bg-[#e1e8e4] px-[10px] py-[4px] text-[12.5px] font-semibold text-[#1b2a4a]">
           <span className="size-[6px] rounded-full bg-[#6b8e78]" />
@@ -429,7 +429,7 @@ export function EquipeLivraisonsPaiementsView({
                   onClick={() => onOpenOrder(order.id)}
                   className="cursor-pointer font-sans text-[14px] font-bold text-[#1b2a4a] hover:text-[#8e6e30] hover:underline"
                 >
-                  {order.id} · {order.clientName}
+                  {order.id} - {order.clientName}
                 </button>
                 <span className="font-sans text-[14px] font-bold text-[#1b2a4a]">
                   {formatShortAmount(order.total)}

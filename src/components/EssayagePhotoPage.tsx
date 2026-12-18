@@ -267,7 +267,7 @@ export function EssayagePhotoPage({
               // Keep base photo if local render cannot initialize
             })
 
-      // 3. Si déjà en cache IA pour cette visite → attendre seulement le local si besoin
+      // 3. Si déjà en cache IA pour cette visite attendre seulement le local si besoin
       if (aiCacheRef.current[frame.id]) {
         await localPromise
         return
@@ -438,11 +438,11 @@ export function EssayagePhotoPage({
           aria-label="Étapes de l’essayage"
           className="font-sans text-[14px] font-semibold leading-[1.4] text-[#49556e]"
         >
-          <span className={currentStep === 1 ? 'text-[#1b2a4a]' : ''}>1 · Ma photo</span>
+          <span className={currentStep === 1 ? 'text-[#1b2a4a]' : ''}>1 - Ma photo</span>
           <span className="mx-3 text-[#c8cdd6]">/</span>
-          <span className={currentStep === 2 ? 'text-[#1b2a4a]' : ''}>2 · Ma monture</span>
+          <span className={currentStep === 2 ? 'text-[#1b2a4a]' : ''}>2 - Ma monture</span>
           <span className="mx-3 text-[#c8cdd6]">/</span>
-          <span className={currentStep === 3 ? 'text-[#1b2a4a]' : ''}>3 · Résultat</span>
+          <span className={currentStep === 3 ? 'text-[#1b2a4a]' : ''}>3 - Résultat</span>
         </p>
       </div>
 
@@ -468,7 +468,7 @@ export function EssayagePhotoPage({
                 {cameraStarting && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#1b2a4a]/65 text-white">
                     <div className="size-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                    <p className="font-sans text-[14px] font-medium">Ouverture de la caméra…</p>
+                    <p className="font-sans text-[14px] font-medium">Ouverture de la caméra...</p>
                   </div>
                 )}
 
@@ -496,7 +496,7 @@ export function EssayagePhotoPage({
                 {/* Couche 1 : Aperçu immédiat dans le téléphone (MediaPipe) ou photo originale */}
                 <img
                   src={showOriginal ? originalSrc : (localSrc ?? originalSrc)}
-                  alt={`Aperçu photo · ${selectedFrame.name}`}
+                  alt={`Aperçu photo - ${selectedFrame.name}`}
                   className="block size-full object-cover"
                 />
 
@@ -505,7 +505,7 @@ export function EssayagePhotoPage({
                   <img
                     key={aiSrc}
                     src={aiSrc}
-                    alt={`Rendu réaliste · ${selectedFrame.name}`}
+                    alt={`Rendu réaliste - ${selectedFrame.name}`}
                     onLoad={() => setAiFadedInSrc(aiSrc)}
                     className={`pointer-events-none absolute inset-0 block size-full object-cover transition-opacity duration-500 ease-out ${
                       aiFadedInSrc === aiSrc ? 'opacity-100' : 'opacity-0'
@@ -575,7 +575,7 @@ export function EssayagePhotoPage({
                     className="pointer-events-none absolute bottom-[16px] left-[16px] inline-flex items-center gap-[8px] rounded-full bg-[#1b2a4a]/88 px-[14px] py-[7px] font-sans text-[12px] font-medium text-white shadow-sm backdrop-blur-xs sm:bottom-[21.6px] sm:left-[21.6px]"
                   >
                     <span className="size-[7px] animate-pulse rounded-full bg-[#c5a059]" />
-                    <span>Rendu réaliste…</span>
+                    <span>Rendu réaliste...</span>
                   </div>
                 )}
 
@@ -655,7 +655,7 @@ export function EssayagePhotoPage({
                     data-studio-photo="true"
                     onClick={() => handleSelectFrameThumbnail(frame)}
                     onMouseEnter={() => preloadFrame360Views(frame)}
-                    title={`${frame.name} — ${frame.price}`}
+                    title={`${frame.name} - ${frame.price}`}
                     className={`flex h-[68px] w-[88px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] p-2 transition-all ${
                       isSelected
                         ? 'border-2 border-[#1b2a4a] bg-[#eef2f6] shadow-xs'
@@ -703,7 +703,7 @@ export function EssayagePhotoPage({
                 <span>{selectedFrame.inStock ? 'En stock' : 'Sur commande'}</span>
               </span>
               <span className="inline-flex h-[28px] items-center rounded-full border border-[#e2e8f0] bg-[#f8f9fa] px-[10px] font-sans text-[12px] font-semibold text-[#475569]">
-                Monture {selectedFrame.optical.sizeLabel} · {selectedFrame.optical.frameWidthMm} mm
+                Monture {selectedFrame.optical.sizeLabel} - {selectedFrame.optical.frameWidthMm} mm
               </span>
             </div>
           </div>
@@ -790,10 +790,10 @@ export function EssayagePhotoPage({
           <div className="flex w-full flex-col gap-[10px] border-t border-[#eceef2] pt-[16px]">
             <p className="font-sans text-[13px] leading-[1.55] text-[#475569]">
               Pour connaître votre taille, regardez les chiffres à l’intérieur de la branche de vos
-              lunettes actuelles (ex. 52□18 140), ou{' '}
+              lunettes actuelles (ex. 52-18 140), ou{' '}
               <a
                 href={`${WHATSAPP_URL}?text=${encodeURIComponent(
-                  `Bonjour Fila Optique, j’ai besoin d’un conseil de taille pour la monture ${selectedFrame.name} (Monture ${selectedFrame.optical.sizeLabel} · ${selectedFrame.optical.frameWidthMm} mm).`,
+                  `Bonjour Fila Optique, j’ai besoin d’un conseil de taille pour la monture ${selectedFrame.name} (Monture ${selectedFrame.optical.sizeLabel} - ${selectedFrame.optical.frameWidthMm} mm).`,
                 )}`}
                 target="_blank"
                 rel="noreferrer"

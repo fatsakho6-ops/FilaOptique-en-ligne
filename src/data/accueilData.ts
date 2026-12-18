@@ -12,7 +12,7 @@ export type FrameShape =
 
 export interface OpticalSpec {
   frameWidthMm: number
-  sizeLabel: 'S · Fin' | 'M · Standard' | 'L · Large'
+  sizeLabel: 'S - Fin' | 'M - Standard' | 'L - Large'
   shape: FrameShape
   rimColor: string
   rimColorAlt?: string
@@ -95,7 +95,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     colors: ['Noir Mat', 'Écaille Miel', 'Bleu Marine'],
     optical: {
       frameWidthMm: 137,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'ronde',
       rimColor: '#4e2a14',
       rimColorAlt: '#b86b28',
@@ -122,7 +122,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     colors: ['Noir', 'Écaille Marron', 'Ivoire / Crème'],
     optical: {
       frameWidthMm: 143,
-      sizeLabel: 'L · Large',
+      sizeLabel: 'L - Large',
       shape: 'papillon',
       rimColor: '#141519',
       bridgeColor: '#141519',
@@ -148,7 +148,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     colors: ['Noir & Or', 'Écaille Foncé', 'Argent Métal'],
     optical: {
       frameWidthMm: 136,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'soleil-ronde',
       rimColor: '#252a34',
       bridgeColor: '#c4c9d2',
@@ -174,7 +174,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     colors: ['Noir & Vert', 'Gris Anthracite', 'Bleu Sport'],
     optical: {
       frameWidthMm: 138,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'rectangulaire',
       rimColor: '#17191d',
       bridgeColor: '#17191d',
@@ -199,7 +199,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     colors: ['Noir', 'Écaille Tortoise', 'Gris Fumé'],
     optical: {
       frameWidthMm: 144,
-      sizeLabel: 'L · Large',
+      sizeLabel: 'L - Large',
       shape: 'papillon',
       rimColor: '#121317',
       bridgeColor: '#121317',
@@ -211,8 +211,8 @@ export const FEATURED_FRAMES: FrameProduct[] = [
 ]
 
 export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
-  FEATURED_FRAMES[1], // Ferragamo papillon — 25 000 FCFA — En stock (143mm L)
-  FEATURED_FRAMES[4], // Prada papillon — 25 000 FCFA — En stock (144mm L)
+  FEATURED_FRAMES[1], // Ferragamo papillon - 25 000 FCFA - En stock (143mm L)
+  FEATURED_FRAMES[4], // Prada papillon - 25 000 FCFA - En stock (144mm L)
   {
     id: 'cartier-carree',
     name: 'Cartier carrée',
@@ -229,7 +229,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir & Or', 'Écaille Foncé', 'Argent Métal'],
     optical: {
       frameWidthMm: 136,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'carree',
       rimColor: '#14151a',
       bridgeColor: '#14151a',
@@ -254,7 +254,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir Onyx', 'Écaille Blonde', 'Rose Cristal'],
     optical: {
       frameWidthMm: 135,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'hexagonale',
       rimColor: '#17191e',
       bridgeColor: '#c9a65b',
@@ -279,7 +279,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir Brillant', 'Écaille Havane', 'Bordeaux'],
     optical: {
       frameWidthMm: 142,
-      sizeLabel: 'L · Large',
+      sizeLabel: 'L - Large',
       shape: 'carree',
       rimColor: '#15171c',
       bridgeColor: '#15171c',
@@ -304,7 +304,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
     optical: {
       frameWidthMm: 135,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'oeil-de-chat',
       rimColor: '#18191f',
       bridgeColor: '#18191f',
@@ -330,7 +330,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
     optical: {
       frameWidthMm: 136,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'oeil-de-chat',
       rimColor: '#18191e',
       bridgeColor: '#18191e',
@@ -356,7 +356,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
     optical: {
       frameWidthMm: 129,
-      sizeLabel: 'S · Fin',
+      sizeLabel: 'S - Fin',
       shape: 'oeil-de-chat',
       rimColor: '#1b1d24',
       bridgeColor: '#1b1d24',
@@ -365,7 +365,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
       lensTint: 'rgba(225, 240, 255, 0.08)',
     },
   },
-  FEATURED_FRAMES[2], // Cartier soleil ronde — 15 000 FCFA — En stock (136mm M)
+  FEATURED_FRAMES[2], // Cartier soleil ronde - 15 000 FCFA - En stock (136mm M)
   {
     id: 'moscot-soleil',
     name: 'Moscot soleil',
@@ -382,7 +382,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir Classique', 'Écaille Vintage', 'Cristal / Transparent'],
     optical: {
       frameWidthMm: 137,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'soleil-carree',
       rimColor: '#181a18',
       bridgeColor: '#181a18',
@@ -408,7 +408,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir Onyx', 'Écaille Blonde', 'Rose Cristal'],
     optical: {
       frameWidthMm: 135,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'hexagonale',
       rimColor: '#69212c',
       rimColorAlt: '#8c3140',
@@ -434,7 +434,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Argent Métal', 'Écaille Foncé', 'Doré Métal'],
     optical: {
       frameWidthMm: 127,
-      sizeLabel: 'S · Fin',
+      sizeLabel: 'S - Fin',
       shape: 'ronde',
       rimColor: '#b9934c',
       bridgeColor: '#c5a059',
@@ -446,7 +446,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
 ]
 
 export const MEN_CATALOG_FRAMES: FrameProduct[] = [
-  FEATURED_FRAMES[0], // Boss ronde écaille — 15 000 FCFA — En stock (137mm M)
+  FEATURED_FRAMES[0], // Boss ronde écaille - 15 000 FCFA - En stock (137mm M)
   {
     id: 'boss-ronde-noire',
     name: 'Boss ronde noire',
@@ -463,7 +463,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir Mat', 'Écaille Miel', 'Bleu Marine'],
     optical: {
       frameWidthMm: 138,
-      sizeLabel: 'M · Standard',
+      sizeLabel: 'M - Standard',
       shape: 'ronde',
       rimColor: '#191c22',
       bridgeColor: '#191c22',
@@ -488,7 +488,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir Mat', 'Écaille Miel', 'Bleu Marine'],
     optical: {
       frameWidthMm: 130,
-      sizeLabel: 'S · Fin',
+      sizeLabel: 'S - Fin',
       shape: 'ronde',
       rimColor: '#6d6970',
       bridgeColor: '#6d6970',
@@ -497,7 +497,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
       lensTint: 'rgba(225, 240, 255, 0.08)',
     },
   },
-  FEATURED_FRAMES[3], // Puma carrée noire — 10 000 FCFA — En stock (138mm M)
+  FEATURED_FRAMES[3], // Puma carrée noire - 10 000 FCFA - En stock (138mm M)
   {
     id: 'carree-ecaille',
     name: 'Carrée écaille',
@@ -514,7 +514,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Écaille Foncé', 'Noir Mat', 'Bleu Marine'],
     optical: {
       frameWidthMm: 143,
-      sizeLabel: 'L · Large',
+      sizeLabel: 'L - Large',
       shape: 'carree',
       rimColor: '#3d2415',
       rimColorAlt: '#8f5222',
@@ -541,7 +541,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir & Ruthenium', 'Écaille Ambre', 'Doré Métal'],
     optical: {
       frameWidthMm: 145,
-      sizeLabel: 'L · Large',
+      sizeLabel: 'L - Large',
       shape: 'soleil-carree',
       rimColor: '#111216',
       bridgeColor: '#111216',
@@ -567,7 +567,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir & Ruthenium', 'Écaille Ambre', 'Doré Métal'],
     optical: {
       frameWidthMm: 145,
-      sizeLabel: 'L · Large',
+      sizeLabel: 'L - Large',
       shape: 'soleil-carree',
       rimColor: '#1b2b25',
       bridgeColor: '#1b2b25',
@@ -593,7 +593,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Écaille Vintage', 'Noir Classique', 'Gris Fumé'],
     optical: {
       frameWidthMm: 128,
-      sizeLabel: 'S · Fin',
+      sizeLabel: 'S - Fin',
       shape: 'soleil-ronde',
       rimColor: '#29221d',
       bridgeColor: '#c5a059',
@@ -619,7 +619,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Noir Mat', 'Gris Anthracite', 'Bleu Sport'],
     optical: {
       frameWidthMm: 143,
-      sizeLabel: 'L · Large',
+      sizeLabel: 'L - Large',
       shape: 'carree',
       rimColor: '#15171c',
       bridgeColor: '#15171c',
@@ -645,7 +645,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     colors: ['Bleu Marine', 'Noir Mat', 'Gris Anthracite'],
     optical: {
       frameWidthMm: 130,
-      sizeLabel: 'S · Fin',
+      sizeLabel: 'S - Fin',
       shape: 'rectangulaire',
       rimColor: '#1b2a4a',
       bridgeColor: '#1b2a4a',
@@ -676,7 +676,7 @@ export const SERVICES: ServiceItem[] = [
   },
   {
     id: 'livraison',
-    title: 'Livraison · 2 000 FCFA',
+    title: 'Livraison - 2 000 FCFA',
     subtitle: 'Le délai dépend de la commande',
     icon: '/assets/icon-truck.svg',
     iconAlt: 'Camion de livraison rapide',

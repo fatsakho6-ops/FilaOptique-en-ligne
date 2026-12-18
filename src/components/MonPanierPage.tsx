@@ -49,7 +49,7 @@ export function MonPanierPage({
         <span className="text-[#1b2a4a]">Mon panier</span>
       </nav>
 
-      {/* Titre H1 exact Figma (Desktop — sur mobile le titre est dans la barre du haut) */}
+      {/* Titre H1 exact Figma (Desktop - sur mobile le titre est dans la barre du haut) */}
       <h1 className="hidden font-serif text-[38px] font-bold leading-[1.1] text-[#1b2a4a] sm:text-[48px] lg:block">
         Mon <span className="italic text-[#8e6e30]">panier</span>
       </h1>
@@ -107,8 +107,7 @@ export function MonPanierPage({
               onClick={onOpenTrackOrder}
               className="mt-[4px] cursor-pointer font-sans text-[13.5px] font-semibold text-[#8e6e30] transition-colors hover:text-[#1b2a4a] hover:underline"
             >
-              Vous avez déjà commandé ? Suivre ma commande →
-            </button>
+              Vous avez déjà commandé ? Suivre ma commande </button>
           )}
         </section>
       ) : (
@@ -201,7 +200,7 @@ export function MonPanierPage({
                 À vous de choisir : livraison ou retrait gratuit
               </p>
               <p className="font-sans text-[13px] font-normal">
-                Livraison à Dakar ou retrait à la boutique de Pikine — le délai dépend de la commande.
+                Livraison à Dakar ou retrait à la boutique de Pikine - le délai dépend de la commande.
               </p>
             </div>
 
