@@ -4,16 +4,18 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { GoogleGenAI } from '@google/genai'
 
 const EXACT_TRYON_PROMPT =
-  "Edit the first photo so the person is wearing the exact optical eyeglasses frame shown in the second photo. Keep the frame's exact shape, thickness, color, bridge, hinges, and proportions from the second photo without altering or distorting its design. CRITICAL: These are CLEAR OPTICAL EYEGLASSES — the lenses MUST be 100% crystal-clear transparent glass with only a very subtle natural reflection so the person's eyes, pupils, and eyelids remain completely clear and clearly visible (NEVER dark or tinted lenses). Place the frame naturally resting on the bridge of the nose with the top rim just below the eyebrows, realistic 3D perspective, soft natural contact shadows on the nose and cheeks, and matching ambient lighting. If the person in the first photo is already wearing glasses, remove them completely first. Preserve 100% of the person's face, skin texture, expression, headscarf/hair, clothing, pose, and background. Natural, photorealistic photograph."
+  'Photorealistic edit: place the exact optical eyeglasses from the second image onto the person in the first image. Preserve frame shape, color, thickness, bridge, and proportions. Clear transparent lenses with subtle natural reflection so eyes stay fully visible (never tinted). Fit naturally on nose bridge just below eyebrows with soft contact shadows and matching lighting. Remove any existing glasses first. Keep face, hair/headscarf, clothes, and background 100% unchanged.'
 
 const EXACT_SUNGLASSES_TRYON_PROMPT =
-  "Edit the first photo so the person is wearing the exact sunglasses shown in the second photo. Keep the frame's exact shape, thickness, color, bridge, hinges, proportions, and especially the exact DARK TINTED / SMOKED SUNGLASSES LENSES from the second photo without altering its design or making the lenses clear. CRITICAL: These are SUNGLASSES — the lenses MUST stay dark smoked tinted (dark black/charcoal/green-smoked tint matching the exact darkness and color of the lenses in the second photo, roughly 75% to 85% opacity so the eyes underneath are heavily shaded and barely visible, NEVER clear or transparent optical lenses). If the person in the first photo is already wearing glasses, remove them completely and naturally reconstruct the eyebrows, skin, and nose bridge underneath before placing the sunglasses. Fit the sunglasses naturally on the bridge of the nose with realistic 3D perspective, soft natural contact shadows on the nose and cheeks, and subtle natural exterior light reflections on the dark tinted lens surface. Preserve 100% of the person's face, skin texture, expression, headscarf/hair, clothing, pose, and background lighting. Natural, authentic, high-resolution photograph."
+  'Photorealistic edit: place the exact sunglasses from the second image onto the person in the first image. Preserve frame shape, color, proportions, and dark smoked tinted lenses (~80% opacity so eyes are shaded, never clear). Fit naturally on nose bridge with soft contact shadows and matching outdoor/ambient reflections. Remove any existing glasses first. Keep face, hair/headscarf, clothes, and background 100% unchanged.'
 
 const EXACT_PHOTOGRAY_TRYON_PROMPT =
-  "Edit the first photo so the person is wearing the exact photogray eyeglasses shown in the second photo. Keep the frame's exact shape, thickness, color, bridge, hinges, proportions, and the exact subtle lens tint shown in the second photo without altering or distorting its design. If the person in the first photo is already wearing glasses, remove them completely and naturally reconstruct the eyes, eyebrows, skin, and nose bridge underneath before placing the new frame. Fit the glasses naturally on the bridge of the nose with realistic perspective, soft natural shadows on the skin, and subtle realistic lens reflections. Preserve 100% of the person's face, skin texture, expression, headscarf/hair, clothing, pose, and background lighting. Natural, authentic, high-resolution photograph."
+  'Photorealistic edit: place the exact photogray eyeglasses from the second image onto the person in the first image. Preserve frame shape, color, proportions, and subtle lens tint. Fit naturally on nose bridge with soft contact shadows and matching lighting. Remove any existing glasses first. Keep face, hair/headscarf, clothes, and background 100% unchanged.'
 
 const REMOVE_GLASSES_PROMPT =
-  "Edit this portrait to completely remove any existing eyeglasses the person is wearing (rims, lenses, reflections, shadows, nose pads, and temple arms) and naturally restore the skin, eyes, eyebrows, and nose bridge underneath. Preserve 100% of the person's facial identity, skin texture, expression, hairstyle or headscarf, clothing, pose, and lighting. Do not add any new glasses. High resolution, sharp focus, photorealistic studio portrait quality."
+  'Photorealistic edit: completely remove any eyeglasses from this portrait and naturally restore eyes, eyebrows, skin, and nose bridge. Keep face, hair/headscarf, clothes, and background 100% unchanged.'
+
+const frameAssetCache = new Map<string, { mimeType: string; data: string }>()
 
 interface TryOnRequestBody {
   mode?: 'try-on' | 'remove-glasses'
@@ -128,6 +130,10 @@ async function loadFrameImage(
   }
 
   const cleanedRel = frameImagePath.replace(/^\/+/, '').replace(/\.\./g, '')
+  const cached = frameAssetCache.get(cleanedRel)
+  if (cached) {
+    return cached
+  }
 
   // 1. Try local filesystem first (if public/ is bundled alongside the function)
   try {
@@ -135,10 +141,12 @@ async function loadFrameImage(
     const fullPath = path.resolve(publicDir, cleanedRel)
     if (fullPath.startsWith(publicDir)) {
       const fileBuf = await fs.readFile(fullPath)
-      return {
+      const asset = {
         mimeType: inferMimeType(fullPath),
         data: fileBuf.toString('base64'),
       }
+      frameAssetCache.set(cleanedRel, asset)
+      return asset
     }
   } catch {
     // Fallback to fetching from the deployed Vercel static CDN origin
@@ -153,10 +161,12 @@ async function loadFrameImage(
   }
   const mimeType = resp.headers.get('content-type')?.split(';')[0] || inferMimeType(cleanedRel)
   const arrayBuf = await resp.arrayBuffer()
-  return {
+  const asset = {
     mimeType,
     data: Buffer.from(arrayBuf).toString('base64'),
   }
+  frameAssetCache.set(cleanedRel, asset)
+  return asset
 }
 
 async function callOpenRouterGeminiImage(params: {
@@ -199,7 +209,7 @@ async function callOpenRouterGeminiImage(params: {
       body: JSON.stringify({
         model,
         modalities: ['image', 'text'],
-        provider: { allow_fallbacks: true },
+        provider: { allow_fallbacks: true, sort: 'latency' },
         messages: [{ role: 'user', content }],
       }),
     })

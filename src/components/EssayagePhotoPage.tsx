@@ -30,7 +30,7 @@ function compressClientPhoto(file: File): Promise<string> {
     const img = new Image()
     img.onload = () => {
       URL.revokeObjectURL(objectUrl)
-      const maxSide = 1024
+      const maxSide = 768
       const w = img.naturalWidth
       const h = img.naturalHeight
       const scale = Math.min(maxSide / w, maxSide / h, 1)
@@ -45,7 +45,7 @@ function compressClientPhoto(file: File): Promise<string> {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.88))
+      resolve(canvas.toDataURL('image/jpeg', 0.82))
     }
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl)
@@ -60,7 +60,7 @@ async function fetchUrlAsCompressedDataUrl(url: string): Promise<string> {
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => {
-      const maxSide = 1024
+      const maxSide = 768
       const scale = Math.min(maxSide / img.naturalWidth, maxSide / img.naturalHeight, 1)
       const canvas = document.createElement('canvas')
       canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
@@ -73,7 +73,7 @@ async function fetchUrlAsCompressedDataUrl(url: string): Promise<string> {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.88))
+      resolve(canvas.toDataURL('image/jpeg', 0.82))
     }
     img.onerror = () => reject(new Error('Impossible de charger le portrait.'))
     img.src = url
@@ -248,24 +248,28 @@ export function EssayagePhotoPage({
         return
       }
 
-      // 2. Pose automatique immédiate sur le visage dans le téléphone (MediaPipe)
-      try {
-        const localUrl = await renderAnatomicalFallbackTryOn({
-          userFaceDataUrl: sourcePhoto,
-          framePngUrl: getTryOnFrontPngUrl(frame.id),
-          frameWidthMm: frame.optical.frameWidthMm,
-          frameType: frame.type,
-        })
-        if (localSeqRef.current === seq) {
-          localCacheRef.current = { ...localCacheRef.current, [frame.id]: localUrl }
-          setLocalResultsByFrame((prev) => ({ ...prev, [frame.id]: localUrl }))
-        }
-      } catch {
-        // Keep base photo if local render cannot initialize
-      }
+      // 2. Lancer en VRAI PARALLÈLE : pose locale immédiate (MediaPipe) + rendu réaliste IA dès la milliseconde 0
+      const localPromise = localCacheRef.current[frame.id]
+        ? Promise.resolve()
+        : renderAnatomicalFallbackTryOn({
+            userFaceDataUrl: sourcePhoto,
+            framePngUrl: getTryOnFrontPngUrl(frame.id),
+            frameWidthMm: frame.optical.frameWidthMm,
+            frameType: frame.type,
+          })
+            .then((localUrl) => {
+              if (localSeqRef.current === seq) {
+                localCacheRef.current = { ...localCacheRef.current, [frame.id]: localUrl }
+                setLocalResultsByFrame((prev) => ({ ...prev, [frame.id]: localUrl }))
+              }
+            })
+            .catch(() => {
+              // Keep base photo if local render cannot initialize
+            })
 
-      // 3. Si déjà en cache IA pour cette visite → terminé !
+      // 3. Si déjà en cache IA pour cette visite → attendre seulement le local si besoin
       if (aiCacheRef.current[frame.id]) {
+        await localPromise
         return
       }
 
@@ -275,25 +279,28 @@ export function EssayagePhotoPage({
       aiAbortRef.current = controller
       setAiPendingFrameId(frame.id)
 
-      try {
-        const { imageDataUrl } = await generatePhotorealisticAITryOn({
-          userFaceDataUrl: sourcePhoto,
-          frame,
-          signal: controller.signal,
-          timeoutMs: 25000,
+      const aiPromise = generatePhotorealisticAITryOn({
+        userFaceDataUrl: sourcePhoto,
+        frame,
+        signal: controller.signal,
+        timeoutMs: 25000,
+      })
+        .then(({ imageDataUrl }) => {
+          if (controller.signal.aborted) return
+          aiCacheRef.current = { ...aiCacheRef.current, [frame.id]: imageDataUrl }
+          setAiResultsByFrame((prev) => ({ ...prev, [frame.id]: imageDataUrl }))
         })
-        if (controller.signal.aborted) return
+        .catch(() => {
+          // Échec ou crédit épuisé : on garde silencieusement la pose automatique sur le visage
+        })
+        .finally(() => {
+          if (aiAbortRef.current === controller) {
+            aiAbortRef.current = null
+            setAiPendingFrameId((curr) => (curr === frame.id ? null : curr))
+          }
+        })
 
-        aiCacheRef.current = { ...aiCacheRef.current, [frame.id]: imageDataUrl }
-        setAiResultsByFrame((prev) => ({ ...prev, [frame.id]: imageDataUrl }))
-      } catch {
-        // Échec ou crédit épuisé : on garde silencieusement la pose automatique sur le visage
-      } finally {
-        if (aiAbortRef.current === controller) {
-          aiAbortRef.current = null
-          setAiPendingFrameId((curr) => (curr === frame.id ? null : curr))
-        }
-      }
+      await Promise.all([localPromise, aiPromise])
     },
     [userPhotoDataUrl, defaultPortraitUrl],
   )
@@ -325,7 +332,7 @@ export function EssayagePhotoPage({
       return
     }
 
-    const maxSide = 1024
+    const maxSide = 768
     const scale = Math.min(maxSide / video.videoWidth, maxSide / video.videoHeight, 1)
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
@@ -337,7 +344,7 @@ export function EssayagePhotoPage({
     ctx.scale(-1, 1)
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
 
-    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.88)
+    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.82)
     stopCamera()
     resetCachesForNewPhoto()
     setUserPhotoDataUrl(capturedDataUrl)
