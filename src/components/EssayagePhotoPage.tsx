@@ -108,6 +108,7 @@ export function EssayagePhotoPage({
   const [aiFadedInSrc, setAiFadedInSrc] = useState<string | null>(null)
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const cameraInputRef = useRef<HTMLInputElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
   const localSeqRef = useRef(0)
@@ -181,12 +182,27 @@ export function EssayagePhotoPage({
   const openCamera = useCallback(async () => {
     setShowPhotoSourceMenu(false)
     setCameraError(null)
+
+    // Sur téléphone (iPhone / Android), ouvrir l'appareil photo natif en selfie (capture="user") :
+    // fiable à 100%, ne bloque jamais sur les permissions Safari / navigateur WhatsApp / appel en cours.
+    const isMobileDevice =
+      typeof navigator !== 'undefined' &&
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '')
+    if (isMobileDevice && cameraInputRef.current) {
+      cameraInputRef.current.click()
+      return
+    }
+
     setCameraOpen(true)
     setCameraStarting(true)
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraOpen(false)
       setCameraStarting(false)
+      if (cameraInputRef.current) {
+        cameraInputRef.current.click()
+        return
+      }
       setCameraError(
         'La caméra n’est pas disponible sur ce navigateur. Importez une photo depuis votre appareil.',
       )
@@ -412,6 +428,14 @@ export function EssayagePhotoPage({
         ref={fileInputRef}
         type="file"
         accept="image/*"
+        className="sr-only"
+        onChange={handleFileChange}
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="user"
         className="sr-only"
         onChange={handleFileChange}
       />
