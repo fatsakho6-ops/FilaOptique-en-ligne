@@ -238,31 +238,76 @@ export function EssayagePhotoPage({
       return
     }
 
+    let stream: MediaStream
     try {
-      const [stream, landmarker, prepared] = await Promise.all([
-        navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: 'user',
-            width: { ideal: 960 },
-            height: { ideal: 720 },
-          },
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
           audio: false,
-        }),
-        getVideoFaceLandmarker(),
-        loadPreparedTryOnFrame(getTryOnFrontPngUrl(selectedFrameRef.current.id), selectedFrameRef.current.type),
-      ])
-
-      streamRef.current = stream
-      preparedLiveFrameRef.current = prepared
-      const video = videoRef.current
-      if (!video) {
-        stopCamera()
-        return
+        })
+      } catch (firstErr: unknown) {
+        const errName = firstErr instanceof Error ? firstErr.name : ''
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          throw firstErr
+        }
+        // Fallback simple si facingMode n'est pas supporté sur la webcam
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
       }
+    } catch (err: unknown) {
+      stopCamera()
+      const errName = err instanceof Error ? err.name : ''
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+        setCameraError(
+          'Caméra bloquée par le navigateur. Autorisez la caméra dans les réglages du site (icône aA / cadenas), ou cliquez sur "Prendre un selfie".',
+        )
+      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+        setCameraError(
+          'Votre caméra est déjà utilisée par une autre application (ou un appel en cours). Utilisez "Prendre un selfie" ou "Importer une photo".',
+        )
+      } else {
+        setCameraError(
+          'Aucune caméra accessible en direct sur cet appareil. Utilisez "Prendre un selfie" ou "Importer une photo".',
+        )
+      }
+      return
+    }
+
+    streamRef.current = stream
+
+    // Attendre que l'élément <video> soit monté par React (évite videoRef.current === null)
+    let video = videoRef.current
+    for (let i = 0; i < 12 && !video; i++) {
+      await new Promise((r) => window.requestAnimationFrame(r))
+      video = videoRef.current
+    }
+    if (!video || !streamRef.current) {
+      stopCamera()
+      return
+    }
+
+    try {
       video.srcObject = stream
+      video.setAttribute('playsinline', 'true')
+      video.muted = true
       await video.play()
-      setCameraStarting(false)
-      setLiveMirrorReady(true)
+    } catch {
+      // Sur certains navigateurs mobiles, play() peut nécessiter un second essai silencieux
+    }
+
+    setCameraStarting(false)
+    setLiveMirrorReady(true)
+
+    // Charger MediaPipe + monture EN ARRIÈRE-PLAN sans jamais bloquer ni couper la vidéo en direct
+    try {
+      const [landmarker, prepared] = await Promise.all([
+        getVideoFaceLandmarker(),
+        loadPreparedTryOnFrame(
+          getTryOnFrontPngUrl(selectedFrameRef.current.id),
+          selectedFrameRef.current.type,
+        ),
+      ])
+      if (!streamRef.current) return
+      preparedLiveFrameRef.current = prepared
 
       let lastVideoTime = -1
       const tick = () => {
@@ -275,40 +320,32 @@ export function EssayagePhotoPage({
             canvas.height = v.videoHeight
           }
           const ctx = canvas.getContext('2d')
-          if (ctx) {
-            // Vidéo miroir fluide
-            ctx.save()
-            ctx.translate(canvas.width, 0)
-            ctx.scale(-1, 1)
-            ctx.drawImage(v, 0, 0, canvas.width, canvas.height)
-            ctx.restore()
-
-            if (v.currentTime !== lastVideoTime) {
-              lastVideoTime = v.currentTime
-              try {
-                const det = landmarker.detectForVideo(v, performance.now())
-                const idx = selectPrimaryFaceIndex(det.faceLandmarks)
-                if (idx >= 0 && preparedLiveFrameRef.current) {
-                  const matrix = det.facialTransformationMatrixes?.[idx] ?? null
-                  const metrics = extractFaceMetrics(
-                    det.faceLandmarks[idx],
-                    canvas.width,
-                    canvas.height,
-                    true,
-                    matrix,
+          if (ctx && v.currentTime !== lastVideoTime) {
+            lastVideoTime = v.currentTime
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+            try {
+              const det = landmarker.detectForVideo(v, performance.now())
+              const idx = selectPrimaryFaceIndex(det.faceLandmarks)
+              if (idx >= 0 && preparedLiveFrameRef.current) {
+                const matrix = det.facialTransformationMatrixes?.[idx] ?? null
+                const metrics = extractFaceMetrics(
+                  det.faceLandmarks[idx],
+                  canvas.width,
+                  canvas.height,
+                  true,
+                  matrix,
+                )
+                if (metrics) {
+                  drawLiveMirrorFrame(
+                    ctx,
+                    preparedLiveFrameRef.current,
+                    metrics,
+                    selectedFrameRef.current.optical.frameWidthMm,
                   )
-                  if (metrics) {
-                    drawLiveMirrorFrame(
-                      ctx,
-                      preparedLiveFrameRef.current,
-                      metrics,
-                      selectedFrameRef.current.optical.frameWidthMm,
-                    )
-                  }
                 }
-              } catch {
-                // Skip single frame detection error smoothly
               }
+            } catch {
+              // Ignore single-frame detection glitch smoothly
             }
           }
         }
@@ -316,10 +353,7 @@ export function EssayagePhotoPage({
       }
       liveRafRef.current = window.requestAnimationFrame(tick)
     } catch {
-      stopCamera()
-      setCameraError(
-        'Caméra indisponible en direct sur cet appareil. Utilisez "Prendre un selfie" ou "Importer une photo".',
-      )
+      // Si MediaPipe ne démarre pas sur un appareil ancien, la vidéo reste active pour prendre un selfie
     }
   }, [stopCamera])
 
@@ -360,24 +394,46 @@ export function EssayagePhotoPage({
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'user',
-          width: { ideal: 1280 },
-          height: { ideal: 960 },
-        },
-        audio: false,
-      })
+      let stream: MediaStream
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user' },
+          audio: false,
+        })
+      } catch (firstErr: unknown) {
+        const errName = firstErr instanceof Error ? firstErr.name : ''
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          throw firstErr
+        }
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+      }
       streamRef.current = stream
-      const video = videoRef.current
+      let video = videoRef.current
+      for (let i = 0; i < 12 && !video; i++) {
+        await new Promise((r) => window.requestAnimationFrame(r))
+        video = videoRef.current
+      }
       if (video) {
         video.srcObject = stream
-        await video.play()
+        video.setAttribute('playsinline', 'true')
+        video.muted = true
+        await video.play().catch(() => {})
       }
       setCameraStarting(false)
-    } catch {
+    } catch (err: unknown) {
       stopCamera()
-      setCameraError('Accès à la caméra refusé. Autorisez la caméra ou importez votre photo.')
+      const errName = err instanceof Error ? err.name : ''
+      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+        setCameraError(
+          'Caméra bloquée par le navigateur. Autorisez la caméra (icône cadenas / aA en haut) ou importez une photo.',
+        )
+      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+        setCameraError(
+          'La caméra est déjà utilisée par une autre application. Fermez-la ou importez une photo.',
+        )
+      } else {
+        setCameraError('Aucune caméra détectée sur cet appareil. Importez une photo depuis votre galerie.')
+      }
     }
   }, [stopCamera])
 
@@ -806,17 +862,14 @@ export function EssayagePhotoPage({
                 <video
                   ref={videoRef}
                   playsInline
+                  autoPlay
                   muted
-                  className={
-                    liveMirrorMode
-                      ? 'pointer-events-none absolute inset-0 size-full opacity-0'
-                      : 'block size-full -scale-x-100 object-cover'
-                  }
+                  className="block size-full -scale-x-100 object-cover"
                 />
                 {liveMirrorMode && (
                   <canvas
                     ref={liveCanvasRef}
-                    className="block size-full object-cover"
+                    className="pointer-events-none absolute inset-0 block size-full object-cover"
                   />
                 )}
                 {!cameraStarting && !liveMirrorMode && (
