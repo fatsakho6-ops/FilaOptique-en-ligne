@@ -73,8 +73,41 @@ export function BadgeSurCommande({ label = 'Sur commande' }: { label?: string })
   )
 }
 
-export function BadgeDisponibilite({ inStock }: { inStock: boolean }) {
-  return inStock ? <BadgeEnStock /> : <BadgeSurCommande />
+export function BadgeStockLimite({ count }: { count: number }) {
+  const label = count <= 1 ? 'Il reste 1 article' : `Il reste ${count} articles`
+  return (
+    <span className="inline-flex shrink-0 items-center gap-[6px] rounded-[999px] border border-[#fed7aa] bg-[#fff3e6] px-[10px] py-[4px]">
+      <span aria-hidden="true" className="size-[7px] shrink-0 rounded-full bg-[#ea580c]" />
+      <span className="font-sans text-[12.5px] font-semibold leading-[1.4] text-[#9a3412] whitespace-nowrap">
+        {label}
+      </span>
+    </span>
+  )
+}
+
+export function BadgeDisponibilite({
+  inStock,
+  stockCount,
+  detailed = false,
+}: {
+  inStock: boolean
+  stockCount?: number
+  detailed?: boolean
+}) {
+  if (!inStock || stockCount === 0) {
+    return <BadgeSurCommande />
+  }
+  if (typeof stockCount === 'number' && stockCount > 0 && stockCount <= 4) {
+    return <BadgeStockLimite count={stockCount} />
+  }
+  if (typeof stockCount === 'number' && stockCount >= 5) {
+    return (
+      <BadgeEnStock
+        label={detailed ? `En stock (${stockCount} articles)` : `En stock (${stockCount})`}
+      />
+    )
+  }
+  return <BadgeEnStock />
 }
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

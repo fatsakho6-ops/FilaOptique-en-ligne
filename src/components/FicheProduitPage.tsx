@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { WHATSAPP_URL, type FrameProduct } from '../data/accueilData'
+import { getFrameStockCount, WHATSAPP_URL, type FrameProduct } from '../data/accueilData'
 import { getFrame360Views } from '../data/frame360Views'
 import { DEFAULT_PUBLIC_SETTINGS, type PublicShopSettings } from '../utils/shopSettings'
 import type { CatalogGender } from './CataloguePage'
@@ -209,12 +209,40 @@ export function FicheProduitPage({
             {frame.name}
           </h1>
 
-          {/* Prix et disponibilité */}
-          <div className="flex w-full items-center justify-between gap-[16px]">
-            <p className="font-sans text-[18px] font-bold leading-[1.3] text-[#1b2a4a]">
-              {frame.price}
-            </p>
-            <BadgeDisponibilite inStock={frame.inStock} />
+          {/* Prix et disponibilité (style Jumia avec quantité restante) */}
+          <div className="flex w-full flex-col gap-[8px]">
+            <div className="flex w-full items-center justify-between gap-[16px]">
+              <p className="font-sans text-[18px] font-bold leading-[1.3] text-[#1b2a4a]">
+                {frame.price}
+              </p>
+              <BadgeDisponibilite
+                inStock={frame.inStock}
+                stockCount={getFrameStockCount(frame)}
+                detailed
+              />
+            </div>
+            {(() => {
+              const qty = getFrameStockCount(frame)
+              if (qty > 0 && qty <= 4) {
+                const pct = Math.max(18, Math.min(85, Math.round((qty / 10) * 100)))
+                return (
+                  <div className="flex w-full flex-col gap-[5px]">
+                    <div className="h-[5px] w-full overflow-hidden rounded-full bg-[#e5e7eb]">
+                      <div
+                        className="h-full rounded-full bg-[#ea580c] transition-all"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <p className="font-sans text-[12px] font-semibold text-[#9a3412]">
+                      {qty === 1
+                        ? 'Dernier exemplaire disponible en boutique'
+                        : `Stock limité : plus que ${qty} articles disponibles en boutique`}
+                    </p>
+                  </div>
+                )
+              }
+              return null
+            })()}
           </div>
 
           <p className="w-full font-sans text-[13px] font-normal leading-[1.4] text-[#49556e]">

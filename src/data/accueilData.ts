@@ -665,6 +665,36 @@ export function findFrameById(id: string): FrameProduct | undefined {
   return ALL_FRAMES.find((frame) => frame.id === id)
 }
 
+const FRAME_STOCK_COUNTS: Record<string, number> = {
+  'boss-ronde-ecaille': 6,
+  'puma-carree-noire': 9,
+  'louis-vuitton-soleil': 2,
+  'photogray-carre': 5,
+  'monture-fine-metal': 0,
+  'hexagonale-bordeaux': 4,
+  'cartier-carree': 7,
+  'cartier-soleil-ronde': 3,
+  'ferragamo-papillon': 2,
+  'prada-papillon': 3,
+  'dior-hexagonale': 4,
+  'gucci-carree': 5,
+  'oeil-de-chat-strass': 3,
+  'oeil-de-chat-dore': 6,
+  'oeil-de-chat-noir': 8,
+  'moscot-soleil': 4,
+  'boss-ronde-noire': 7,
+  'boss-ronde-grise': 3,
+  'carree-ecaille': 6,
+  'louis-vuitton-vert': 2,
+  'soleil-ronde-vintage': 4,
+  'rectangle-bleu-nuit': 8,
+}
+
+export function getFrameStockCount(frame: FrameProduct): number {
+  if (!frame.inStock) return 0
+  return FRAME_STOCK_COUNTS[frame.id] ?? 5
+}
+
 export const SERVICES: ServiceItem[] = [
   {
     id: 'opticien',

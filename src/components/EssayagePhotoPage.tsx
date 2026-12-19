@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
+  getFrameStockCount,
   MEN_CATALOG_FRAMES,
   WHATSAPP_URL,
   WOMEN_CATALOG_FRAMES,
@@ -716,21 +717,37 @@ export function EssayagePhotoPage({
               <p className="font-sans text-[20px] font-bold leading-[1.2] text-[#1b2a4a]">
                 {selectedFrame.price}
               </p>
-              <span
-                className={`inline-flex h-[28px] items-center gap-[6px] rounded-full px-[10px] font-sans text-[12.5px] font-semibold ${
-                  selectedFrame.inStock
-                    ? 'bg-[#e1e8e4] text-[#1b2a4a]'
-                    : 'border border-[#c5a059] bg-[#fbf7ee] text-[#7a5c1e]'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`size-[7px] rounded-full ${
-                    selectedFrame.inStock ? 'bg-[#3d6b52]' : 'bg-[#c5a059]'
-                  }`}
-                />
-                <span>{selectedFrame.inStock ? 'En stock' : 'Sur commande'}</span>
-              </span>
+              {(() => {
+                const qty = getFrameStockCount(selectedFrame)
+                const isLow = qty > 0 && qty <= 4
+                return (
+                  <span
+                    className={`inline-flex h-[28px] items-center gap-[6px] rounded-full px-[10px] font-sans text-[12.5px] font-semibold ${
+                      qty === 0
+                        ? 'border border-[#c5a059] bg-[#fbf7ee] text-[#7a5c1e]'
+                        : isLow
+                          ? 'border border-[#fed7aa] bg-[#fff3e6] text-[#9a3412]'
+                          : 'bg-[#e1e8e4] text-[#1b2a4a]'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`size-[7px] rounded-full ${
+                        qty === 0 ? 'bg-[#c5a059]' : isLow ? 'bg-[#ea580c]' : 'bg-[#3d6b52]'
+                      }`}
+                    />
+                    <span>
+                      {qty === 0
+                        ? 'Sur commande'
+                        : isLow
+                          ? qty === 1
+                            ? 'Il reste 1 article'
+                            : `Il reste ${qty} articles`
+                          : `En stock (${qty})`}
+                    </span>
+                  </span>
+                )
+              })()}
               <span className="inline-flex h-[28px] items-center rounded-full border border-[#e2e8f0] bg-[#f8f9fa] px-[10px] font-sans text-[12px] font-semibold text-[#475569]">
                 Monture {selectedFrame.optical.sizeLabel} - {selectedFrame.optical.frameWidthMm} mm
               </span>

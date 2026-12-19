@@ -1,4 +1,4 @@
-import type { FrameProduct } from '../data/accueilData'
+import { getFrameStockCount, type FrameProduct } from '../data/accueilData'
 import { preloadFrame360Views } from '../data/frame360Views'
 import { BadgeDisponibilite } from './DesignPrimitives'
 
@@ -151,7 +151,7 @@ export function ProductCard({
             </button>
           )}
         </div>
-        <BadgeDisponibilite inStock={frame.inStock} />
+        <BadgeDisponibilite inStock={frame.inStock} stockCount={getFrameStockCount(frame)} />
       </div>
     </article>
   )
