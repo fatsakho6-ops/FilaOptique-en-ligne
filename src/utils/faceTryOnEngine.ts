@@ -791,11 +791,11 @@ export async function renderAnatomicalFallbackTryOn(params: {
       // Descendre la monture pour que le haut du cadre soit juste sous les sourcils
       // et que le pont repose naturellement sur le haut du nez
       const eyeMidY = (metrics.leftEyeY + metrics.rightEyeY) / 2
-      anchorX = metrics.noseTopX * 0.35 + metrics.noseSaddleX * 0.65
-      anchorY = metrics.noseSaddleY * 0.3 + eyeMidY * 0.7 + metrics.ipdPx * 0.14
-      // Largeur calée sur la largeur du visage aux tempes (repères 234 & 454), modulée par la taille réelle de la monture
-      const sizeRatio = Math.max(0.93, Math.min(1.07, params.frameWidthMm / 138))
-      targetW = metrics.faceWidthPx * 0.98 * sizeRatio
+      anchorX = metrics.noseTopX * 0.3 + metrics.noseSaddleX * 0.7
+      anchorY = metrics.noseSaddleY * 0.38 + eyeMidY * 0.62 + metrics.ipdPx * 0.24
+      // Largeur calée fidèlement aux tempes (évite l'effet monture trop large)
+      const sizeRatio = Math.max(0.92, Math.min(1.06, params.frameWidthMm / 138))
+      targetW = metrics.faceWidthPx * 0.91 * sizeRatio
       // Inclinaison alignée sur la ligne des yeux (iris 468 & 473)
       rollRad = metrics.rollRad
       // Rotation gauche/droite de la tête, pour la perspective
@@ -1011,39 +1011,100 @@ export async function loadPreparedTryOnFrame(
   return result
 }
 
+export interface SmoothedMirrorPose {
+  anchorX: number
+  anchorY: number
+  targetW: number
+  rollRad: number
+  yawRatio: number
+  yawRad: number
+}
+
 /**
- * Pose la monture en temps réel sur un canvas vidéo (Miroir en direct, style Le Petit Lunetier).
+ * Pose la monture en temps réel sur un canvas vidéo (Miroir en direct, style Le Petit Lunetier)
+ * avec lissage anti-tremblement, placement naturel sous les sourcils et ombres de contact réalistes.
  */
 export function drawLiveMirrorFrame(
   ctx: CanvasRenderingContext2D,
   prepared: PreparedLiveFrame,
   metrics: FaceMetrics,
   frameWidthMm: number,
-): void {
+  prevPose?: SmoothedMirrorPose | null,
+): SmoothedMirrorPose {
   const eyeMidY = (metrics.leftEyeY + metrics.rightEyeY) / 2
-  const anchorX = metrics.noseTopX * 0.35 + metrics.noseSaddleX * 0.65
-  const anchorY = metrics.noseSaddleY * 0.3 + eyeMidY * 0.7 + metrics.ipdPx * 0.14
-  const sizeRatio = Math.max(0.93, Math.min(1.07, frameWidthMm / 138))
-  const targetW = metrics.faceWidthPx * 0.98 * sizeRatio
-  const targetH = targetW * (prepared.height / Math.max(1, prepared.width))
+  const rawAnchorX = metrics.noseTopX * 0.3 + metrics.noseSaddleX * 0.7
+  // Placement naturel : le pont repose sur le nez et le haut de la monture reste sous les sourcils
+  const rawAnchorY = metrics.noseSaddleY * 0.38 + eyeMidY * 0.62 + metrics.ipdPx * 0.24
+  const sizeRatio = Math.max(0.92, Math.min(1.06, frameWidthMm / 138))
+  // Largeur fidèle aux tempes (évite l'effet monture trop large qui flotte)
+  const rawTargetW = metrics.faceWidthPx * 0.91 * sizeRatio
 
+  // Lissage temporel fluide (EMA) pour un maintien physique naturel sans micro-tremblements
+  const alpha = 0.42
+  const pose: SmoothedMirrorPose = prevPose
+    ? {
+        anchorX: prevPose.anchorX + (rawAnchorX - prevPose.anchorX) * alpha,
+        anchorY: prevPose.anchorY + (rawAnchorY - prevPose.anchorY) * alpha,
+        targetW: prevPose.targetW + (rawTargetW - prevPose.targetW) * alpha,
+        rollRad: prevPose.rollRad + (metrics.rollRad - prevPose.rollRad) * alpha,
+        yawRatio: prevPose.yawRatio + (metrics.yawRatio - prevPose.yawRatio) * alpha,
+        yawRad: prevPose.yawRad + (metrics.yawRad - prevPose.yawRad) * alpha,
+      }
+    : {
+        anchorX: rawAnchorX,
+        anchorY: rawAnchorY,
+        targetW: rawTargetW,
+        rollRad: metrics.rollRad,
+        yawRatio: metrics.yawRatio,
+        yawRad: metrics.yawRad,
+      }
+
+  const targetH = pose.targetW * (prepared.height / Math.max(1, prepared.width))
   const warped = warpFrameForHeadTurn(
     prepared.canvas,
     prepared.width,
     prepared.height,
-    targetW,
+    pose.targetW,
     targetH,
-    metrics.yawRatio,
-    metrics.yawRad,
+    pose.yawRatio,
+    pose.yawRad,
   )
 
   ctx.save()
-  ctx.translate(anchorX, anchorY)
-  ctx.rotate(metrics.rollRad)
-  ctx.shadowColor = 'rgba(18, 10, 6, 0.28)'
-  ctx.shadowBlur = Math.max(4, targetW * 0.018)
+  ctx.translate(pose.anchorX, pose.anchorY)
+  ctx.rotate(pose.rollRad)
+
+  // 1. Ombre de contact douce sur l'arête du nez (ancre visuellement les lunettes sur la peau)
+  const noseShadow = ctx.createRadialGradient(
+    0,
+    -targetH * 0.02,
+    pose.targetW * 0.01,
+    0,
+    targetH * 0.05,
+    pose.targetW * 0.12,
+  )
+  noseShadow.addColorStop(0, 'rgba(18, 10, 5, 0.30)')
+  noseShadow.addColorStop(1, 'rgba(18, 10, 5, 0)')
+  ctx.fillStyle = noseShadow
+  ctx.beginPath()
+  ctx.ellipse(0, targetH * 0.04, pose.targetW * 0.11, targetH * 0.12, 0, 0, Math.PI * 2)
+  ctx.fill()
+
+  // 2. Ombre douce portée sous le bas de la monture sur les pommettes
+  ctx.save()
+  ctx.globalAlpha = 0.24
+  ctx.filter = `blur(${Math.max(3, Math.round(pose.targetW * 0.016))}px) brightness(0.12)`
+  ctx.drawImage(warped.canvas, -warped.bridgeX, -warped.bridgeY + Math.max(3, targetH * 0.08))
+  ctx.restore()
+
+  // 3. Pose de la monture HD avec léger adoucissement de contraste pour fondre avec la webcam
+  ctx.filter = 'contrast(0.98) saturate(0.96)'
+  ctx.shadowColor = 'rgba(16, 10, 6, 0.24)'
+  ctx.shadowBlur = Math.max(3, pose.targetW * 0.014)
   ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = Math.max(2, targetH * 0.04)
+  ctx.shadowOffsetY = Math.max(2, targetH * 0.032)
   ctx.drawImage(warped.canvas, -warped.bridgeX, -warped.bridgeY)
   ctx.restore()
+
+  return pose
 }

@@ -16,6 +16,7 @@ import {
   renderAnatomicalFallbackTryOn,
   selectPrimaryFaceIndex,
   type PreparedLiveFrame,
+  type SmoothedMirrorPose,
 } from '../utils/faceTryOnEngine'
 import { generatePhotorealisticAITryOn } from '../utils/geminiTryOn'
 import { saveImageToPhoneGallery } from '../utils/saveImageToGallery'
@@ -310,6 +311,7 @@ export function EssayagePhotoPage({
       preparedLiveFrameRef.current = prepared
 
       let lastVideoTime = -1
+      let smoothedPose: SmoothedMirrorPose | null = null
       const tick = () => {
         const v = videoRef.current
         const canvas = liveCanvasRef.current
@@ -336,13 +338,16 @@ export function EssayagePhotoPage({
                   matrix,
                 )
                 if (metrics) {
-                  drawLiveMirrorFrame(
+                  smoothedPose = drawLiveMirrorFrame(
                     ctx,
                     preparedLiveFrameRef.current,
                     metrics,
                     selectedFrameRef.current.optical.frameWidthMm,
+                    smoothedPose,
                   )
                 }
+              } else {
+                smoothedPose = null
               }
             } catch {
               // Ignore single-frame detection glitch smoothly
