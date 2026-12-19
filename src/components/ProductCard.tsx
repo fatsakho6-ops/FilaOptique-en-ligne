@@ -8,6 +8,7 @@ interface ProductCardProps {
   onToggleFavorite: (id: string) => void
   onSelect: (frame: FrameProduct) => void
   onQuickAdd?: (frame: FrameProduct) => void
+  onTryOn?: (frame: FrameProduct) => void
 }
 
 export function ProductCard({
@@ -16,6 +17,7 @@ export function ProductCard({
   onToggleFavorite,
   onSelect,
   onQuickAdd,
+  onTryOn,
 }: ProductCardProps) {
   const hdCardSrc = frame.image
   const useCustomCrop = Boolean(frame.imageCustomCrop)
@@ -107,10 +109,40 @@ export function ProductCard({
           </svg>
         </button>
 
-        <div className="pointer-events-none absolute bottom-[10px] left-[10px] flex items-center rounded-[999px] bg-white px-[10px] py-[6px] opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100">
-          <span className="font-sans text-[13px] font-normal leading-[1.4] text-[#1b2a4a] whitespace-nowrap">
-            Voir la monture </span>
-        </div>
+        {onTryOn ? (
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation()
+              onTryOn(frame)
+            }}
+            aria-label={`Essayer ${frame.name} virtuellement`}
+            className="absolute bottom-[8px] left-[8px] z-10 inline-flex h-[28px] cursor-pointer items-center gap-[5px] rounded-[999px] border border-[#1b2a4a]/15 bg-white/95 px-[10px] font-sans text-[11.5px] font-semibold text-[#1b2a4a] shadow-xs backdrop-blur-xs transition-all duration-150 hover:border-[#c5a059] hover:bg-[#1b2a4a] hover:text-white active:scale-95"
+          >
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <path d="M4 8a2 2 0 0 1 2-2h2l1.4-2h5.2L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" />
+              <circle cx="12" cy="12.5" r="3" />
+            </svg>
+            <span>Essayer</span>
+          </button>
+        ) : (
+          <div className="pointer-events-none absolute bottom-[10px] left-[10px] flex items-center rounded-[999px] bg-white px-[10px] py-[6px] opacity-0 shadow-sm transition-opacity duration-200 group-hover:opacity-100">
+            <span className="font-sans text-[13px] font-normal leading-[1.4] text-[#1b2a4a] whitespace-nowrap">
+              Voir la monture
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex w-full min-w-0 flex-col items-start gap-[8px] px-[12px] pt-[12px] pb-[14px]">

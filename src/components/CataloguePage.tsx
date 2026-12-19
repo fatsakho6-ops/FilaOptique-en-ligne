@@ -45,6 +45,7 @@ interface CataloguePageProps {
   onSelectFrame: (frame: FrameProduct) => void
   onSwitchGender?: (nextGender: CatalogGender) => void
   onQuickAdd?: (frame: FrameProduct) => void
+  onTryOnFrame?: (frame: FrameProduct) => void
 }
 
 const CATEGORY_PILLS: Array<{ id: CatalogCategoryFilter; label: string; shortLabel: string }> = [
@@ -97,6 +98,7 @@ export function CataloguePage({
   onSelectFrame,
   onSwitchGender,
   onQuickAdd,
+  onTryOnFrame,
 }: CataloguePageProps) {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const activeFilterCount =
@@ -433,6 +435,7 @@ export function CataloguePage({
                   onToggleFavorite={onToggleFavorite}
                   onSelect={onSelectFrame}
                   onQuickAdd={onQuickAdd}
+                  onTryOn={onTryOnFrame}
                 />
               ))}
             </div>

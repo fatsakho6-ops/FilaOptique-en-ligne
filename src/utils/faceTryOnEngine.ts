@@ -938,3 +938,112 @@ function warpFrameForHeadTurn(
 function fwOr(n: number): number {
   return Math.max(1, n)
 }
+
+export interface PreparedLiveFrame {
+  canvas: HTMLCanvasElement
+  width: number
+  height: number
+}
+
+const preparedLiveFrameCache = new Map<string, PreparedLiveFrame>()
+
+function loadImageElement(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error('Impossible de charger la monture.'))
+    img.src = src
+  })
+}
+
+/**
+ * Charge et prépare une fois une monture PNG transparente pour le Miroir en direct (30 FPS, 0 FCFA).
+ */
+export async function loadPreparedTryOnFrame(
+  framePngUrl: string,
+  frameType: 'Vue' | 'Soleil' | 'Photogray' = 'Vue',
+): Promise<PreparedLiveFrame> {
+  const cacheKey = `${framePngUrl}::${frameType}`
+  const existing = preparedLiveFrameCache.get(cacheKey)
+  if (existing) return existing
+
+  const frameImg = await loadImageElement(framePngUrl)
+  const fw = fwOr(frameImg.naturalWidth)
+  const fh = fwOr(frameImg.naturalHeight)
+  const probe = document.createElement('canvas')
+  probe.width = fw
+  probe.height = fh
+  const pCtx = probe.getContext('2d')
+
+  let cropX = 0
+  let cropY = 0
+  let cropW = fw
+  let cropH = fh
+  if (pCtx) {
+    pCtx.drawImage(frameImg, 0, 0)
+    const { data } = pCtx.getImageData(0, 0, fw, fh)
+    let minX = fw
+    let minY = fh
+    let maxX = 0
+    let maxY = 0
+    for (let y = 0; y < fh; y += 2) {
+      for (let x = 0; x < fw; x += 2) {
+        if (data[(y * fw + x) * 4 + 3] > 28) {
+          if (x < minX) minX = x
+          if (x > maxX) maxX = x
+          if (y < minY) minY = y
+          if (y > maxY) maxY = y
+        }
+      }
+    }
+    if (maxX > minX && maxY > minY) {
+      cropX = Math.max(0, minX - 2)
+      cropY = Math.max(0, minY - 2)
+      cropW = Math.min(fw - cropX, maxX - minX + 4)
+      cropH = Math.min(fh - cropY, maxY - minY + 4)
+    }
+  }
+
+  const canvas = prepareLensFilteredFrameCanvas(frameImg, cropX, cropY, cropW, cropH, frameType)
+  const result: PreparedLiveFrame = { canvas, width: cropW, height: cropH }
+  preparedLiveFrameCache.set(cacheKey, result)
+  return result
+}
+
+/**
+ * Pose la monture en temps réel sur un canvas vidéo (Miroir en direct, style Le Petit Lunetier).
+ */
+export function drawLiveMirrorFrame(
+  ctx: CanvasRenderingContext2D,
+  prepared: PreparedLiveFrame,
+  metrics: FaceMetrics,
+  frameWidthMm: number,
+): void {
+  const eyeMidY = (metrics.leftEyeY + metrics.rightEyeY) / 2
+  const anchorX = metrics.noseTopX * 0.35 + metrics.noseSaddleX * 0.65
+  const anchorY = metrics.noseSaddleY * 0.3 + eyeMidY * 0.7 + metrics.ipdPx * 0.14
+  const sizeRatio = Math.max(0.93, Math.min(1.07, frameWidthMm / 138))
+  const targetW = metrics.faceWidthPx * 0.98 * sizeRatio
+  const targetH = targetW * (prepared.height / Math.max(1, prepared.width))
+
+  const warped = warpFrameForHeadTurn(
+    prepared.canvas,
+    prepared.width,
+    prepared.height,
+    targetW,
+    targetH,
+    metrics.yawRatio,
+    metrics.yawRad,
+  )
+
+  ctx.save()
+  ctx.translate(anchorX, anchorY)
+  ctx.rotate(metrics.rollRad)
+  ctx.shadowColor = 'rgba(18, 10, 6, 0.28)'
+  ctx.shadowBlur = Math.max(4, targetW * 0.018)
+  ctx.shadowOffsetX = 0
+  ctx.shadowOffsetY = Math.max(2, targetH * 0.04)
+  ctx.drawImage(warped.canvas, -warped.bridgeX, -warped.bridgeY)
+  ctx.restore()
+}

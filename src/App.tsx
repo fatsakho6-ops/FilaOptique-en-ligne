@@ -1034,6 +1034,7 @@ export default function App() {
           onSelectFrame={openProduct}
           onSwitchGender={(next) => openCatalog(next)}
           onQuickAdd={handleQuickAddFrame}
+          onTryOnFrame={(f) => openTryOn(f)}
         />
       ) : page.kind === 'catalogue-homme' ? (
         <CataloguePage
@@ -1056,6 +1057,7 @@ export default function App() {
           onSelectFrame={openProduct}
           onSwitchGender={(next) => openCatalog(next)}
           onQuickAdd={handleQuickAddFrame}
+          onTryOnFrame={(f) => openTryOn(f)}
         />
       ) : page.kind === 'produit' && selectedProductFrame ? (
         <FicheProduitPage
@@ -1451,6 +1453,7 @@ export default function App() {
                     onToggleFavorite={handleToggleFavorite}
                     onSelect={openProduct}
                     onQuickAdd={handleQuickAddFrame}
+                    onTryOn={(f) => openTryOn(f)}
                   />
                 ))}
               </div>
@@ -1515,6 +1518,7 @@ export default function App() {
                         onToggleFavorite={handleToggleFavorite}
                         onSelect={openProduct}
                         onQuickAdd={handleQuickAddFrame}
+                        onTryOn={(f) => openTryOn(f)}
                       />
                     ))}
                   </div>
