@@ -740,7 +740,7 @@ export default function App() {
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">- </span>
                 <span className="whitespace-nowrap text-white/90">
-                  Retrait et réglage offerts - {shopSettings.shopInfo.address} - Wave et Orange Money
+                  Retrait en boutique - {shopSettings.shopInfo.address} - Wave et Orange Money
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">- </span>
               </div>

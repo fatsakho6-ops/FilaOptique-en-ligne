@@ -219,7 +219,7 @@ export function VerifierOrdonnancePage({
             {
               code: '04',
               title: 'Préparation et remise',
-              desc: 'Le délai dépend de la commande - livraison 2 000 FCFA ou retrait gratuit à Pikine',
+              desc: 'Le délai dépend de la commande - livraison 2 000 FCFA ou retrait à Pikine',
               state: 'pending',
             },
           ].map((step) => (
@@ -472,7 +472,7 @@ export function MonDevisPage({
             Mon devis n° {data.quoteNumber}
           </h1>
           <p className="font-sans text-[16px] text-[#49556e]">
-            Valable 7 jours - envoyé par l’opticien
+            Envoyé par l’opticien
           </p>
         </div>
         <span className="rounded-[999px] bg-[#e1e8e4] px-[14px] py-[6px] font-sans text-[13px] font-medium text-[#3d6b52]">
@@ -605,7 +605,7 @@ export function MonDevisPage({
 
           <p className="font-sans text-[13px] leading-[1.4] text-[#49556e]">
             Le délai dépend de la commande après l’avance, puis livraison (2 000 FCFA) ou retrait
-            gratuit à Pikine.
+            à Pikine.
           </p>
         </aside>
       </div>

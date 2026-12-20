@@ -316,7 +316,7 @@ export function AccueilModals({
               <>
                 <p className="font-sans text-[15px] leading-[1.55] text-[#49556e]">
                   Vous n’avez pas encore d’ordonnance ? Laissez votre numéro et notre opticien vous
-                  rappelle gratuitement.
+                  rappelle.
                 </p>
                 <label className="flex flex-col gap-[6px]">
                   <span className="font-sans text-[14px] font-semibold text-[#1b2a4a]">
@@ -467,7 +467,7 @@ export function AccueilModals({
               <li>- Ordonnance vérifiée par notre opticien avant montage</li>
               <li>
                 - Livraison partout au Sénégal ({formatFcfa(shopSettings.salesRules.deliveryFee)} -{' '}
-                {shopSettings.salesRules.delayText}) ou retrait gratuit à{' '}
+                {shopSettings.salesRules.delayText}) ou retrait à{' '}
                 {shopSettings.shopInfo.address}
               </li>
             </ul>
@@ -477,15 +477,13 @@ export function AccueilModals({
                 Retours et échanges
               </h3>
               <p className="font-sans text-[13.5px] leading-[1.55] text-[#475569]">
-                <strong className="text-[#1b2a4a]">Montures seules (soleil ou sans correction) :</strong>{' '}
-                échange possible en boutique sous 7 jours si la monture est intacte, non portée et
-                dans son étui d’origine.
+                Pour un échange ou un problème avec votre commande, contactez la boutique sur
+                WhatsApp au 77 243 58 22 ou passez à la boutique de Pikine, en face Saf Bar.
+                L&apos;opticien étudie chaque demande avec vous.
               </p>
               <p className="font-sans text-[13.5px] leading-[1.55] text-[#475569]">
-                <strong className="text-[#1b2a4a]">Lunettes avec verres correcteurs :</strong> les
-                verres étant taillés sur mesure selon votre ordonnance, ils ne sont pas remboursables,
-                mais Magnone Biteye assure gratuitement tout réglage de monture et la vérification
-                de votre confort visuel à la boutique de Pikine.
+                Les verres de vue sont fabriqués selon votre ordonnance : demandez conseil à
+                l&apos;opticien avant de commander.
               </p>
             </div>
             <div className="flex flex-wrap gap-[12px] pt-[8px]">

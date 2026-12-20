@@ -1375,12 +1375,6 @@ export function EssayagePhotoPage({
               .
             </p>
 
-            <div className="w-full rounded-[10px] bg-[#f3ecde] px-[14px] py-[11px]">
-              <p className="font-sans text-[12.5px] font-normal leading-[1.45] text-[#1b2a4a]">
-                Une photo de face, bien éclairée et sans lunettes, pour un meilleur aperçu.
-              </p>
-            </div>
-
             <p className="font-sans text-[12.5px] font-normal leading-[1.45] text-[#49556e] lg:hidden">
               Aperçu indicatif. Un essai en boutique permet de confirmer le confort et la taille.
             </p>

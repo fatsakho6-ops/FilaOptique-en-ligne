@@ -72,8 +72,7 @@ export function ConfirmationEtSuiviPage({
           shortLabel: 'Remise',
           title: 'Remise en main propre',
           subtitle: 'À votre adresse à Dakar',
-          opticianNote:
-            'Votre commande est bien livrée. Passez quand vous souhaitez à Pikine pour un réglage gratuit de vos branches.',
+          opticianNote: 'Votre commande est bien livrée.',
         },
       ]
     : [
@@ -111,8 +110,7 @@ export function ConfirmationEtSuiviPage({
           shortLabel: 'Retirée',
           title: 'Retirée et ajustée',
           subtitle: 'Merci pour votre visite',
-          opticianNote:
-            'Merci pour votre passage chez Fila Optique. L’entretien et les petits réglages restent offerts à la boutique.',
+          opticianNote: 'Merci pour votre passage chez Fila Optique.',
         },
       ]
 

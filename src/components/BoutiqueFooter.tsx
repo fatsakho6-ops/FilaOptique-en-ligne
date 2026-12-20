@@ -60,8 +60,8 @@ export function BoutiqueFooter({
           </button>
 
           <p className="max-w-[300px] font-sans text-[13.5px] leading-[1.6] text-white/80">
-            Votre opticien à Pikine, Dakar. Montures soigneusement choisies, verres correcteurs sur
-            mesure et conseil personnalisé en boutique comme sur WhatsApp.
+            Des montures choisies avec soin, des verres faits selon votre ordonnance, et un
+            opticien pour vous conseiller en boutique ou sur WhatsApp.
           </p>
 
           <div className="mt-[4px] flex flex-col gap-[6px] font-sans text-[13px] text-white/85">

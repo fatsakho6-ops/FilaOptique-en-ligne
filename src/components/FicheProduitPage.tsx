@@ -207,40 +207,16 @@ export function FicheProduitPage({
             {frame.name}
           </h1>
 
-          {/* Prix et disponibilité (style Jumia avec quantité restante) */}
-          <div className="flex w-full flex-col gap-[8px]">
-            <div className="flex w-full items-center justify-between gap-[16px]">
-              <p className="font-sans text-[18px] font-bold leading-[1.3] text-[#1b2a4a]">
-                {frame.price}
-              </p>
-              <BadgeDisponibilite
-                inStock={frame.inStock}
-                stockCount={getFrameStockCount(frame)}
-                detailed
-              />
-            </div>
-            {(() => {
-              const qty = getFrameStockCount(frame)
-              if (qty > 0 && qty <= 4) {
-                const pct = Math.max(18, Math.min(85, Math.round((qty / 10) * 100)))
-                return (
-                  <div className="flex w-full flex-col gap-[5px]">
-                    <div className="h-[5px] w-full overflow-hidden rounded-full bg-[#e5e7eb]">
-                      <div
-                        className="h-full rounded-full bg-[#ea580c] transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <p className="font-sans text-[12px] font-semibold text-[#9a3412]">
-                      {qty === 1
-                        ? 'Dernier exemplaire disponible en boutique'
-                        : `Stock limité : plus que ${qty} articles disponibles en boutique`}
-                    </p>
-                  </div>
-                )
-              }
-              return null
-            })()}
+          {/* Prix et disponibilité (affiché une seule fois) */}
+          <div className="flex w-full items-center justify-between gap-[16px]">
+            <p className="font-sans text-[18px] font-bold leading-[1.3] text-[#1b2a4a]">
+              {frame.price}
+            </p>
+            <BadgeDisponibilite
+              inStock={frame.inStock}
+              stockCount={getFrameStockCount(frame)}
+              detailed
+            />
           </div>
 
           <p className="w-full font-sans text-[13px] font-normal leading-[1.4] text-[#49556e]">
@@ -250,13 +226,11 @@ export function FicheProduitPage({
           {/* Livraison et retrait */}
           <div className="flex w-full flex-col items-start gap-[8px] rounded-[12px] bg-[#e1e8e4] p-[16px] leading-[1.4] text-[#1b2a4a]">
             <p className="w-full font-sans text-[14px] font-semibold">
-              {frame.inStock
-                ? `En stock - ${shopSettings.salesRules.delayText}`
-                : `Sur commande - ${shopSettings.salesRules.delayText}`}
+              {shopSettings.salesRules.delayText}
             </p>
             <p className="w-full font-sans text-[13px] font-normal">
-              Livraison {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) ou retrait
-              gratuit à {shopSettings.shopInfo.address}
+              Livraison {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) partout au
+              Sénégal ou retrait à {shopSettings.shopInfo.address}
             </p>
           </div>
 

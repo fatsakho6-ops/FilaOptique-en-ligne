@@ -143,7 +143,7 @@ export function GuideDesVerresPage({
             Vous <span className="italic text-[#7a5c1e]">hésitez</span> ?
           </h2>
           <p className="font-sans text-[15px] leading-[1.5] text-[#475569]">
-            Un opticien vous rappelle gratuitement pour vous conseiller.
+            Un opticien vous rappelle pour vous conseiller.
           </p>
           <button
             type="button"
@@ -286,7 +286,7 @@ export function EtreRappelePage({
             Être <span className="italic text-[#8e6e30]">rappelé</span>
           </h1>
           <p className="font-sans text-[16px] leading-[1.5] text-[#49556e]">
-            Un opticien de Fila Optique vous rappelle pour vous conseiller. C’est gratuit.
+            Un opticien de Fila Optique vous rappelle pour vous conseiller.
           </p>
 
           <div className="grid grid-cols-1 gap-[16px] sm:grid-cols-2">

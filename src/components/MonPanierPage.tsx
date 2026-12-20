@@ -197,7 +197,7 @@ export function MonPanierPage({
             {/* Bloc sauge exact Figma (783:5404) */}
             <div className="flex w-full flex-col gap-[8px] rounded-[12px] bg-[#e1e8e4] p-[24px] leading-[1.4] text-[#1b2a4a]">
               <p className="font-sans text-[14px] font-semibold">
-                À vous de choisir : livraison ou retrait gratuit
+                À vous de choisir : livraison ou retrait en boutique
               </p>
               <p className="font-sans text-[13px] font-normal">
                 Livraison partout au Sénégal ou retrait à la boutique de Pikine - le délai dépend de la commande.

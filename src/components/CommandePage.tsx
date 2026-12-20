@@ -235,7 +235,7 @@ export function CommandePage({
                   Retrait à la boutique
                 </span>
                 <span className="font-sans text-[13px] font-normal text-[#49556e]">
-                  Gratuit - Pikine, en face Saf Bar
+                  0 FCFA - Pikine, en face Saf Bar
                 </span>
               </span>
             </button>
@@ -333,7 +333,7 @@ export function CommandePage({
                 Fila Optique - Pikine, en face Saf Bar
               </p>
               <p className="font-sans text-[13px] font-normal">
-                Retrait gratuit - Nous vous prévenons quand votre commande est prête.
+                Retrait en boutique - Nous vous prévenons quand votre commande est prête.
               </p>
             </div>
           )}
