@@ -9,14 +9,7 @@ import {
 } from '../data/accueilData'
 import { getTryOnFrontPngUrl, preloadFrame360Views } from '../data/frame360Views'
 import {
-  drawLiveMirrorFrame,
-  extractFaceMetrics,
-  getVideoFaceLandmarker,
-  loadPreparedTryOnFrame,
   renderAnatomicalFallbackTryOn,
-  selectPrimaryFaceIndex,
-  type PreparedLiveFrame,
-  type SmoothedMirrorPose,
 } from '../utils/faceTryOnEngine'
 import { generatePhotorealisticAITryOn } from '../utils/geminiTryOn'
 import { saveImageToPhoneGallery } from '../utils/saveImageToGallery'
@@ -110,16 +103,12 @@ export function EssayagePhotoPage({
   const [showOriginal, setShowOriginal] = useState(false)
   const [showPhotoSourceMenu, setShowPhotoSourceMenu] = useState(false)
 
-  // Mode Miroir en direct (style Le Petit Lunetier, 30 FPS temps réel gratuit)
-  const [liveMirrorMode, setLiveMirrorMode] = useState(false)
-  const [liveMirrorReady, setLiveMirrorReady] = useState(false)
-
   // Mode Comparaison côte à côte de 2 montures essayées (style EasyLunettes)
   const [compareMode, setCompareMode] = useState(false)
   const [compareLeftId, setCompareLeftId] = useState<string | null>(null)
   const [compareRightId, setCompareRightId] = useState<string | null>(null)
 
-  // Caméra selfie / miroir
+  // Caméra selfie
   const [cameraOpen, setCameraOpen] = useState(false)
   const [cameraStarting, setCameraStarting] = useState(false)
   const [cameraError, setCameraError] = useState<string | null>(null)
@@ -131,10 +120,6 @@ export function EssayagePhotoPage({
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
-  const liveCanvasRef = useRef<HTMLCanvasElement | null>(null)
-  const liveRafRef = useRef<number | null>(null)
-  const preparedLiveFrameRef = useRef<PreparedLiveFrame | null>(null)
-  const selectedFrameRef = useRef<FrameProduct>(selectedFrame)
   const streamRef = useRef<MediaStream | null>(null)
   const localSeqRef = useRef(0)
   const aiAbortRef = useRef<AbortController | null>(null)
@@ -143,26 +128,9 @@ export function EssayagePhotoPage({
   const localCacheRef = useRef<Record<string, string>>({})
 
   useEffect(() => {
-    selectedFrameRef.current = selectedFrame
     setCatalogTab(selectedFrame.category === 'Homme' ? 'homme' : 'femme')
     setShowOriginal(false)
   }, [selectedFrame])
-
-  // Précharge la monture courante pour le Miroir en direct (changement instantané 0 ms)
-  useEffect(() => {
-    if (!liveMirrorMode) return
-    let active = true
-    void loadPreparedTryOnFrame(getTryOnFrontPngUrl(selectedFrame.id), selectedFrame.type)
-      .then((prepared) => {
-        if (active) preparedLiveFrameRef.current = prepared
-      })
-      .catch(() => {
-        // ignore
-      })
-    return () => {
-      active = false
-    }
-  }, [liveMirrorMode, selectedFrame.id, selectedFrame.type])
 
   // Annule toute requête IA en cours en quittant la page
   useEffect(() => {
@@ -205,10 +173,6 @@ export function EssayagePhotoPage({
         : 'Lunettes de vue'
 
   const stopCamera = useCallback(() => {
-    if (liveRafRef.current !== null) {
-      window.cancelAnimationFrame(liveRafRef.current)
-      liveRafRef.current = null
-    }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop())
       streamRef.current = null
@@ -218,150 +182,7 @@ export function EssayagePhotoPage({
     }
     setCameraOpen(false)
     setCameraStarting(false)
-    setLiveMirrorMode(false)
-    setLiveMirrorReady(false)
   }, [])
-
-  const startLiveMirror = useCallback(async () => {
-    setShowPhotoSourceMenu(false)
-    setCompareMode(false)
-    setCameraError(null)
-    setLiveMirrorMode(true)
-    setLiveMirrorReady(false)
-    setCameraOpen(true)
-    setCameraStarting(true)
-
-    if (!navigator.mediaDevices?.getUserMedia) {
-      stopCamera()
-      setCameraError(
-        'Le miroir en direct n’est pas disponible sur ce navigateur. Utilisez "Prendre un selfie" ou "Importer une photo".',
-      )
-      return
-    }
-
-    let stream: MediaStream
-    try {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'user' },
-          audio: false,
-        })
-      } catch (firstErr: unknown) {
-        const errName = firstErr instanceof Error ? firstErr.name : ''
-        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-          throw firstErr
-        }
-        // Fallback simple si facingMode n'est pas supporté sur la webcam
-        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
-      }
-    } catch (err: unknown) {
-      stopCamera()
-      const errName = err instanceof Error ? err.name : ''
-      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-        setCameraError(
-          'Caméra bloquée par le navigateur. Autorisez la caméra dans les réglages du site (icône aA / cadenas), ou cliquez sur "Prendre un selfie".',
-        )
-      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
-        setCameraError(
-          'Votre caméra est déjà utilisée par une autre application (ou un appel en cours). Utilisez "Prendre un selfie" ou "Importer une photo".',
-        )
-      } else {
-        setCameraError(
-          'Aucune caméra accessible en direct sur cet appareil. Utilisez "Prendre un selfie" ou "Importer une photo".',
-        )
-      }
-      return
-    }
-
-    streamRef.current = stream
-
-    // Attendre que l'élément <video> soit monté par React (évite videoRef.current === null)
-    let video = videoRef.current
-    for (let i = 0; i < 12 && !video; i++) {
-      await new Promise((r) => window.requestAnimationFrame(r))
-      video = videoRef.current
-    }
-    if (!video || !streamRef.current) {
-      stopCamera()
-      return
-    }
-
-    try {
-      video.srcObject = stream
-      video.setAttribute('playsinline', 'true')
-      video.muted = true
-      await video.play()
-    } catch {
-      // Sur certains navigateurs mobiles, play() peut nécessiter un second essai silencieux
-    }
-
-    setCameraStarting(false)
-    setLiveMirrorReady(true)
-
-    // Charger MediaPipe + monture EN ARRIÈRE-PLAN sans jamais bloquer ni couper la vidéo en direct
-    try {
-      const [landmarker, prepared] = await Promise.all([
-        getVideoFaceLandmarker(),
-        loadPreparedTryOnFrame(
-          getTryOnFrontPngUrl(selectedFrameRef.current.id),
-          selectedFrameRef.current.type,
-        ),
-      ])
-      if (!streamRef.current) return
-      preparedLiveFrameRef.current = prepared
-
-      let lastVideoTime = -1
-      let smoothedPose: SmoothedMirrorPose | null = null
-      const tick = () => {
-        const v = videoRef.current
-        const canvas = liveCanvasRef.current
-        if (!v || !canvas || !streamRef.current) return
-        if (v.readyState >= 2 && v.videoWidth > 0 && v.videoHeight > 0) {
-          if (canvas.width !== v.videoWidth || canvas.height !== v.videoHeight) {
-            canvas.width = v.videoWidth
-            canvas.height = v.videoHeight
-          }
-          const ctx = canvas.getContext('2d')
-          if (ctx && v.currentTime !== lastVideoTime) {
-            lastVideoTime = v.currentTime
-            ctx.clearRect(0, 0, canvas.width, canvas.height)
-            try {
-              const det = landmarker.detectForVideo(v, performance.now())
-              const idx = selectPrimaryFaceIndex(det.faceLandmarks)
-              if (idx >= 0 && preparedLiveFrameRef.current) {
-                const matrix = det.facialTransformationMatrixes?.[idx] ?? null
-                const metrics = extractFaceMetrics(
-                  det.faceLandmarks[idx],
-                  canvas.width,
-                  canvas.height,
-                  true,
-                  matrix,
-                )
-                if (metrics) {
-                  smoothedPose = drawLiveMirrorFrame(
-                    ctx,
-                    preparedLiveFrameRef.current,
-                    metrics,
-                    selectedFrameRef.current.optical.frameWidthMm,
-                    smoothedPose,
-                    selectedFrameRef.current.optical.rimColor,
-                  )
-                }
-              } else {
-                smoothedPose = null
-              }
-            } catch {
-              // Ignore single-frame detection glitch smoothly
-            }
-          }
-        }
-        liveRafRef.current = window.requestAnimationFrame(tick)
-      }
-      liveRafRef.current = window.requestAnimationFrame(tick)
-    } catch {
-      // Si MediaPipe ne démarre pas sur un appareil ancien, la vidéo reste active pour prendre un selfie
-    }
-  }, [stopCamera])
 
   useEffect(() => {
     return () => {
@@ -728,60 +549,24 @@ export function EssayagePhotoPage({
       <div className="grid w-full grid-cols-1 items-start gap-[20px] lg:grid-cols-[minmax(0,1.18fr)_minmax(0,1fr)] lg:gap-[32px]">
         {/* COLONNE GAUCHE : Sélecteur Photo / Miroir en direct / Comparer 2 montures */}
         <section className="flex w-full min-w-0 flex-col gap-[12px]">
-          {/* Barre de modes (le meilleur de Le Petit Lunetier + EasyLunettes, simple et accessible) */}
-          <div
-            role="tablist"
-            aria-label="Mode d'essayage virtuel"
-            className="flex flex-wrap items-center gap-[8px]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={!liveMirrorMode && !compareMode}
-              data-active-pill={!liveMirrorMode && !compareMode ? 'true' : undefined}
-              onClick={() => {
-                if (cameraOpen) stopCamera()
-                setCompareMode(false)
-              }}
-              className={`inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full px-[14px] font-sans text-[13px] font-semibold transition-colors ${
-                !liveMirrorMode && !compareMode
-                  ? 'bg-[#1b2a4a] text-white'
-                  : 'border border-[#cbd5e1] bg-white text-[#475569] hover:border-[#1b2a4a] hover:text-[#1b2a4a]'
-              }`}
-            >
-              <span>Sur ma photo</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={liveMirrorMode}
-              data-active-pill={liveMirrorMode ? 'true' : undefined}
-              onClick={() => {
-                if (liveMirrorMode) {
-                  stopCamera()
-                } else {
-                  void startLiveMirror()
-                }
-              }}
-              className={`inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full px-[14px] font-sans text-[13px] font-semibold transition-colors ${
-                liveMirrorMode
-                  ? 'bg-[#1b2a4a] text-white'
-                  : 'border border-[#cbd5e1] bg-white text-[#475569] hover:border-[#1b2a4a] hover:text-[#1b2a4a]'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`size-[7px] rounded-full ${liveMirrorMode ? 'animate-pulse bg-[#34d399]' : 'bg-[#c5a059]'}`}
-              />
-              <span>Miroir en direct</span>
-            </button>
-
-            {triedEntries.length >= 2 && (
+          {/* Onglet Comparer (apparaît dès 2 montures essayées) */}
+          {triedEntries.length >= 2 && (
+            <div className="flex flex-wrap items-center gap-[8px]">
               <button
                 type="button"
-                role="tab"
-                aria-selected={compareMode}
+                data-active-pill={!compareMode ? 'true' : undefined}
+                onClick={() => setCompareMode(false)}
+                className={`inline-flex h-[36px] cursor-pointer items-center gap-[6px] rounded-full px-[14px] font-sans text-[13px] font-semibold transition-colors ${
+                  !compareMode
+                    ? 'bg-[#1b2a4a] text-white'
+                    : 'border border-[#cbd5e1] bg-white text-[#475569] hover:border-[#1b2a4a] hover:text-[#1b2a4a]'
+                }`}
+              >
+                <span>Ma photo</span>
+              </button>
+
+              <button
+                type="button"
                 data-active-pill={compareMode ? 'true' : undefined}
                 onClick={() => {
                   if (cameraOpen) stopCamera()
@@ -795,8 +580,8 @@ export function EssayagePhotoPage({
               >
                 <span>Comparer ({triedEntries.length})</span>
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           {compareMode && compareLeftEntry && compareRightEntry ? (
             /* VUE COMPARAISON CÔTÉ À CÔTE (style EasyLunettes) */
@@ -872,31 +657,16 @@ export function EssayagePhotoPage({
                   muted
                   className="block size-full -scale-x-100 object-cover"
                 />
-                {liveMirrorMode && (
-                  <canvas
-                    ref={liveCanvasRef}
-                    className="pointer-events-none absolute inset-0 block size-full object-cover"
-                  />
-                )}
-                {!cameraStarting && !liveMirrorMode && (
+                {!cameraStarting && (
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <div className="h-[68%] w-[52%] rounded-full border-2 border-dashed border-white/85 shadow-[0_0_0_9999px_rgba(27,42,74,0.32)]" />
-                  </div>
-                )}
-
-                {liveMirrorMode && liveMirrorReady && (
-                  <div className="pointer-events-none absolute top-[14px] left-[14px] inline-flex items-center gap-[7px] rounded-full bg-[#1b2a4a]/85 px-[12px] py-[6px] font-sans text-[12px] font-semibold text-white backdrop-blur-xs">
-                    <span className="size-[7px] animate-pulse rounded-full bg-[#34d399]" />
-                    <span>Miroir en direct - {selectedFrame.name}</span>
                   </div>
                 )}
 
                 {cameraStarting && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#1b2a4a]/65 text-white">
                     <div className="size-8 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                    <p className="font-sans text-[14px] font-medium">
-                      {liveMirrorMode ? 'Préparation du miroir en direct...' : 'Ouverture de la caméra...'}
-                    </p>
+                    <p className="font-sans text-[14px] font-medium">Ouverture de la caméra...</p>
                   </div>
                 )}
 
@@ -907,14 +677,14 @@ export function EssayagePhotoPage({
                       onClick={stopCamera}
                       className="h-[44px] cursor-pointer rounded-full bg-white px-[22px] font-sans text-[13px] font-semibold text-[#1b2a4a] shadow-md transition-colors hover:bg-[#f8f9fa]"
                     >
-                      {liveMirrorMode ? 'Quitter le miroir' : 'Annuler'}
+                      Annuler
                     </button>
                     <button
                       type="button"
                       onClick={handleCaptureSelfie}
                       className="h-[44px] cursor-pointer rounded-full bg-[#1b2a4a] px-[24px] font-sans text-[13.5px] font-semibold text-white shadow-md transition-colors hover:bg-[#24375f]"
                     >
-                      {liveMirrorMode ? 'Capturer cette photo' : 'Prendre la photo'}
+                      Prendre la photo
                     </button>
                   </div>
                 )}
