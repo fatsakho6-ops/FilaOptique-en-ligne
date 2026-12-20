@@ -1022,7 +1022,8 @@ export interface SmoothedMirrorPose {
 
 /**
  * Pose la monture en temps réel sur un canvas vidéo (Miroir en direct, style Le Petit Lunetier)
- * avec lissage anti-tremblement, placement naturel sous les sourcils et ombres de contact réalistes.
+ * avec lissage anti-tremblement, branches 3D vers les tempes, placement naturel sous les sourcils
+ * et ombres de contact réalistes sur le nez et les joues.
  */
 export function drawLiveMirrorFrame(
   ctx: CanvasRenderingContext2D,
@@ -1030,6 +1031,8 @@ export function drawLiveMirrorFrame(
   metrics: FaceMetrics,
   frameWidthMm: number,
   prevPose?: SmoothedMirrorPose | null,
+  templeColor = '#1e1c1a',
+  ambientBrightness = 1.0,
 ): SmoothedMirrorPose {
   const eyeMidY = (metrics.leftEyeY + metrics.rightEyeY) / 2
   const rawAnchorX = metrics.noseTopX * 0.3 + metrics.noseSaddleX * 0.7
@@ -1074,6 +1077,49 @@ export function drawLiveMirrorFrame(
   ctx.translate(pose.anchorX, pose.anchorY)
   ctx.rotate(pose.rollRad)
 
+  // 0. Branches discrètes en perspective 3D (qui filent vers les tempes quand on tourne la tête)
+  const hingeY = -warped.bridgeY + targetH * 0.28
+  const leftEdgeX = -warped.bridgeX + pose.targetW * 0.03
+  const rightEdgeX = warped.canvas.width - warped.bridgeX - pose.targetW * 0.03
+  const templeThick = Math.max(2.2, pose.targetW * 0.022)
+  const turn = Math.max(-1, Math.min(1, pose.yawRatio * 2.4))
+
+  // Branche gauche (plus visible quand la tête tourne vers la droite)
+  const leftTempleLen = pose.targetW * (0.14 + Math.max(0, turn) * 0.14)
+  ctx.save()
+  ctx.strokeStyle = templeColor
+  ctx.lineWidth = templeThick
+  ctx.lineCap = 'round'
+  ctx.globalAlpha = Math.max(0.28, 0.72 + turn * 0.22)
+  ctx.beginPath()
+  ctx.moveTo(leftEdgeX, hingeY)
+  ctx.quadraticCurveTo(
+    leftEdgeX - leftTempleLen * 0.5,
+    hingeY - targetH * 0.04,
+    leftEdgeX - leftTempleLen,
+    hingeY + targetH * 0.02,
+  )
+  ctx.stroke()
+  ctx.restore()
+
+  // Branche droite (plus visible quand la tête tourne vers la gauche)
+  const rightTempleLen = pose.targetW * (0.14 + Math.max(0, -turn) * 0.14)
+  ctx.save()
+  ctx.strokeStyle = templeColor
+  ctx.lineWidth = templeThick
+  ctx.lineCap = 'round'
+  ctx.globalAlpha = Math.max(0.28, 0.72 - turn * 0.22)
+  ctx.beginPath()
+  ctx.moveTo(rightEdgeX, hingeY)
+  ctx.quadraticCurveTo(
+    rightEdgeX + rightTempleLen * 0.5,
+    hingeY - targetH * 0.04,
+    rightEdgeX + rightTempleLen,
+    hingeY + targetH * 0.02,
+  )
+  ctx.stroke()
+  ctx.restore()
+
   // 1. Ombre de contact douce sur l'arête du nez (ancre visuellement les lunettes sur la peau)
   const noseShadow = ctx.createRadialGradient(
     0,
@@ -1083,7 +1129,7 @@ export function drawLiveMirrorFrame(
     targetH * 0.05,
     pose.targetW * 0.12,
   )
-  noseShadow.addColorStop(0, 'rgba(18, 10, 5, 0.30)')
+  noseShadow.addColorStop(0, 'rgba(18, 10, 5, 0.32)')
   noseShadow.addColorStop(1, 'rgba(18, 10, 5, 0)')
   ctx.fillStyle = noseShadow
   ctx.beginPath()
@@ -1092,14 +1138,15 @@ export function drawLiveMirrorFrame(
 
   // 2. Ombre douce portée sous le bas de la monture sur les pommettes
   ctx.save()
-  ctx.globalAlpha = 0.24
+  ctx.globalAlpha = 0.26
   ctx.filter = `blur(${Math.max(3, Math.round(pose.targetW * 0.016))}px) brightness(0.12)`
   ctx.drawImage(warped.canvas, -warped.bridgeX, -warped.bridgeY + Math.max(3, targetH * 0.08))
   ctx.restore()
 
-  // 3. Pose de la monture HD avec léger adoucissement de contraste pour fondre avec la webcam
-  ctx.filter = 'contrast(0.98) saturate(0.96)'
-  ctx.shadowColor = 'rgba(16, 10, 6, 0.24)'
+  // 3. Pose de la monture HD adaptée à la luminosité réelle de la webcam
+  const safeBrightness = Math.max(0.76, Math.min(1.18, ambientBrightness))
+  ctx.filter = `brightness(${safeBrightness.toFixed(2)}) contrast(0.99) saturate(0.96)`
+  ctx.shadowColor = 'rgba(16, 10, 6, 0.26)'
   ctx.shadowBlur = Math.max(3, pose.targetW * 0.014)
   ctx.shadowOffsetX = 0
   ctx.shadowOffsetY = Math.max(2, targetH * 0.032)

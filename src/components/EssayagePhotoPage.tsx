@@ -344,6 +344,7 @@ export function EssayagePhotoPage({
                     metrics,
                     selectedFrameRef.current.optical.frameWidthMm,
                     smoothedPose,
+                    selectedFrameRef.current.optical.rimColor,
                   )
                 }
               } else {
