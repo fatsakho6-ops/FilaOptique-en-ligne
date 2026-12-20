@@ -18,6 +18,7 @@ import {
   type PreparedLiveFrame,
   type SmoothedMirrorPose,
 } from '../utils/faceTryOnEngine'
+import { verifyAndCompositeAiTryOn } from '../utils/faceFidelityGuard'
 import { generatePhotorealisticAITryOn } from '../utils/geminiTryOn'
 import { saveImageToPhoneGallery } from '../utils/saveImageToGallery'
 
@@ -525,10 +526,14 @@ export function EssayagePhotoPage({
         signal: controller.signal,
         timeoutMs: 25000,
       })
-        .then(({ imageDataUrl }) => {
+        .then(async ({ imageDataUrl }) => {
           if (controller.signal.aborted) return
-          aiCacheRef.current = { ...aiCacheRef.current, [frame.id]: imageDataUrl }
-          setAiResultsByFrame((prev) => ({ ...prev, [frame.id]: imageDataUrl }))
+          // Vérifier que l'IA n'a pas altéré le visage / la peau / le foulard / le fond ;
+          // si l'IA a modifié le visage, on garde la photo d'origine avec les lunettes superposées.
+          const safeComposite = await verifyAndCompositeAiTryOn(sourcePhoto, imageDataUrl)
+          if (controller.signal.aborted || !safeComposite) return
+          aiCacheRef.current = { ...aiCacheRef.current, [frame.id]: safeComposite }
+          setAiResultsByFrame((prev) => ({ ...prev, [frame.id]: safeComposite }))
         })
         .catch(() => {
           // Échec ou crédit épuisé : on garde silencieusement la pose automatique sur le visage
