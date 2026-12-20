@@ -296,7 +296,7 @@ export function MonOrdonnancePage({
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[20px] px-[16px] pt-[16px] pb-[112px] md:px-[24px] lg:gap-[24px] lg:px-[40px] lg:py-[32px]">
+    <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[20px] px-[20px] pt-[16px] pb-[112px] sm:px-[24px] lg:gap-[24px] lg:px-[40px] lg:py-[32px]">
       <input
         ref={fileInputRef}
         type="file"
@@ -330,7 +330,7 @@ export function MonOrdonnancePage({
       </nav>
 
       {/* Titre H1 */}
-      <h1 className="w-full font-serif text-[38px] font-bold leading-[1.1] text-[#1b2a4a] sm:text-[48px]">
+      <h1 className="w-full px-[2px] font-serif text-[32px] font-bold leading-[1.12] text-[#1b2a4a] sm:text-[44px] lg:text-[48px]">
         Vos lunettes de vue, accompagnées par{' '}
         <span className="italic text-[#8e6e30]">un opticien</span>
       </h1>

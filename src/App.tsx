@@ -802,14 +802,15 @@ export default function App() {
           </div>
         )}
 
-        {/* Navigation desktop (80px) - Style Jumia + Bascule Mode Clair / Sombre */}
+        {/* Navigation desktop (80px) - Style Jumia + Bascule Mode Clair / Sombre (zéro débordement 900px-1280px+) */}
         <div className="hidden w-full bg-white lg:block">
           <nav
             aria-label="Navigation principale"
-            className="mx-auto flex min-h-[80px] max-w-[1280px] flex-wrap items-center gap-x-[20px] gap-y-[12px] px-[20px] py-[12px] md:px-[40px] lg:flex-nowrap lg:py-0"
+            className="mx-auto flex min-h-[80px] w-full max-w-[1280px] items-center gap-x-[12px] px-[16px] lg:gap-x-[14px] lg:px-[20px] xl:gap-x-[22px] xl:px-[40px]"
           >
             <LogoFilaOptique
               version={isDark ? 'blanc' : 'couleur'}
+              className="!w-[132px] xl:!w-[158px]"
               onClick={() => {
                 setSearchQuery('')
                 navigateTo({ kind: 'accueil' })
@@ -819,7 +820,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => openCatalog('femme')}
-              className={`shrink-0 cursor-pointer font-sans text-[14px] font-semibold leading-[1.4] whitespace-nowrap transition-colors hover:text-[#8e6e30] ${
+              className={`shrink-0 cursor-pointer font-sans text-[13.5px] font-semibold leading-[1.4] whitespace-nowrap transition-colors hover:text-[#8e6e30] xl:text-[14px] ${
                 page.kind === 'catalogue-femme' && womenCatalog.category !== 'Vue'
                   ? 'text-[#8e6e30]'
                   : 'text-[#1b2a4a]'
@@ -831,7 +832,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => openCatalog('homme')}
-              className={`shrink-0 cursor-pointer font-sans text-[14px] font-semibold leading-[1.4] whitespace-nowrap transition-colors hover:text-[#8e6e30] ${
+              className={`shrink-0 cursor-pointer font-sans text-[13.5px] font-semibold leading-[1.4] whitespace-nowrap transition-colors hover:text-[#8e6e30] xl:text-[14px] ${
                 page.kind === 'catalogue-homme' && menCatalog.category !== 'Vue'
                   ? 'text-[#8e6e30]'
                   : 'text-[#1b2a4a]'
@@ -847,7 +848,7 @@ export default function App() {
                   category: 'Vue',
                 })
               }
-              className={`shrink-0 cursor-pointer font-sans text-[14px] font-semibold leading-[1.4] whitespace-nowrap transition-colors hover:text-[#8e6e30] ${
+              className={`shrink-0 cursor-pointer font-sans text-[13.5px] font-semibold leading-[1.4] whitespace-nowrap transition-colors hover:text-[#8e6e30] xl:text-[14px] ${
                 isVueShortcutActive ? 'text-[#8e6e30]' : 'text-[#1b2a4a]'
               }`}
             >
@@ -857,13 +858,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => navigateTo({ kind: 'accueil' }, 'nos-marques')}
-              className="shrink-0 cursor-pointer font-sans text-[14px] font-semibold leading-[1.4] text-[#1b2a4a] whitespace-nowrap transition-colors hover:text-[#8e6e30]"
+              className="shrink-0 cursor-pointer font-sans text-[13.5px] font-semibold leading-[1.4] text-[#1b2a4a] whitespace-nowrap transition-colors hover:text-[#8e6e30] xl:text-[14px]"
             >
               Nos marques
             </button>
 
-            {/* Barre de recherche */}
-            <div className="flex min-w-[200px] flex-1 items-center gap-[8px] rounded-[999px] border border-[#e2e8f0] bg-[#f8f9fa] px-[16px] py-[10px] ring-1 ring-transparent transition-all focus-within:ring-[#c5a059]">
+            {/* Barre de recherche flexible (ne pousse jamais Panier hors écran) */}
+            <div className="flex min-w-[110px] flex-1 items-center gap-[8px] rounded-[999px] border border-[#e2e8f0] bg-[#f8f9fa] px-[12px] py-[9px] ring-1 ring-transparent transition-all focus-within:ring-[#c5a059] xl:px-[16px] xl:py-[10px]">
               <input
                 type="search"
                 value={searchQuery}
@@ -1110,6 +1111,7 @@ export default function App() {
           }}
           onOpenResultModal={(payload) => setModal({ type: 'resultat-essayage', payload })}
           onChooseFrameForOrder={openProduct}
+          onAddToCart={handleQuickAddFrame}
           onOpenStudio={(frameId) => setStudioModalFrameId(frameId)}
         />
       ) : page.kind === 'ordonnance' ? (
@@ -1655,6 +1657,8 @@ export default function App() {
           onOpenTrackOrder={() => setModal({ type: 'suivre-commande' })}
           onOpenBoutique={() => setModal({ type: 'boutique' })}
           onOpenAide={() => setModal({ type: 'aide' })}
+          onOpenMentionsLegales={() => setModal({ type: 'mentions-legales' })}
+          onOpenConfidentialite={() => setModal({ type: 'confidentialite' })}
           onOpenEquipe={() => navigateTo({ kind: 'equipe' })}
         />
       </div>
@@ -1689,6 +1693,11 @@ export default function App() {
         <MobileBottomNavBar
           activeTab={mobileActiveTab}
           cartCount={totalCartCount}
+          showWhatsAppFab={
+            page.kind === 'accueil' ||
+            page.kind === 'catalogue-femme' ||
+            page.kind === 'catalogue-homme'
+          }
           onSelectHome={() => {
             setSearchQuery('')
             navigateTo({ kind: 'accueil' })

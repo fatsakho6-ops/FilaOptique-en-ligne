@@ -15,6 +15,8 @@ interface BoutiqueFooterProps {
   onOpenTrackOrder: () => void
   onOpenBoutique: () => void
   onOpenAide: () => void
+  onOpenMentionsLegales?: () => void
+  onOpenConfidentialite?: () => void
   onOpenEquipe: () => void
 }
 
@@ -32,6 +34,8 @@ export function BoutiqueFooter({
   onOpenTrackOrder,
   onOpenBoutique,
   onOpenAide,
+  onOpenMentionsLegales,
+  onOpenConfidentialite,
   onOpenEquipe,
 }: BoutiqueFooterProps) {
   return (
@@ -286,6 +290,24 @@ export function BoutiqueFooter({
             © Fila Optique - Pikine, Dakar - Magnone Biteye - NINEA 010039510
           </p>
           <div className="flex flex-wrap items-center gap-[18px]">
+            {onOpenMentionsLegales && (
+              <button
+                type="button"
+                onClick={onOpenMentionsLegales}
+                className="cursor-pointer transition-colors hover:text-white"
+              >
+                Mentions légales
+              </button>
+            )}
+            {onOpenConfidentialite && (
+              <button
+                type="button"
+                onClick={onOpenConfidentialite}
+                className="cursor-pointer transition-colors hover:text-white"
+              >
+                Confidentialité
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenBoutique}

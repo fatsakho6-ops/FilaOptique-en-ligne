@@ -155,9 +155,22 @@ export function ConfirmationEtSuiviPage({
                 </h1>
                 <p className="max-w-[640px] font-sans text-[15px] leading-[1.55] text-[#49556e]">
                   Votre bon n° <strong className="text-[#1b2a4a]">{order.orderNumber}</strong> a été
-                  transmis au comptoir de Pikine. Vous pouvez suivre sa préparation ci-dessous à
-                  tout moment.
+                  transmis au comptoir de Pikine.{' '}
+                  <strong className="text-[#1b2a4a]">
+                    Nous vous appelons dès que votre commande est prête.
+                  </strong>
                 </p>
+                <div className="flex flex-wrap items-center gap-[8px] font-sans text-[13px] font-semibold text-[#1b2a4a]">
+                  <span className="rounded-[999px] border border-[#e6dcc4] bg-white px-[12px] py-[5px]">
+                    Paiement : {getPaymentMethodLabel(order.paymentMethod)}
+                  </span>
+                  <span className="rounded-[999px] border border-[#e6dcc4] bg-white px-[12px] py-[5px]">
+                    {isDelivery ? `Livraison : ${order.address}` : 'Retrait en boutique à Pikine'}
+                  </span>
+                  <span className="rounded-[999px] border border-[#e6dcc4] bg-white px-[12px] py-[5px]">
+                    Total : {formatFcfa(order.total)}
+                  </span>
+                </div>
                 <PushOptInBanner
                   orderRef={order.orderNumber}
                   buttonLabel="Être prévenu quand mon devis est prêt"

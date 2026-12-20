@@ -50,6 +50,12 @@ export function isWebPushSupported(): boolean {
 export async function registerFilaServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return null
   try {
+    // Vérification préalable pour éviter l'erreur console "An unknown error occurred when fetching the script"
+    const probe = await fetch('/sw.js', { cache: 'no-store' })
+    const ct = probe.headers.get('content-type') || ''
+    if (!probe.ok || !ct.includes('javascript')) {
+      return null
+    }
     const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
     return reg
   } catch {

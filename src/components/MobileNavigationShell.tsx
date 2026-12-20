@@ -488,15 +488,17 @@ export function MobileBottomNavBar({
 
   return (
     <>
-      {/* Bouton WhatsApp flottant exact Figma Mobile (Bouton WhatsApp flottant) */}
+      {/* Bouton WhatsApp flottant discret (icône ronde compacte au-dessus du menu, masquée si un bouton principal est en bas) */}
       {showWhatsAppFab && (
         <a
           href={WHATSAPP_URL}
           target="_blank"
           rel="noreferrer"
-          className="fixed right-[14px] bottom-[80px] z-30 inline-flex h-[42px] items-center gap-[8px] rounded-full bg-[#6b8e78] px-[16px] font-sans text-[13px] font-semibold text-white shadow-[0_8px_20px_rgba(27,42,74,0.22)] transition-transform active:scale-95 lg:hidden"
+          aria-label="Besoin d'aide sur WhatsApp"
+          title="Besoin d'aide ?"
+          className="fixed right-[14px] bottom-[80px] z-30 inline-flex size-[44px] items-center justify-center rounded-full bg-[#6b8e78] text-white shadow-[0_8px_20px_rgba(27,42,74,0.22)] transition-transform active:scale-95 lg:hidden"
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path
               d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
               stroke="#FFFFFF"
@@ -505,7 +507,6 @@ export function MobileBottomNavBar({
               strokeLinejoin="round"
             />
           </svg>
-          <span>Besoin d’aide ?</span>
         </a>
       )}
 

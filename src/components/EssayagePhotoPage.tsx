@@ -32,6 +32,7 @@ interface EssayagePhotoPageProps {
   onSelectFrame: (frame: FrameProduct) => void
   onOpenResultModal: (payload: TryOnResultPayload) => void
   onChooseFrameForOrder: (frame: FrameProduct) => void
+  onAddToCart?: (frame: FrameProduct) => void
   onOpenStudio?: (frameId: string) => void
 }
 
@@ -97,10 +98,12 @@ export function EssayagePhotoPage({
   onSelectFrame,
   onOpenResultModal,
   onChooseFrameForOrder,
+  onAddToCart,
 }: EssayagePhotoPageProps) {
   const [catalogTab, setCatalogTab] = useState<'femme' | 'homme'>(
     selectedFrame.category === 'Homme' ? 'homme' : 'femme',
   )
+  const [lensTypeTab, setLensTypeTab] = useState<'Vue' | 'Soleil' | 'Photogray'>(selectedFrame.type)
   const [userPhotoDataUrl, setUserPhotoDataUrl] = useState<string | null>(null)
 
   // Cache en mémoire pendant la visite uniquement (effacé à la fermeture, rien gardé sur le serveur)
@@ -130,6 +133,7 @@ export function EssayagePhotoPage({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null)
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
+  const carouselRef = useRef<HTMLDivElement | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const liveCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const liveRafRef = useRef<number | null>(null)
@@ -171,13 +175,12 @@ export function EssayagePhotoPage({
     }
   }, [])
 
-  // Filtrage strict par catégorie de la monture en cours d'essai (Soleil / Vue / Photogray)
-  const activeLensType = selectedFrame.type
+  // Filtre interactif par catégorie (Vue / Soleil / Photogray) + Femme / Homme
   const matchesLensCategory = useCallback(
     (f: FrameProduct) =>
-      f.type === activeLensType ||
-      (activeLensType === 'Photogray' && Boolean(f.compatibleTypes?.includes('Photogray'))),
-    [activeLensType],
+      f.type === lensTypeTab ||
+      (lensTypeTab === 'Photogray' && Boolean(f.compatibleTypes?.includes('Photogray'))),
+    [lensTypeTab],
   )
   const womenSameCategory = useMemo(
     () => WOMEN_CATALOG_FRAMES.filter(matchesLensCategory),
@@ -197,12 +200,9 @@ export function EssayagePhotoPage({
     return allSameCategoryFrames
   }, [catalogTab, womenSameCategory, menSameCategory, allSameCategoryFrames])
 
-  const activeCategoryBadge =
-    activeLensType === 'Soleil'
-      ? 'Lunettes de soleil'
-      : activeLensType === 'Photogray'
-        ? 'Photogray'
-        : 'Lunettes de vue'
+  const scrollCarouselBy = (delta: number) => {
+    carouselRef.current?.scrollBy({ left: delta, behavior: 'smooth' })
+  }
 
   const stopCamera = useCallback(() => {
     if (liveRafRef.current !== null) {
@@ -254,22 +254,9 @@ export function EssayagePhotoPage({
         // Fallback simple si facingMode n'est pas supporté sur la webcam
         stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
       }
-    } catch (err: unknown) {
+    } catch {
       stopCamera()
-      const errName = err instanceof Error ? err.name : ''
-      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-        setCameraError(
-          'Caméra bloquée par le navigateur. Autorisez la caméra dans les réglages du site (icône aA / cadenas), ou cliquez sur "Prendre un selfie".',
-        )
-      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
-        setCameraError(
-          'Votre caméra est déjà utilisée par une autre application (ou un appel en cours). Utilisez "Prendre un selfie" ou "Importer une photo".',
-        )
-      } else {
-        setCameraError(
-          'Aucune caméra accessible en direct sur cet appareil. Utilisez "Prendre un selfie" ou "Importer une photo".',
-        )
-      }
+      setCameraError('Caméra indisponible ? Importez simplement une photo de face.')
       return
     }
 
@@ -448,20 +435,9 @@ export function EssayagePhotoPage({
         await video.play().catch(() => {})
       }
       setCameraStarting(false)
-    } catch (err: unknown) {
+    } catch {
       stopCamera()
-      const errName = err instanceof Error ? err.name : ''
-      if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-        setCameraError(
-          'Caméra bloquée par le navigateur. Autorisez la caméra (icône cadenas / aA en haut) ou importez une photo.',
-        )
-      } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
-        setCameraError(
-          'La caméra est déjà utilisée par une autre application. Fermez-la ou importez une photo.',
-        )
-      } else {
-        setCameraError('Aucune caméra détectée sur cet appareil. Importez une photo depuis votre galerie.')
-      }
+      setCameraError('Caméra indisponible ? Importez simplement une photo de face.')
     }
   }, [stopCamera])
 
@@ -1058,16 +1034,16 @@ export function EssayagePhotoPage({
 
         {/* COLONNE DROITE (et juste sous la photo sur mobile) : Carte structurée, espacements harmonieux */}
         <aside className="flex w-full min-w-0 flex-col gap-[18px] rounded-[20px] border border-[#e2e8f0] bg-white p-[18px] shadow-[0_6px_24px_rgba(27,42,74,0.06)] sm:p-[24px]">
-          {/* 1. RANGÉE DES MONTURES (Femme / Homme + vignettes défilables) */}
+          {/* 1. RANGÉE DES MONTURES (Femme / Homme + Vue / Soleil / Photogray + flèches + noms) */}
           <div className="flex w-full flex-col gap-[10px]">
             <div className="flex flex-wrap items-center justify-between gap-[8px]">
-              <div className="flex flex-wrap items-center gap-[8px]">
+              <div className="flex flex-wrap items-center gap-[6px]">
                 {womenSameCategory.length > 0 && (
                   <button
                     type="button"
                     data-active-pill={catalogTab === 'femme' ? 'true' : undefined}
                     onClick={() => setCatalogTab('femme')}
-                    className={`h-[32px] cursor-pointer rounded-full px-[14px] font-sans text-[12.5px] font-semibold transition-colors ${
+                    className={`h-[30px] cursor-pointer rounded-full px-[12px] font-sans text-[12px] font-semibold transition-colors ${
                       catalogTab === 'femme'
                         ? 'bg-[#1b2a4a] text-white'
                         : 'border border-[#cbd5e1] bg-[#f8f9fa] text-[#475569] hover:border-[#1b2a4a] hover:text-[#1b2a4a]'
@@ -1081,7 +1057,7 @@ export function EssayagePhotoPage({
                     type="button"
                     data-active-pill={catalogTab === 'homme' ? 'true' : undefined}
                     onClick={() => setCatalogTab('homme')}
-                    className={`h-[32px] cursor-pointer rounded-full px-[14px] font-sans text-[12.5px] font-semibold transition-colors ${
+                    className={`h-[30px] cursor-pointer rounded-full px-[12px] font-sans text-[12px] font-semibold transition-colors ${
                       catalogTab === 'homme'
                         ? 'bg-[#1b2a4a] text-white'
                         : 'border border-[#cbd5e1] bg-[#f8f9fa] text-[#475569] hover:border-[#1b2a4a] hover:text-[#1b2a4a]'
@@ -1091,41 +1067,95 @@ export function EssayagePhotoPage({
                   </button>
                 )}
               </div>
-              <span className="inline-flex h-[28px] items-center rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[10px] font-sans text-[11.5px] font-semibold text-[#7a5c1e]">
-                {activeCategoryBadge}
-              </span>
+
+              {/* Filtre Vue / Soleil / Photogray */}
+              <div className="flex flex-wrap items-center gap-[5px]">
+                {(['Vue', 'Soleil', 'Photogray'] as const).map((lens) => {
+                  const active = lensTypeTab === lens
+                  return (
+                    <button
+                      key={lens}
+                      type="button"
+                      data-active-pill={active ? 'true' : undefined}
+                      onClick={() => setLensTypeTab(lens)}
+                      className={`h-[28px] cursor-pointer rounded-full px-[10px] font-sans text-[11.5px] font-semibold transition-colors ${
+                        active
+                          ? 'bg-[#1b2a4a] text-white'
+                          : 'border border-[#c5a059]/60 bg-[#fbf7ee] text-[#7a5c1e] hover:bg-[#f3ecde]'
+                      }`}
+                    >
+                      {lens}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
 
-            <div className="flex w-full gap-[10px] overflow-x-auto px-[2px] py-[4px] [scrollbar-width:thin]">
-              {catalogFrames.map((frame) => {
-                const isSelected = frame.id === selectedFrame.id
-                return (
-                  <button
-                    key={frame.id}
-                    type="button"
-                    data-studio-photo="true"
-                    onClick={() => handleSelectFrameThumbnail(frame)}
-                    onMouseEnter={() => preloadFrame360Views(frame)}
-                    title={`${frame.name} - ${frame.price}`}
-                    className={`flex h-[68px] w-[88px] shrink-0 cursor-pointer items-center justify-center rounded-[12px] p-2 transition-all ${
-                      isSelected
-                        ? 'border-2 border-[#1b2a4a] bg-[#eef2f6] shadow-xs'
-                        : 'border border-[#e2e8f0] bg-[#f8f9fa] hover:border-[#1b2a4a] hover:bg-white'
-                    }`}
-                  >
-                    <img
-                      src={`/images/montures/${frame.id}.png?v=3`}
-                      alt={frame.name}
-                      width={64}
-                      height={40}
-                      loading="lazy"
-                      decoding="async"
-                      style={{ imageRendering: '-webkit-optimize-contrast' }}
-                      className="h-[40px] w-[64px] object-contain transition-all duration-200"
-                    />
-                  </button>
-                )
-              })}
+            {/* Carrousel avec flèches visibles + nom sous chaque miniature */}
+            <div className="relative flex w-full items-center gap-[6px]">
+              <button
+                type="button"
+                onClick={() => scrollCarouselBy(-220)}
+                aria-label="Voir les montures précédentes"
+                className="flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[#1b2a4a] shadow-xs transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+
+              <div
+                ref={carouselRef}
+                className="flex min-w-0 flex-1 gap-[10px] overflow-x-auto px-[2px] py-[4px] [scrollbar-width:thin]"
+              >
+                {catalogFrames.map((frame) => {
+                  const isSelected = frame.id === selectedFrame.id
+                  return (
+                    <button
+                      key={frame.id}
+                      type="button"
+                      onClick={() => handleSelectFrameThumbnail(frame)}
+                      onMouseEnter={() => preloadFrame360Views(frame)}
+                      title={`${frame.name} - ${frame.price}`}
+                      className={`flex w-[98px] shrink-0 cursor-pointer flex-col items-center gap-[5px] rounded-[12px] p-[6px] transition-all ${
+                        isSelected
+                          ? 'border-2 border-[#1b2a4a] bg-[#eef2f6] shadow-xs'
+                          : 'border border-[#e2e8f0] bg-[#f8f9fa] hover:border-[#1b2a4a] hover:bg-white'
+                      }`}
+                    >
+                      <div
+                        data-studio-photo="true"
+                        className="flex h-[48px] w-full items-center justify-center rounded-[8px] bg-white p-1"
+                      >
+                        <img
+                          src={`/images/montures/${frame.id}.png?v=3`}
+                          alt={frame.name}
+                          width={64}
+                          height={40}
+                          loading="lazy"
+                          decoding="async"
+                          style={{ imageRendering: '-webkit-optimize-contrast' }}
+                          className="h-[38px] w-[64px] object-contain"
+                        />
+                      </div>
+                      <span className="w-full truncate text-center font-sans text-[11px] font-semibold leading-[1.2] text-[#1b2a4a]">
+                        {frame.name}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => scrollCarouselBy(220)}
+                aria-label="Voir les montures suivantes"
+                className="flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cbd5e1] bg-white text-[#1b2a4a] shadow-xs transition-colors hover:border-[#1b2a4a] hover:bg-[#eef2f6]"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -1175,16 +1205,39 @@ export function EssayagePhotoPage({
             </div>
           </div>
 
-          {/* 3. ACTIONS ALIGNÉES (Voir le résultat + Importer une photo / Selfie / Galerie) */}
+          {/* 3. ACTIONS ALIGNÉES (Voir le résultat + Ajouter au panier + Importer / Selfie + WhatsApp) */}
           <div className="flex w-full flex-col gap-[10px]">
-            <button
-              type="button"
-              data-btn-primary="true"
-              onClick={handleClickSeeResult}
-              className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[20px] font-sans text-[15px] font-semibold text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"
-            >
-              Voir le résultat
-            </button>
+            <div className="grid w-full grid-cols-1 gap-[10px] sm:grid-cols-2">
+              <button
+                type="button"
+                data-btn-primary="true"
+                onClick={handleClickSeeResult}
+                className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[16px] font-sans text-[14.5px] font-semibold text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"
+              >
+                Voir le résultat
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (onAddToCart) {
+                    onAddToCart(selectedFrame)
+                  } else {
+                    onChooseFrameForOrder(selectedFrame)
+                  }
+                }}
+                className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#c5a059] px-[16px] font-sans text-[14.5px] font-bold text-[#1b2a4a] shadow-xs transition-all hover:brightness-95"
+              >
+                Ajouter au panier
+              </button>
+            </div>
+
+            {/* Conseil clair avant que le client importe sa photo */}
+            {!userPhotoDataUrl && (
+              <p className="rounded-[10px] bg-[#f3ecde] px-[12px] py-[8px] font-sans text-[12.5px] font-medium leading-[1.4] text-[#1b2a4a]">
+                Photo de face, bien éclairée, sans vos lunettes actuelles.
+              </p>
+            )}
 
             <div className="grid w-full grid-cols-1 gap-[10px] sm:grid-cols-2">
               <button
@@ -1247,6 +1300,20 @@ export function EssayagePhotoPage({
                 Enregistrer dans ma galerie
               </button>
             )}
+
+            <a
+              href={`https://wa.me/221772435822?text=${encodeURIComponent(
+                `Bonjour Fila Optique, je viens d'essayer la monture ${selectedFrame.name} (${selectedFrame.price}) sur le site. Pouvez-vous me donner votre avis ?`,
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex h-[44px] w-full items-center justify-center gap-[8px] rounded-[12px] border border-[#6b8e78] bg-[#e1e8e4] px-[16px] font-sans text-[13.5px] font-semibold text-[#1b2a4a] transition-colors hover:brightness-95"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+              <span>Envoyer mon essai à l&apos;opticien sur WhatsApp</span>
+            </a>
 
             <p className="font-sans text-[12px] leading-[1.45] text-[#475569]">
               Votre photo est utilisée par une IA uniquement pour cet essayage, puis supprimée.

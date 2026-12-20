@@ -14,10 +14,6 @@ interface Vue360PageProps {
   onOpenStudio?: (frameId: string) => void
 }
 
-function formatFcfa(amount: number): string {
-  return `${amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} FCFA`
-}
-
 export function Vue360Page({
   frame,
   onGoHome,
@@ -37,7 +33,6 @@ export function Vue360Page({
         : 'Lunettes de vue'
 
   const isPrescriptionFrame = frame.type === 'Vue'
-  const withLensesPrice = formatFcfa(frame.priceNumeric + 25000)
   const primaryCtaLabel = isPrescriptionFrame
     ? 'Commander avec mon ordonnance'
     : 'Ajouter au panier'
@@ -122,9 +117,15 @@ export function Vue360Page({
 
           <p className="text-[18px] font-bold leading-[1.3] text-[#1B2A4A]">
             {isPrescriptionFrame
-              ? `${frame.price} - avec les verres de vue : ${withLensesPrice}`
+              ? `${frame.price} - Monture seule`
               : `${frame.price} - Prix complet - prêtes à porter`}
           </p>
+          {isPrescriptionFrame && (
+            <p className="text-[13.5px] leading-[1.45] text-[#49556E]">
+              Monture seule. Le prix des verres dépend de votre ordonnance : l&apos;opticien vous
+              envoie un devis.
+            </p>
+          )}
 
           <div className="mt-1 flex w-full flex-col gap-[12px]">
             <BoutonPrincipal

@@ -52,10 +52,8 @@ export function FicheProduitPage({
         ? `${frame.brand.toUpperCase()} - Lunettes photogray ${genderSlug}`
         : `${frame.brand.toUpperCase()} - Lunettes de vue ${genderSlug}`
 
-  const withLensesTotal = formatFcfa(frame.priceNumeric + 25000)
-
   const priceNote = isPrescriptionFrame
-    ? `Monture seule. Avec les verres de vue : ${withLensesTotal} au total.`
+    ? "Monture seule. Le prix des verres dépend de votre ordonnance : l'opticien vous envoie un devis."
     : 'Prix complet - prêtes à porter (sans ordonnance)'
 
   const detailText = isPrescriptionFrame

@@ -26,6 +26,8 @@ export type ModalKind =
   | { type: 'rappel' }
   | { type: 'produit'; frame: FrameProduct }
   | { type: 'suivre-commande' }
+  | { type: 'mentions-legales' }
+  | { type: 'confidentialite' }
 
 interface AccueilModalsProps {
   modal: ModalKind
@@ -461,7 +463,7 @@ export function AccueilModals({
             </p>
             <ul className="flex flex-col gap-[10px] rounded-[12px] border border-[#cbd5e1] bg-[#eef2f6] p-[16px] text-[14px] font-medium text-[#1e293b]">
               <li>- Prix et stock affichés en direct sur chaque modèle</li>
-              <li>- Essai miroir avec caméra ou photo + vérification de la taille</li>
+              <li>- Essai virtuel avec caméra ou photo + vérification de la taille</li>
               <li>- Ordonnance vérifiée par notre opticien avant montage</li>
               <li>
                 - Livraison à Dakar ({formatFcfa(shopSettings.salesRules.deliveryFee)} -{' '}
@@ -469,6 +471,23 @@ export function AccueilModals({
                 {shopSettings.shopInfo.address}
               </li>
             </ul>
+
+            <div className="flex flex-col gap-[8px] rounded-[12px] border border-[#e6dcc4] bg-[#faf8f3] p-[16px]">
+              <h3 className="font-serif text-[20px] font-bold text-[#1b2a4a]">
+                Retours et échanges
+              </h3>
+              <p className="font-sans text-[13.5px] leading-[1.55] text-[#475569]">
+                <strong className="text-[#1b2a4a]">Montures seules (soleil ou sans correction) :</strong>{' '}
+                échange possible en boutique sous 7 jours si la monture est intacte, non portée et
+                dans son étui d’origine.
+              </p>
+              <p className="font-sans text-[13.5px] leading-[1.55] text-[#475569]">
+                <strong className="text-[#1b2a4a]">Lunettes avec verres correcteurs :</strong> les
+                verres étant taillés sur mesure selon votre ordonnance, ils ne sont pas remboursables,
+                mais Magnone Biteye assure gratuitement tout réglage de monture et la vérification
+                de votre confort visuel à la boutique de Pikine.
+              </p>
+            </div>
             <div className="flex flex-wrap gap-[12px] pt-[8px]">
               <a
                 href={shopSettings.shopInfo.whatsappUrl || WHATSAPP_URL}
@@ -478,6 +497,72 @@ export function AccueilModals({
               >
                 Contacter l’opticien sur WhatsApp
               </a>
+              <BoutonSecondaire onClick={onClose}>Fermer</BoutonSecondaire>
+            </div>
+          </div>
+        )}
+
+        {modal.type === 'mentions-legales' && (
+          <div className="flex flex-col gap-[14px]">
+            <SignatureFilDor />
+            <h2 className="font-serif text-[30px] font-bold leading-[1.15] text-[#1b2a4a]">
+              Mentions <span className="italic text-[#7a5c1e]">légales</span>
+            </h2>
+            <div className="flex flex-col gap-[10px] rounded-[12px] border border-[#e2e8f0] bg-[#f8f9fa] p-[16px] font-sans text-[14px] leading-[1.6] text-[#1e293b]">
+              <p>
+                <strong>Boutique :</strong> Fila Optique
+              </p>
+              <p>
+                <strong>Opticien responsable &amp; gérant :</strong> Magnone Biteye
+              </p>
+              <p>
+                <strong>Adresse :</strong> {shopSettings.shopInfo.address} (Pikine Nord, en face
+                Saf Bar, Dakar, Sénégal)
+              </p>
+              <p>
+                <strong>Téléphones :</strong> {shopSettings.shopInfo.phonePrimary}
+                {shopSettings.shopInfo.phoneSecondary
+                  ? ` / ${shopSettings.shopInfo.phoneSecondary}`
+                  : ''}
+              </p>
+              <p>
+                <strong>NINEA :</strong> 010039510
+              </p>
+              <p>
+                <strong>Horaires :</strong> {shopSettings.shopInfo.hours}
+              </p>
+            </div>
+            <div className="pt-[4px]">
+              <BoutonSecondaire onClick={onClose}>Fermer</BoutonSecondaire>
+            </div>
+          </div>
+        )}
+
+        {modal.type === 'confidentialite' && (
+          <div className="flex flex-col gap-[14px]">
+            <SignatureFilDor />
+            <h2 className="font-serif text-[30px] font-bold leading-[1.15] text-[#1b2a4a]">
+              Politique de <span className="italic text-[#7a5c1e]">confidentialité</span>
+            </h2>
+            <div className="flex flex-col gap-[12px] font-sans text-[14px] leading-[1.6] text-[#475569]">
+              <p>
+                <strong className="text-[#1b2a4a]">1. Photo d’essayage virtuel :</strong> votre
+                photo sert uniquement à générer votre aperçu avec la monture choisie. Elle n’est
+                jamais conservée sur nos serveurs et est effacée dès la fin de votre visite.
+              </p>
+              <p>
+                <strong className="text-[#1b2a4a]">2. Ordonnance optique :</strong> la photo de
+                votre ordonnance est chiffrée lors de l’envoi et reste strictement accessible à
+                l’opticien et au gérant de Fila Optique pour préparer votre devis et vos verres.
+              </p>
+              <p>
+                <strong className="text-[#1b2a4a]">3. Coordonnées client :</strong> votre nom,
+                numéro de téléphone et adresse de livraison servent uniquement à traiter votre
+                commande, vous appeler quand vos lunettes sont prêtes et assurer la livraison à
+                Dakar. Aucune donnée n’est vendue ni partagée à des tiers.
+              </p>
+            </div>
+            <div className="pt-[4px]">
               <BoutonSecondaire onClick={onClose}>Fermer</BoutonSecondaire>
             </div>
           </div>
