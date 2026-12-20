@@ -563,7 +563,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-lv-vert.webp',
     description:
-      'Solaires homme au profil vert foncé contemporain, disponibles immédiatement en boutique ou livraison Dakar.',
+      'Solaires homme au profil vert foncé contemporain, disponibles immédiatement en boutique ou livraison partout au Sénégal.',
     colors: ['Noir & Ruthenium', 'Écaille Ambre', 'Doré Métal'],
     optical: {
       frameWidthMm: 145,

@@ -200,7 +200,7 @@ export function MonPanierPage({
                 À vous de choisir : livraison ou retrait gratuit
               </p>
               <p className="font-sans text-[13px] font-normal">
-                Livraison à Dakar ou retrait à la boutique de Pikine - le délai dépend de la commande.
+                Livraison partout au Sénégal ou retrait à la boutique de Pikine - le délai dépend de la commande.
               </p>
             </div>
 

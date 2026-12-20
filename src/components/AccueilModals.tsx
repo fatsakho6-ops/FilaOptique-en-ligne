@@ -430,7 +430,7 @@ export function AccueilModals({
                 <p className="text-[12.5px] text-[#49556e]">{shopSettings.shopInfo.hours}</p>
               </div>
               <div>
-                <p className="font-semibold">Livraison Dakar</p>
+                <p className="font-semibold">Livraison partout au Sénégal</p>
                 <p className="text-[#49556e]">
                   {formatFcfa(shopSettings.salesRules.deliveryFee)} (au livreur) -{' '}
                   {shopSettings.salesRules.delayText}
@@ -466,7 +466,7 @@ export function AccueilModals({
               <li>- Essai virtuel avec caméra ou photo + vérification de la taille</li>
               <li>- Ordonnance vérifiée par notre opticien avant montage</li>
               <li>
-                - Livraison à Dakar ({formatFcfa(shopSettings.salesRules.deliveryFee)} -{' '}
+                - Livraison partout au Sénégal ({formatFcfa(shopSettings.salesRules.deliveryFee)} -{' '}
                 {shopSettings.salesRules.delayText}) ou retrait gratuit à{' '}
                 {shopSettings.shopInfo.address}
               </li>
@@ -558,8 +558,8 @@ export function AccueilModals({
               <p>
                 <strong className="text-[#1b2a4a]">3. Coordonnées client :</strong> votre nom,
                 numéro de téléphone et adresse de livraison servent uniquement à traiter votre
-                commande, vous appeler quand vos lunettes sont prêtes et assurer la livraison à
-                Dakar. Aucune donnée n’est vendue ni partagée à des tiers.
+                commande, vous appeler quand vos lunettes sont prêtes et assurer la livraison partout
+                au Sénégal. Aucune donnée n’est vendue ni partagée à des tiers.
               </p>
             </div>
             <div className="pt-[4px]">

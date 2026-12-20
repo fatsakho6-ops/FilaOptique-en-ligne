@@ -58,7 +58,6 @@ import {
 import {
   hasActivePushSubscription,
   isIosInstallRequiredForPush,
-  registerFilaServiceWorker,
   subscribeTeamWebPush,
 } from '../../utils/webPushClient'
 import {
@@ -187,7 +186,7 @@ export function EspaceEquipePage({
   const iosNeedsHomeScreen = isIosInstallRequiredForPush()
 
   useEffect(() => {
-    void registerFilaServiceWorker()
+    // Enregistrement du service worker uniquement à la demande (clic sur Activer les notifications)
     void hasActivePushSubscription().then((active) => setTeamPushActive(active))
   }, [])
 

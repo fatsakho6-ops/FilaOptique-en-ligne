@@ -1138,7 +1138,7 @@ export function EssayagePhotoPage({
                           className="h-[38px] w-[64px] object-contain"
                         />
                       </div>
-                      <span className="w-full truncate text-center font-sans text-[11px] font-semibold leading-[1.2] text-[#1b2a4a]">
+                      <span className="line-clamp-2 min-h-[27px] w-full text-center font-sans text-[11px] font-semibold leading-[1.22] text-[#1b2a4a]">
                         {frame.name}
                       </span>
                     </button>

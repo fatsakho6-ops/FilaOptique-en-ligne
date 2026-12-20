@@ -46,7 +46,6 @@ import {
   syncClientOrderToTeam,
   syncClientPrescriptionToTeam,
 } from './utils/boutiqueSync'
-import { registerFilaServiceWorker } from './utils/webPushClient'
 import {
   DEFAULT_PUBLIC_SETTINGS,
   fetchPublicShopSettings,
@@ -371,7 +370,6 @@ export default function App() {
   useEffect(() => {
     cleanLegacyTestLocalStorage()
     void initCustomFrameAssets()
-    void registerFilaServiceWorker()
     void fetchPublicShopSettings().then((live) => {
       setShopSettings(live)
       setPrescriptionFlow((prev) => ({
@@ -737,7 +735,7 @@ export default function App() {
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">- </span>
                 <span className="whitespace-nowrap text-white/90">
-                  Lunettes de vue, soleil &amp; photogray - Livraison Dakar :{' '}
+                  Lunettes de vue, soleil &amp; photogray - Livraison partout au Sénégal :{' '}
                   {shopSettings.salesRules.delayText}
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">- </span>

@@ -194,7 +194,7 @@ export function ConfirmationEtSuiviPage({
                 </h1>
                 <p className="max-w-[640px] font-sans text-[15px] leading-[1.55] text-[#49556e]">
                   Bon n° <strong className="text-[#1b2a4a]">{order.orderNumber}</strong> -{' '}
-                  {order.fullName} - {isDelivery ? 'Livraison à Dakar' : 'Retrait à Pikine'}
+                  {order.fullName} - {isDelivery ? 'Livraison partout au Sénégal' : 'Retrait à Pikine'}
                 </p>
               </>
             )}
