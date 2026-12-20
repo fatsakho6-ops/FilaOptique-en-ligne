@@ -41,7 +41,7 @@ function compressClientPhoto(file: File): Promise<string> {
     const img = new Image()
     img.onload = () => {
       URL.revokeObjectURL(objectUrl)
-      const maxSide = 768
+      const maxSide = 576
       const w = img.naturalWidth
       const h = img.naturalHeight
       const scale = Math.min(maxSide / w, maxSide / h, 1)
@@ -56,7 +56,7 @@ function compressClientPhoto(file: File): Promise<string> {
       ctx.imageSmoothingEnabled = true
       ctx.imageSmoothingQuality = 'high'
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.82))
+      resolve(canvas.toDataURL('image/jpeg', 0.78))
     }
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl)
@@ -312,6 +312,13 @@ export function EssayagePhotoPage({
 
       let lastVideoTime = -1
       let smoothedPose: SmoothedMirrorPose | null = null
+      let frameCounter = 0
+      let liveBrightness = 1.0
+      const probeCanvas = document.createElement('canvas')
+      probeCanvas.width = 24
+      probeCanvas.height = 18
+      const probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true })
+
       const tick = () => {
         const v = videoRef.current
         const canvas = liveCanvasRef.current
@@ -324,6 +331,21 @@ export function EssayagePhotoPage({
           const ctx = canvas.getContext('2d')
           if (ctx && v.currentTime !== lastVideoTime) {
             lastVideoTime = v.currentTime
+            frameCounter++
+            // Échantillonne la luminosité réelle de la caméra toutes les 10 images (0 impact FPS)
+            if (probeCtx && frameCounter % 10 === 1) {
+              probeCtx.drawImage(v, 0, 0, 24, 18)
+              const px = probeCtx.getImageData(6, 4, 12, 10).data
+              let sum = 0
+              const count = px.length / 4
+              for (let i = 0; i < px.length; i += 4) {
+                sum += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]
+              }
+              const avgLum = count > 0 ? sum / count : 135
+              const targetB = Math.max(0.76, Math.min(1.16, 0.68 + (avgLum / 255) * 0.62))
+              liveBrightness = liveBrightness * 0.7 + targetB * 0.3
+            }
+
             ctx.clearRect(0, 0, canvas.width, canvas.height)
             try {
               const det = landmarker.detectForVideo(v, performance.now())
@@ -344,6 +366,7 @@ export function EssayagePhotoPage({
                     metrics,
                     selectedFrameRef.current.optical.frameWidthMm,
                     smoothedPose,
+                    liveBrightness,
                   )
                 }
               } else {
@@ -575,7 +598,7 @@ export function EssayagePhotoPage({
       return
     }
 
-    const maxSide = 768
+    const maxSide = 576
     const scale = Math.min(maxSide / video.videoWidth, maxSide / video.videoHeight, 1)
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(video.videoWidth * scale))
@@ -587,7 +610,7 @@ export function EssayagePhotoPage({
     ctx.scale(-1, 1)
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
 
-    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.82)
+    const capturedDataUrl = canvas.toDataURL('image/jpeg', 0.78)
     stopCamera()
     resetCachesForNewPhoto()
     setUserPhotoDataUrl(capturedDataUrl)
