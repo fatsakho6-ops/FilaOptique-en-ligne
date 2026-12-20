@@ -1031,7 +1031,6 @@ export function drawLiveMirrorFrame(
   metrics: FaceMetrics,
   frameWidthMm: number,
   prevPose?: SmoothedMirrorPose | null,
-  templeColor = '#1e1c1a',
   ambientBrightness = 1.0,
 ): SmoothedMirrorPose {
   const eyeMidY = (metrics.leftEyeY + metrics.rightEyeY) / 2
@@ -1076,49 +1075,6 @@ export function drawLiveMirrorFrame(
   ctx.save()
   ctx.translate(pose.anchorX, pose.anchorY)
   ctx.rotate(pose.rollRad)
-
-  // 0. Branches discrètes en perspective 3D (qui filent vers les tempes quand on tourne la tête)
-  const hingeY = -warped.bridgeY + targetH * 0.28
-  const leftEdgeX = -warped.bridgeX + pose.targetW * 0.03
-  const rightEdgeX = warped.canvas.width - warped.bridgeX - pose.targetW * 0.03
-  const templeThick = Math.max(2.2, pose.targetW * 0.022)
-  const turn = Math.max(-1, Math.min(1, pose.yawRatio * 2.4))
-
-  // Branche gauche (plus visible quand la tête tourne vers la droite)
-  const leftTempleLen = pose.targetW * (0.14 + Math.max(0, turn) * 0.14)
-  ctx.save()
-  ctx.strokeStyle = templeColor
-  ctx.lineWidth = templeThick
-  ctx.lineCap = 'round'
-  ctx.globalAlpha = Math.max(0.28, 0.72 + turn * 0.22)
-  ctx.beginPath()
-  ctx.moveTo(leftEdgeX, hingeY)
-  ctx.quadraticCurveTo(
-    leftEdgeX - leftTempleLen * 0.5,
-    hingeY - targetH * 0.04,
-    leftEdgeX - leftTempleLen,
-    hingeY + targetH * 0.02,
-  )
-  ctx.stroke()
-  ctx.restore()
-
-  // Branche droite (plus visible quand la tête tourne vers la gauche)
-  const rightTempleLen = pose.targetW * (0.14 + Math.max(0, -turn) * 0.14)
-  ctx.save()
-  ctx.strokeStyle = templeColor
-  ctx.lineWidth = templeThick
-  ctx.lineCap = 'round'
-  ctx.globalAlpha = Math.max(0.28, 0.72 - turn * 0.22)
-  ctx.beginPath()
-  ctx.moveTo(rightEdgeX, hingeY)
-  ctx.quadraticCurveTo(
-    rightEdgeX + rightTempleLen * 0.5,
-    hingeY - targetH * 0.04,
-    rightEdgeX + rightTempleLen,
-    hingeY + targetH * 0.02,
-  )
-  ctx.stroke()
-  ctx.restore()
 
   // 1. Ombre de contact douce sur l'arête du nez (ancre visuellement les lunettes sur la peau)
   const noseShadow = ctx.createRadialGradient(
