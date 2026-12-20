@@ -78,7 +78,7 @@ export function MonPanierPage({
             Votre panier est vide
           </h2>
           <p className="max-w-[440px] font-sans text-[15px] leading-[1.55] text-[#49556e]">
-            Parcourez nos 22 montures Femme &amp; Homme ou essayez-les directement sur votre visage
+            Parcourez nos 22 montures Femme et Homme ou essayez-les directement sur votre visage
             avec votre photo.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-[12px] pt-[4px]">

@@ -1122,7 +1122,7 @@ export function EssayagePhotoPage({
                       onClick={() => handleSelectFrameThumbnail(frame)}
                       onMouseEnter={() => preloadFrame360Views(frame)}
                       title={`${frame.name} - ${frame.price}`}
-                      className={`flex w-[98px] shrink-0 cursor-pointer flex-col items-center gap-[5px] rounded-[12px] p-[6px] transition-all ${
+                      className={`flex w-[108px] shrink-0 cursor-pointer flex-col items-center gap-[5px] rounded-[12px] p-[6px] transition-all ${
                         isSelected
                           ? 'border-2 border-[#1b2a4a] bg-[#eef2f6] shadow-xs'
                           : 'border border-[#e2e8f0] bg-[#f8f9fa] hover:border-[#1b2a4a] hover:bg-white'
@@ -1143,7 +1143,7 @@ export function EssayagePhotoPage({
                           className="h-[38px] w-[64px] object-contain"
                         />
                       </div>
-                      <span className="line-clamp-2 min-h-[27px] w-full text-center font-sans text-[11px] font-semibold leading-[1.22] text-[#1b2a4a]">
+                      <span className="w-full whitespace-normal break-words text-center font-sans text-[11px] font-semibold leading-[1.25] text-[#1b2a4a]">
                         {frame.name}
                       </span>
                     </button>

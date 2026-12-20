@@ -218,7 +218,7 @@ export function VerifierOrdonnancePage({
             },
             {
               code: '04',
-              title: 'Préparation & remise',
+              title: 'Préparation et remise',
               desc: 'Le délai dépend de la commande - livraison 2 000 FCFA ou retrait gratuit à Pikine',
               state: 'pending',
             },
@@ -315,7 +315,7 @@ export function OrdonnanceEnvoyeePage({
             {[
               { code: '01', title: 'Ordonnance reçue', subtitle: data.sentTimeLabel, status: 'Validé' },
               { code: '02', title: 'Vérification opticien', subtitle: 'Magnone Biteye - Pikine', status: 'Validé' },
-              { code: '03', title: 'Devis prêt', subtitle: 'Envoyé par SMS & WhatsApp', status: 'En cours' },
+              { code: '03', title: 'Devis prêt', subtitle: 'Envoyé par SMS et WhatsApp', status: 'En cours' },
             ].map((step) => (
               <div
                 key={step.code}

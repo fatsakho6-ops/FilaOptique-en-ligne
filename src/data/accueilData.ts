@@ -118,7 +118,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-ferragamo-papillon.webp',
     description:
-      'Silhouette papillon élégante avec finitions dorées sur les branches, pensée pour sublimer le regard.',
+      'Monture papillon noire avec des détails dorés sur les branches. Légère et agréable à porter tous les jours.',
     colors: ['Noir', 'Écaille Marron', 'Ivoire / Crème'],
     optical: {
       frameWidthMm: 143,
@@ -144,7 +144,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     image: '/assets/monture-cartier-soleil-ronde.webp',
     imageCustomCrop: true,
     description:
-      'Solaires rondes au pont métallique raffiné, protection UV optimale pour le soleil de Dakar.',
+      'Lunettes de soleil rondes avec un pont en métal fin. Verres teintés qui protègent bien du soleil.',
     colors: ['Noir & Or', 'Écaille Foncé', 'Argent Métal'],
     optical: {
       frameWidthMm: 136,
@@ -195,7 +195,7 @@ export const FEATURED_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-prada-papillon.webp',
     description:
-      'Ligne papillon contemporaine signée Prada, disponible immédiatement à la boutique de Pikine.',
+      'Monture papillon Prada, disponible tout de suite en boutique à Pikine.',
     colors: ['Noir', 'Écaille Tortoise', 'Gris Fumé'],
     optical: {
       frameWidthMm: 144,
@@ -225,7 +225,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: false,
     image: '/assets/monture-cartier-carree.webp',
     description:
-      'Monture carrée noire rehaussée de branches dorées délicates, disponible sur commande auprès de notre opticien.',
+      'Monture carrée noire avec des branches dorées fines. Disponible sur commande.',
     colors: ['Noir & Or', 'Écaille Foncé', 'Argent Métal'],
     optical: {
       frameWidthMm: 136,
@@ -250,7 +250,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-dior-hexagonale.webp',
     description:
-      'Forme géométrique hexagonale lumineuse aux détails dorés, compatible verres correcteurs et photogray.',
+      'Monture hexagonale fine avec des détails dorés. Compatible avec des verres de vue ou photogray.',
     colors: ['Noir Onyx', 'Écaille Blonde', 'Rose Cristal'],
     optical: {
       frameWidthMm: 135,
@@ -275,7 +275,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-gucci-carree.webp',
     description:
-      'Monture carrée iconique au style affirmé, livrée avec son étui et prête au montage de vos verres.',
+      'Monture carrée Gucci, solide et bien structurée. Livrée avec son étui, prête pour vos verres.',
     colors: ['Noir Brillant', 'Écaille Havane', 'Bordeaux'],
     optical: {
       frameWidthMm: 142,
@@ -300,7 +300,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-oeil-de-chat-strass.webp',
     description:
-      'Ligne œil-de-chat féminine soulignée d’une touche lumineuse sur les tempes, légère et agréable à porter.',
+      'Monture œil-de-chat avec de petits strass sur les côtés. Légère et agréable à porter.',
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
     optical: {
       frameWidthMm: 135,
@@ -326,7 +326,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: false,
     image: '/assets/monture-oeil-de-chat-dore.webp',
     description:
-      'Monture œil-de-chat noire aux finitions or champagne, disponible rapidement sur commande à Pikine.',
+      'Monture œil-de-chat noire avec des touches dorées. Disponible sur commande.',
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
     optical: {
       frameWidthMm: 136,
@@ -352,7 +352,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     image: '/assets/monture-oeil-de-chat-noir.webp',
     imageContain: true,
     description:
-      'Classique œil-de-chat noir épuré, idéal au quotidien avec un excellent rapport qualité-prix.',
+      'Monture œil-de-chat noire simple et solide, pratique pour tous les jours.',
     colors: ['Noir', 'Écaille Brun', 'Prune / Violet'],
     optical: {
       frameWidthMm: 129,
@@ -378,7 +378,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-moscot-soleil.webp',
     description:
-      'Solaires d’inspiration vintage signées Moscot, confortables et protectrices pour les journées ensoleillées.',
+      'Lunettes de soleil Moscot de forme ronde, confortables avec des verres bien teintés.',
     colors: ['Noir Classique', 'Écaille Vintage', 'Cristal / Transparent'],
     optical: {
       frameWidthMm: 137,
@@ -404,7 +404,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-hexagonale-bordeaux.webp',
     description:
-      'Monture hexagonale teinte bordeaux chaleureuse, parfaite pour apporter une note d’originalité élégante.',
+      'Monture hexagonale de couleur bordeaux, légère et originale pour la vue ou le photogray.',
     colors: ['Noir Onyx', 'Écaille Blonde', 'Rose Cristal'],
     optical: {
       frameWidthMm: 135,
@@ -430,7 +430,7 @@ export const WOMEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: false,
     image: '/assets/monture-fine-metal.webp',
     description:
-      'Structure aérienne en métal fin doré, discrète sur le visage et disponible sur commande.',
+      'Monture ronde en métal fin doré, très légère et discrète sur le visage. Disponible sur commande.',
     colors: ['Argent Métal', 'Écaille Foncé', 'Doré Métal'],
     optical: {
       frameWidthMm: 127,
@@ -484,7 +484,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: false,
     image: '/assets/monture-boss-ronde-grise.webp',
     description:
-      'Acétate gris translucide moderne signé Boss, disponible rapidement sur commande à la boutique de Pikine.',
+      'Monture ronde Boss gris translucide, légère et disponible sur commande.',
     colors: ['Noir Mat', 'Écaille Miel', 'Bleu Marine'],
     optical: {
       frameWidthMm: 130,
@@ -510,7 +510,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: false,
     image: '/assets/monture-carree-ecaille.webp',
     description:
-      'Ligne carrée en écaille foncée intemporelle, disponible sur commande et adaptable à votre ordonnance.',
+      'Monture carrée en écaille foncée, disponible sur commande et compatible avec votre ordonnance.',
     colors: ['Écaille Foncé', 'Noir Mat', 'Bleu Marine'],
     optical: {
       frameWidthMm: 143,
@@ -537,7 +537,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-lv-soleil.webp',
     description:
-      'Solaires structurées noires au style affirmé, verres teintés protecteurs pour la lumière intense.',
+      'Lunettes de soleil carrées noires, solides, avec des verres foncés pour le plein soleil.',
     colors: ['Noir & Ruthenium', 'Écaille Ambre', 'Doré Métal'],
     optical: {
       frameWidthMm: 145,
@@ -563,7 +563,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-lv-vert.webp',
     description:
-      'Solaires homme au profil vert foncé contemporain, disponibles immédiatement en boutique ou livraison partout au Sénégal.',
+      'Lunettes de soleil homme de couleur vert foncé, disponibles en boutique ou en livraison partout au Sénégal.',
     colors: ['Noir & Ruthenium', 'Écaille Ambre', 'Doré Métal'],
     optical: {
       frameWidthMm: 145,
@@ -589,7 +589,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-soleil-ronde-vintage.webp',
     description:
-      'Solaires rondes rétro au pont métal fin, légères et équilibrées pour un look chic décontracté.',
+      'Lunettes de soleil rondes avec un pont en métal fin, légères et agréables à porter.',
     colors: ['Écaille Vintage', 'Noir Classique', 'Gris Fumé'],
     optical: {
       frameWidthMm: 128,

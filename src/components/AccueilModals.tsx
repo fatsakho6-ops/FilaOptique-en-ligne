@@ -420,7 +420,7 @@ export function AccueilModals({
             </p>
             <div className="grid grid-cols-1 gap-[12px] rounded-[12px] bg-[#f8f9fa] p-[16px] text-[14px] text-[#1b2a4a] sm:grid-cols-2">
               <div>
-                <p className="font-semibold">Téléphones &amp; horaires</p>
+                <p className="font-semibold">Téléphones et horaires</p>
                 <p className="text-[#49556e]">
                   {shopSettings.shopInfo.phonePrimary}
                   {shopSettings.shopInfo.phoneSecondary
@@ -513,7 +513,7 @@ export function AccueilModals({
                 <strong>Boutique :</strong> Fila Optique
               </p>
               <p>
-                <strong>Opticien responsable &amp; gérant :</strong> Magnone Biteye
+                <strong>Opticien responsable et gérant :</strong> Magnone Biteye
               </p>
               <p>
                 <strong>Adresse :</strong> {shopSettings.shopInfo.address} (Pikine Nord, en face

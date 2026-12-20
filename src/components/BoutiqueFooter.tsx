@@ -86,7 +86,7 @@ export function BoutiqueFooter({
                 <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
                 <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
-              <span>{shopSettings.shopInfo.hours}</span>
+              <span className="whitespace-nowrap">{shopSettings.shopInfo.hours}</span>
             </p>
             <div className="flex flex-wrap items-center gap-x-[12px] gap-y-[4px]">
               <a
@@ -254,7 +254,7 @@ export function BoutiqueFooter({
 
           <div className="mt-[4px] flex flex-col gap-[8px]">
             <span className="font-sans text-[12px] font-medium text-white/65">
-              Paiements acceptés à Dakar
+              Paiements acceptés
             </span>
             <div className="flex flex-wrap items-center gap-[8px]">
               <span className="inline-flex items-center gap-[6px] rounded-[8px] bg-white/10 px-[10px] py-[5px] font-sans text-[12px] font-semibold text-white/95">
@@ -313,7 +313,7 @@ export function BoutiqueFooter({
               onClick={onOpenBoutique}
               className="cursor-pointer transition-colors hover:text-white"
             >
-              Plan &amp; horaires
+              Plan et horaires
             </button>
             <button
               type="button"

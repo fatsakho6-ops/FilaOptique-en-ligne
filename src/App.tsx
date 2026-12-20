@@ -544,28 +544,28 @@ export default function App() {
       {
         brand: 'Prada',
         title: 'Collection Prada',
-        tagline: 'Lignes papillon & silhouettes contemporaines',
+        tagline: 'Montures papillon, élégantes et légères',
         range: '10 000 à 25 000 FCFA',
       },
       {
         brand: 'Cartier',
         title: 'Collection Cartier',
-        tagline: 'Montures carrées & solaires aux finitions dorées',
+        tagline: 'Montures carrées et lunettes de soleil, avec des finitions dorées',
         range: '10 000 à 25 000 FCFA',
       },
       {
         brand: 'Dior',
         title: 'Collection Dior',
-        tagline: 'Formes géométriques lumineuses & verres sur mesure',
+        tagline: 'Formes géométriques, avec des verres adaptés à votre vue',
         range: '10 000 à 25 000 FCFA',
       },
     ] as const
 
     return definitions.map((def) => ({
       ...def,
-      frames: ALL_FRAMES.filter((f) => f.brand === def.brand).sort(
-        (a, b) => a.priceNumeric - b.priceNumeric,
-      ),
+      frames: ALL_FRAMES.filter((f) => f.brand === def.brand)
+        .sort((a, b) => a.priceNumeric - b.priceNumeric)
+        .slice(0, 1),
     }))
   }, [])
 
@@ -735,12 +735,12 @@ export default function App() {
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">- </span>
                 <span className="whitespace-nowrap text-white/90">
-                  Lunettes de vue, soleil &amp; photogray - Livraison partout au Sénégal :{' '}
+                  Lunettes de vue, soleil et photogray - Livraison partout au Sénégal :{' '}
                   {shopSettings.salesRules.delayText}
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">- </span>
                 <span className="whitespace-nowrap text-white/90">
-                  Retrait &amp; réglage offerts - {shopSettings.shopInfo.address} - Wave &amp; Orange Money
+                  Retrait et réglage offerts - {shopSettings.shopInfo.address} - Wave et Orange Money
                 </span>
                 <span aria-hidden="true" className="text-[#c5a059]">- </span>
               </div>
@@ -1438,7 +1438,7 @@ export default function App() {
                   onClick={() => setSearchQuery('')}
                   className="cursor-pointer rounded-[999px] bg-[#e1e8e4] px-[14px] py-[6px] font-sans text-[13px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#d1d4db]"
                 >
-                  Recherche : « {searchQuery.trim()} » - Effacer ×
+                  Recherche : « {searchQuery.trim()} » - Effacer
                 </button>
               )}
             </div>
@@ -1628,7 +1628,8 @@ export default function App() {
             >
               <p className="mb-0">Notre boutique à Pikine</p>
               <p className="mb-0">
-                {shopSettings.shopInfo.address} - {shopSettings.shopInfo.hours}
+                {shopSettings.shopInfo.address} -{' '}
+                <span className="whitespace-nowrap">{shopSettings.shopInfo.hours}</span>
               </p>
             </button>
           </section>

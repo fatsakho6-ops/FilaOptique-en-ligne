@@ -51,8 +51,8 @@ export function ConfirmationEtSuiviPage({
           num: 2 as const,
           code: '02',
           shortLabel: 'Atelier',
-          title: hasPrescriptionFrame ? 'Montage des verres' : 'Contrôle & mise en étui',
-          subtitle: hasPrescriptionFrame ? 'Atelier optique - Le délai dépend de la commande' : 'Étui rigide & microfibre',
+          title: hasPrescriptionFrame ? 'Montage des verres' : 'Contrôle et mise en étui',
+          subtitle: hasPrescriptionFrame ? 'Atelier optique - Le délai dépend de la commande' : 'Étui rigide et microfibre',
           opticianNote: hasPrescriptionFrame
             ? 'Magnone contrôle le centrage de vos verres correcteurs et ajuste l’équilibre des branches avant l’emballage.'
             : 'Magnone vérifie les charnières, nettoie les verres et prépare votre étui rigide Fila Optique avec sa chiffonnette.',
@@ -109,7 +109,7 @@ export function ConfirmationEtSuiviPage({
           num: 4 as const,
           code: '04',
           shortLabel: 'Retirée',
-          title: 'Retirée & ajustée',
+          title: 'Retirée et ajustée',
           subtitle: 'Merci pour votre visite',
           opticianNote:
             'Merci pour votre passage chez Fila Optique. L’entretien et les petits réglages restent offerts à la boutique.',
@@ -120,7 +120,7 @@ export function ConfirmationEtSuiviPage({
   const progressPercent = ((activeStep - 1) / (steps.length - 1)) * 100
 
   const itemsSummaryForWa = order.items
-    .map((i) => `${i.frame.name} (×${i.quantity})`)
+    .map((i) => `${i.frame.name} (${i.quantity})`)
     .join(', ')
 
   const whatsappFollowHref = `${WHATSAPP_URL}?text=${encodeURIComponent(
