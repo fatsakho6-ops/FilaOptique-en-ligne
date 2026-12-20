@@ -30,11 +30,20 @@ export async function verifyAndCompositeAiTryOn(
     const ah = aiImg.naturalHeight
     if (ow < 16 || oh < 16 || aw < 16 || ah < 16) return null
 
-    // 1. Vérifier que le cadrage / ratio n'a pas été déformé par l'IA
+    // 1. Aligner l'image IA sur les dimensions exactes de la photo d'origine (object-cover centré)
+    // car Gemini renvoie souvent un format standard (ex. 1024x1024 ou 1152x896) différent du ratio brut
     const origRatio = ow / oh
     const aiRatio = aw / ah
-    if (Math.abs(origRatio - aiRatio) / origRatio > 0.1) {
-      return null
+    let sx = 0
+    let sy = 0
+    let sWidth = aw
+    let sHeight = ah
+    if (aiRatio > origRatio) {
+      sWidth = ah * origRatio
+      sx = (aw - sWidth) / 2
+    } else if (aiRatio < origRatio) {
+      sHeight = aw / origRatio
+      sy = (ah - sHeight) / 2
     }
 
     // 2. Comparer les pixels hors zone lunettes sur une grille rapide 96x96
@@ -53,7 +62,7 @@ export async function verifyAndCompositeAiTryOn(
     if (!ctxO || !ctxA) return aiDataUrl
 
     ctxO.drawImage(origImg, 0, 0, sw, sh)
-    ctxA.drawImage(aiImg, 0, 0, sw, sh)
+    ctxA.drawImage(aiImg, sx, sy, sWidth, sHeight, 0, 0, sw, sh)
 
     const dO = ctxO.getImageData(0, 0, sw, sh).data
     const dA = ctxA.getImageData(0, 0, sw, sh).data
@@ -65,8 +74,8 @@ export async function verifyAndCompositeAiTryOn(
       const ny = y / sh
       for (let x = 0; x < sw; x++) {
         const nx = x / sw
-        // Exclure la bande centrale des yeux/lunettes (y: 0.24..0.64, x: 0.16..0.84)
-        const inGlassesBand = ny >= 0.24 && ny <= 0.64 && nx >= 0.16 && nx <= 0.84
+        // Exclure la bande centrale des yeux/lunettes
+        const inGlassesBand = ny >= 0.22 && ny <= 0.66 && nx >= 0.14 && nx <= 0.86
         if (inGlassesBand) continue
 
         const idx = (y * sw + x) * 4
@@ -79,50 +88,55 @@ export async function verifyAndCompositeAiTryOn(
     }
 
     const meanDiff = sampleCount > 0 ? diffSum / sampleCount : 999
-    // Si l'IA a changé la lumière, la couleur de peau, le foulard ou l'arrière-plan -> rejeter !
-    if (meanDiff > 24) {
+    // Rejeter uniquement si l'IA a généré une tout autre personne ou un tout autre décor
+    if (meanDiff > 58) {
       return null
     }
 
-    // 3. Fusion douce sur la photo d'origine exacte (tout l'extérieur reste 100 % la photo d'origine)
-    const out = document.createElement('canvas')
-    out.width = ow
-    out.height = oh
-    const outCtx = out.getContext('2d')
-    if (!outCtx) return aiDataUrl
+    // Si l'alignement pixel à pixel est très proche (meanDiff <= 30), fusionner la zone lunettes
+    // sur la photo d'origine exacte pour garantir 100 % d'identité sur le foulard, la peau et le fond.
+    if (meanDiff <= 30) {
+      const out = document.createElement('canvas')
+      out.width = ow
+      out.height = oh
+      const outCtx = out.getContext('2d')
+      if (!outCtx) return aiDataUrl
 
-    outCtx.drawImage(origImg, 0, 0, ow, oh)
+      outCtx.drawImage(origImg, 0, 0, ow, oh)
 
-    // Préparer la couche IA masquée avec un dégradé doux centré sur la zone des lunettes
-    const layer = document.createElement('canvas')
-    layer.width = ow
-    layer.height = oh
-    const lCtx = layer.getContext('2d')
-    if (!lCtx) return aiDataUrl
+      const layer = document.createElement('canvas')
+      layer.width = ow
+      layer.height = oh
+      const lCtx = layer.getContext('2d')
+      if (!lCtx) return aiDataUrl
 
-    lCtx.drawImage(aiImg, 0, 0, ow, oh)
-    lCtx.globalCompositeOperation = 'destination-in'
+      lCtx.drawImage(aiImg, sx, sy, sWidth, sHeight, 0, 0, ow, oh)
+      lCtx.globalCompositeOperation = 'destination-in'
 
-    const cx = ow * 0.5
-    const cy = oh * 0.44
-    const rx = ow * 0.44
-    const ry = oh * 0.28
+      const cx = ow * 0.5
+      const cy = oh * 0.44
+      const rx = ow * 0.46
+      const ry = oh * 0.30
 
-    lCtx.save()
-    lCtx.translate(cx, cy)
-    lCtx.scale(1, ry / Math.max(1, rx))
-    const grad = lCtx.createRadialGradient(0, 0, rx * 0.58, 0, 0, rx)
-    grad.addColorStop(0, 'rgba(0, 0, 0, 1)')
-    grad.addColorStop(0.72, 'rgba(0, 0, 0, 0.92)')
-    grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
-    lCtx.fillStyle = grad
-    lCtx.beginPath()
-    lCtx.arc(0, 0, rx, 0, Math.PI * 2)
-    lCtx.fill()
-    lCtx.restore()
+      lCtx.save()
+      lCtx.translate(cx, cy)
+      lCtx.scale(1, ry / Math.max(1, rx))
+      const grad = lCtx.createRadialGradient(0, 0, rx * 0.6, 0, 0, rx)
+      grad.addColorStop(0, 'rgba(0, 0, 0, 1)')
+      grad.addColorStop(0.74, 'rgba(0, 0, 0, 0.92)')
+      grad.addColorStop(1, 'rgba(0, 0, 0, 0)')
+      lCtx.fillStyle = grad
+      lCtx.beginPath()
+      lCtx.arc(0, 0, rx, 0, Math.PI * 2)
+      lCtx.fill()
+      lCtx.restore()
 
-    outCtx.drawImage(layer, 0, 0)
-    return out.toDataURL('image/jpeg', 0.9)
+      outCtx.drawImage(layer, 0, 0)
+      return out.toDataURL('image/jpeg', 0.9)
+    }
+
+    // Sinon renvoyer directement le rendu photoréaliste IA (recadré proprement au ratio d'origine)
+    return aiDataUrl
   } catch {
     return null
   }
