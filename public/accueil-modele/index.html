@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila Optique, accueil (modèle)</title>
+<!-- Page modèle de l'accueil Fila Optique. Les images et vidéos sont dans le dossier img/. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EE}
+a{color:#1B2A4A}a:hover{color:#8A6A22}
+.zoom img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}.zoom:hover img{transform:scale(1.05)}
+.lift{transition:transform .35s ease,box-shadow .35s ease}.lift:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(27,42,74,.14)}
+.swap .worn{opacity:0;transition:opacity .5s ease}.swap:hover .worn,.swap:focus-visible .worn{opacity:1}
+.noscroll{scrollbar-width:none}.noscroll::-webkit-scrollbar{display:none}
+.chip{transition:background .3s ease,color .3s ease}.chip:hover{background:#1B2A4A;color:#FFFFFF}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes defile{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,122,77,.55)}100%{box-shadow:0 0 0 18px rgba(31,122,77,0)}}
+@keyframes bar{from{width:0}to{width:100%}}
+@keyframes scan{0%{top:12%}50%{top:70%}100%{top:12%}}
+.kb{animation:kb 14s ease-in-out infinite alternate}.ticker{animation:defile 40s linear infinite}.ticker:hover{animation-play-state:paused}
+.pulse{animation:pulse 2s ease-out infinite}.bar{animation:bar 6s linear}.txt{animation:rise .9s ease both}.scan{animation:scan 2.6s ease-in-out infinite}
+@supports (animation-timeline: view()){.reveal{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+@media (prefers-reduced-motion: reduce){.kb,.ticker,.pulse,.bar,.txt,.reveal,.scan{animation:none}.zoom:hover img,.lift:hover{transform:none}}
+</style>
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1B2A4A; background: #F7F4EE; min-height: 100vh">
+
+<div style="background: #1B2A4A; color: #F7F4EE; font-size: 13px; padding: 10px 24px; text-align: center">Livraison 2 000 FCFA partout au Sénégal, ou retrait gratuit à Pikine. <a href="#modeles" style="color: #C5A059; font-weight: 700">Voir les montures</a></div>
+
+<header style="position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid #ECE6DA">
+<div style="padding: 12px clamp(16px, 3vw, 40px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 36px">
+<a href="#" aria-label="Fila Optique, accueil" style="display: flex"><img src="img/logo-fila-optique.png" alt="Fila Optique" style="height: 40px; width: auto"></a>
+<nav aria-label="Menu principal" style="flex: 1 1 420px; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; font-weight: 500">
+<a href="#modeles" style="text-decoration: none">Lunettes de vue</a>
+<a href="#modeles" data-on="tab:soleil" style="text-decoration: none">Lunettes de soleil</a>
+<a href="#essai" style="text-decoration: none">Essai photo</a>
+<a href="#formes" style="text-decoration: none">Formes</a>
+<a href="#boutique" style="text-decoration: none">Notre boutique</a>
+</nav>
+<div style="display: flex; gap: 4px; align-items: center">
+<a href="#boutique" style="font-size: 14px; font-weight: 600; text-decoration: none; padding: 10px 16px; border: 1.5px solid #1B2A4A; border-radius: 999px; margin-right: 6px">Être rappelé</a>
+<button type="button" aria-label="Rechercher" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 999px; cursor: pointer; color: #1B2A4A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button>
+<button type="button" aria-label="Mes favoris" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 999px; cursor: pointer; color: #1B2A4A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+<button type="button" aria-label="Mon panier" style="width: 44px; height: 44px; border: 0; background: transparent; border-radius: 999px; cursor: pointer; color: #1B2A4A"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1.2 11H6.2z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg></button>
+</div>
+</div>
+</header>
+
+<section aria-roledescription="carrousel" aria-label="À la une" style="position: relative; height: clamp(560px, 48vw, 740px); overflow: hidden; background: #1B2A4A">
+
+<div style="position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; opacity: 1; transition: opacity 1.2s ease" data-slide="0">
+<a href="#modeles" data-on="tab:femme" class="zoom" style="position: relative; overflow: hidden; display: block">
+<img class="kb" src="img/femme.jpg" alt="Femme avec des lunettes écaille en boutique" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,42,74,0) 50%, rgba(27,42,74,.8) 100%)"></span>
+<span style="position: absolute; left: clamp(20px, 4vw, 56px); bottom: clamp(28px, 5vw, 64px); right: 20px; color: #FFFFFF; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: clamp(34px, 3.6vw, 54px); line-height: 1.05">Des montures qui <em style="color: #C5A059">subliment</em></span>
+<span style="background: #FFFFFF; color: #1B2A4A; font-weight: 700; padding: 13px 24px; border-radius: 999px; font-size: 14px">Lunettes femme</span>
+</span>
+</a>
+<a href="#modeles" data-on="tab:homme" class="zoom" style="position: relative; overflow: hidden; display: block">
+<img class="kb" src="img/homme.jpg" alt="Homme avec des lunettes rondes en boutique" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,42,74,0) 50%, rgba(27,42,74,.8) 100%)"></span>
+<span style="position: absolute; left: clamp(20px, 4vw, 56px); bottom: clamp(28px, 5vw, 64px); right: 20px; color: #FFFFFF; display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+<span style="font-family: 'Cormorant Garamond', serif; font-size: clamp(34px, 3.6vw, 54px); line-height: 1.05">Le style homme, <em style="color: #C5A059">en confiance</em></span>
+<span style="background: #FFFFFF; color: #1B2A4A; font-weight: 700; padding: 13px 24px; border-radius: 999px; font-size: 14px">Lunettes homme</span>
+</span>
+</a>
+</div>
+
+<div data-slide="1" style="position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; pointer-events: none">
+<video autoplay="" muted="" loop="" playsinline="" poster="img/hero-poster.jpg" data-ref="hero" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 40%"><source src="img/hero.mp4" type="video/mp4"></video>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(27,42,74,.9) 0%, rgba(27,42,74,.6) 38%, rgba(27,42,74,0) 66%)"></div>
+<div style="position: absolute; left: clamp(20px, 5vw, 80px); bottom: clamp(32px, 6vw, 88px); max-width: 600px; color: #FFFFFF; display: flex; flex-direction: column; gap: 20px">
+<span style="align-self: flex-start; font-size: 13px; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3)">Pikine, Dakar. Boutique d'optique depuis fin 2021</span>
+<h1 style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(46px, 6vw, 84px); line-height: 1.02">Des lunettes qui vous <em style="color: #C5A059; font-weight: 600">ressemblent</em></h1>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="#modeles" style="background: #C5A059; color: #1B2A4A; font-weight: 700; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-size: 15px">Découvrir les montures</a>
+<a href="#essai" style="color: #FFFFFF; font-weight: 600; text-decoration: none; padding: 15px 26px; border-radius: 999px; font-size: 15px; border: 1.5px solid rgba(255,255,255,.75)">Essayer avec ma photo</a>
+</div>
+</div>
+</div>
+
+<div data-slide="2" style="position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; background: #EFE8DA">
+<img class="kb" src="img/style-beige.jpg" alt="Femme élégante avec des lunettes fines" style="position: absolute; right: 0; top: 0; width: 55%; height: 100%; object-fit: cover; object-position: 50% 20%">
+<div style="position: absolute; left: clamp(20px, 5vw, 80px); top: 50%; transform: translateY(-50%); max-width: 520px; display: flex; flex-direction: column; gap: 20px">
+<span style="font-size: 12px; letter-spacing: .18em; font-weight: 700; color: #7A5E1E">NOUVEAUTÉS</span>
+<div role="heading" aria-level="2" style="font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(42px, 5vw, 72px); line-height: 1.02">Le soleil de Dakar, <em style="color: #8F6E22">avec style</em></div>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4F4A40">Lunettes de soleil de 10 000 à 15 000 FCFA, en stock à Pikine.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><a href="#modeles" data-on="tab:soleil" style="background: #1B2A4A; color: #FFFFFF; font-weight: 700; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-size: 15px">Voir les lunettes de soleil</a></div>
+</div>
+</div>
+
+<div style="position: absolute; right: clamp(16px, 3vw, 40px); bottom: clamp(16px, 3vw, 32px); display: flex; gap: 10px; align-items: center; background: rgba(27,42,74,.35); padding: 10px 14px; border-radius: 999px">
+
+<button data-dot="0" type="button" aria-label="Voir la diapositive 1" aria-current="true" data-on="slide:0" style="position: relative; width: 56px; height: 8px; border: 0; padding: 0; border-radius: 999px; background: rgba(255,255,255,.5); cursor: pointer; overflow: hidden; transition: width .4s ease">
+<span class="bar" style="position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #C5A059"></span>
+</button>
+
+
+<button data-dot="1" type="button" aria-label="Voir la diapositive 2" aria-current="false" data-on="slide:1" style="position: relative; width: 10px; height: 8px; border: 0; padding: 0; border-radius: 999px; background: rgba(255,255,255,.5); cursor: pointer; overflow: hidden; transition: width .4s ease">
+
+</button>
+
+
+<button data-dot="2" type="button" aria-label="Voir la diapositive 3" aria-current="false" data-on="slide:2" style="position: relative; width: 10px; height: 8px; border: 0; padding: 0; border-radius: 999px; background: rgba(255,255,255,.5); cursor: pointer; overflow: hidden; transition: width .4s ease">
+
+</button>
+
+</div>
+</section>
+
+<div style="background: #FFFFFF; border-bottom: 1px solid #ECE6DA; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 48px; font-size: 14px; font-weight: 600">
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A22" stroke-width="1.8"><circle cx="7" cy="14" r="3.5"></circle><circle cx="17" cy="14" r="3.5"></circle><path d="M10.5 14h3"></path></svg>Opticien sur place : Magnone Biteye</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A22" stroke-width="1.8"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"></path></svg>Livraison 2 000 FCFA</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A22" stroke-width="1.8"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Essai avec votre photo</span>
+<span style="display: flex; align-items: center; gap: 8px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6A22" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M3 10h18"></path></svg>Wave, Orange Money ou en boutique</span>
+</div>
+
+<section id="modeles" aria-labelledby="t-modeles" class="reveal" style="padding: 88px clamp(16px, 3vw, 40px) 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<h2 id="t-modeles" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(34px, 3.6vw, 48px)">Découvrez les plus <em style="color: #A8842F">demandés</em></h2>
+<div style="display: flex; gap: 10px; align-items: center">
+<a href="#" style="font-weight: 700; font-size: 14px; padding: 12px 20px; border: 1.5px solid #1B2A4A; border-radius: 999px; text-decoration: none">Voir tout</a>
+<button type="button" aria-label="Modèles précédents" data-on="prod:-1" style="width: 46px; height: 46px; border-radius: 999px; border: 1.5px solid #1B2A4A; background: #FFFFFF; cursor: pointer; color: #1B2A4A"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<button type="button" aria-label="Modèles suivants" data-on="prod:1" style="width: 46px; height: 46px; border-radius: 999px; border: 0; background: #1B2A4A; cursor: pointer; color: #FFFFFF"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"></path></svg></button>
+</div>
+</div>
+<div role="tablist" aria-label="Choisir une collection" style="display: flex; flex-wrap: wrap; gap: 10px">
+
+<button data-tabbtn="femme" type="button" role="tab" aria-selected="true" data-on="tab:femme" style="padding: 11px 22px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1.5px solid #1B2A4A; background: #1B2A4A; color: #FFFFFF; transition: background .3s ease, color .3s ease">Femme</button>
+
+
+<button data-tabbtn="homme" type="button" role="tab" aria-selected="false" data-on="tab:homme" style="padding: 11px 22px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1.5px solid #1B2A4A; background: #FFFFFF; color: #1B2A4A; transition: background .3s ease, color .3s ease">Homme</button>
+
+
+<button data-tabbtn="soleil" type="button" role="tab" aria-selected="false" data-on="tab:soleil" style="padding: 11px 22px; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1.5px solid #1B2A4A; background: #FFFFFF; color: #1B2A4A; transition: background .3s ease, color .3s ease">Soleil</button>
+
+</div>
+<p style="margin: 0; font-size: 14px; color: #5B6472">Passez la souris sur une monture pour la voir portée.</p>
+<div data-ref="row" class="noscroll" style="display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, calc((100% - 72px) / 4)); gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 2px 24px">
+
+<a href="#" data-tab="femme" class="lift swap" style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-ferragamo-papillon.webp" alt="Ferragamo papillon" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-ferragamo-papillon.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">FERRAGAMO</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Ferragamo papillon</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">25 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="femme" class="lift swap" style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-prada-papillon.webp" alt="Prada papillon" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-prada-papillon.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">PRADA</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Prada papillon</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">25 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="femme" class="lift swap" style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-dior-hexagonale.webp" alt="Dior hexagonale" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-dior-hexagonale.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">DIOR</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Dior hexagonale</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">15 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="femme" class="lift swap" style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-cartier-carree.webp" alt="Cartier carrée" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-cartier-carree.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">CARTIER</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Cartier carrée</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">15 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="femme" class="lift swap" style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-oeil-de-chat-dore.webp" alt="Œil-de-chat doré" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-oeil-de-chat-dore.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">FILA OPTIQUE</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Œil-de-chat doré</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">15 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="femme" class="lift swap" style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-gucci-carree.webp" alt="Gucci carrée" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-gucci-carree.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">GUCCI</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Gucci carrée</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">15 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="homme" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-boss-ronde-ecaille.webp" alt="Boss ronde écaille" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-boss-ronde-ecaille.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">BOSS</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Boss ronde écaille</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">15 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="homme" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-puma-carree-noire.webp" alt="Puma carrée noire" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-puma-carree-noire.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">PUMA</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Puma carrée noire</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">10 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="homme" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-carree-ecaille.webp" alt="Carrée écaille" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-carree-ecaille.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">FILA OPTIQUE</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Carrée écaille</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">15 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="homme" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-photogray-carre.webp" alt="Photogray carré" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-photogray-carre.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">FILA OPTIQUE</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Photogray carré</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">13 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="soleil" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-cartier-soleil-ronde.webp" alt="Cartier soleil ronde" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-cartier-soleil-ronde.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">CARTIER</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Cartier soleil ronde</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">15 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="soleil" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-moscot-soleil.webp" alt="Moscot soleil" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-moscot-soleil.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">MOSCOT</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Moscot soleil</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">10 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="soleil" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-lv-soleil.webp" alt="Louis Vuitton soleil" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-louis-vuitton-soleil.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">LOUIS VUITTON</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Louis Vuitton soleil</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">13 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+
+<a href="#" data-tab="soleil" class="lift swap" hidden style="scroll-snap-align: start; display: flex; flex-direction: column; background: #FFFFFF; border-radius: 20px; overflow: hidden; text-decoration: none; color: #1B2A4A">
+<span style="position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; background: #F1EEE8">
+<img src="img/monture-soleil-ronde-vintage.webp" alt="Soleil ronde vintage" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<img class="worn" src="img/porte-soleil-ronde-vintage.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<span style="position: absolute; left: 14px; top: 14px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); padding: 6px 10px; border-radius: 999px">FILA OPTIQUE</span>
+<span style="position: absolute; right: 14px; top: 14px; font-size: 12px; font-weight: 700; color: #FFFFFF; background: #1B2A4A; padding: 6px 12px; border-radius: 999px">Essayer</span>
+</span>
+<span style="padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><span style="font-size: 17px; font-weight: 600">Soleil ronde vintage</span><span style="font-size: 16px; font-weight: 700; white-space: nowrap">13 000 FCFA</span></span>
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 12px; font-weight: 700; color: #2F6B4F; background: #E1EFE6; padding: 5px 10px; border-radius: 999px">En stock à Pikine</span><span style="font-size: 13px; font-weight: 600; text-decoration: underline">Choisir</span></span>
+</span>
+</a>
+
+</div>
+</section>
+
+<section id="formes" aria-labelledby="t-formes" class="reveal" style="margin-top: 72px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); min-height: 560px">
+<div class="zoom" style="position: relative; overflow: hidden; min-height: 420px"><img class="kb" src="img/ville.jpg" alt="Femme en ville avec des lunettes écaille" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 55% 30%"></div>
+<div style="background: #EFE8DA; padding: clamp(32px, 6vw, 88px); display: flex; flex-direction: column; justify-content: center; gap: 20px">
+<span style="font-size: 12px; letter-spacing: .18em; font-weight: 700; color: #7A5E1E">STYLE ET VISAGE</span>
+<h2 id="t-formes" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(38px, 4.2vw, 60px); line-height: 1.02">Une forme pour <em style="color: #8F6E22">chaque visage</em></h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4F4A40">Visage rond, carré ou ovale : choisissez la forme qui vous met en valeur. L'opticien vous aide si vous hésitez.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+
+<a href="#modeles" class="chip" style="display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px"><img src="img/monture-boss-ronde-ecaille.webp" alt="" style="width: 40px; height: 40px; border-radius: 999px; object-fit: cover">Ronde</a>
+
+
+<a href="#modeles" class="chip" style="display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px"><img src="img/monture-ferragamo-papillon.webp" alt="" style="width: 40px; height: 40px; border-radius: 999px; object-fit: cover">Papillon</a>
+
+
+<a href="#modeles" class="chip" style="display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px"><img src="img/monture-cartier-carree.webp" alt="" style="width: 40px; height: 40px; border-radius: 999px; object-fit: cover">Carrée</a>
+
+
+<a href="#modeles" class="chip" style="display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px"><img src="img/monture-dior-hexagonale.webp" alt="" style="width: 40px; height: 40px; border-radius: 999px; object-fit: cover">Hexagonale</a>
+
+
+<a href="#modeles" class="chip" style="display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px"><img src="img/monture-oeil-de-chat-dore.webp" alt="" style="width: 40px; height: 40px; border-radius: 999px; object-fit: cover">Œil-de-chat</a>
+
+
+<a href="#modeles" class="chip" style="display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border-radius: 999px; background: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px"><img src="img/monture-cartier-soleil-ronde.webp" alt="" style="width: 40px; height: 40px; border-radius: 999px; object-fit: cover">Soleil</a>
+
+</div>
+</div>
+</section>
+
+<section aria-labelledby="t-rue" class="reveal" style="padding: 88px clamp(16px, 3vw, 40px) 0; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+<h2 id="t-rue" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(34px, 3.6vw, 48px)">Ils les <em style="color: #A8842F">portent</em></h2>
+<button type="button" data-on="clips" data-clipsbtn aria-label="Mettre les vidéos en pause" style="display: flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 999px; border: 1.5px solid #1B2A4A; background: #FFFFFF; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; color: #1B2A4A"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>Pause</button>
+</div>
+<div class="noscroll" style="display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, calc((100% - 72px) / 4)); gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory">
+
+<a href="#modeles" style="scroll-snap-align: start; position: relative; display: block; border-radius: 20px; overflow: hidden; aspect-ratio: 9 / 14; text-decoration: none; background: #1B2A4A">
+<video autoplay="" muted="" loop="" playsinline="" poster="img/poster-femme.jpg" data-ref="clip" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><source src="img/clip-femme.mp4" type="video/mp4"></video>
+
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,42,74,0) 60%, rgba(27,42,74,.8) 100%)"></span>
+<span style="position: absolute; left: 20px; right: 20px; bottom: 18px; color: #FFFFFF; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px">Le choix en boutique</span><span style="font-size: 13px; font-weight: 600; color: #E6CF9C">Voir des modèles proches</span></span>
+</a>
+
+
+<a href="#modeles" style="scroll-snap-align: start; position: relative; display: block; border-radius: 20px; overflow: hidden; aspect-ratio: 9 / 14; text-decoration: none; background: #1B2A4A">
+<video autoplay="" muted="" loop="" playsinline="" poster="img/poster-homme.jpg" data-ref="clip" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><source src="img/clip-homme.mp4" type="video/mp4"></video>
+
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,42,74,0) 60%, rgba(27,42,74,.8) 100%)"></span>
+<span style="position: absolute; left: 20px; right: 20px; bottom: 18px; color: #FFFFFF; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px">Style homme</span><span style="font-size: 13px; font-weight: 600; color: #E6CF9C">Voir des modèles proches</span></span>
+</a>
+
+
+<a href="#modeles" style="scroll-snap-align: start; position: relative; display: block; border-radius: 20px; overflow: hidden; aspect-ratio: 9 / 14; text-decoration: none; background: #1B2A4A">
+<video autoplay="" muted="" loop="" playsinline="" poster="img/poster-ville.jpg" data-ref="clip" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><source src="img/clip-ville.mp4" type="video/mp4"></video>
+
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,42,74,0) 60%, rgba(27,42,74,.8) 100%)"></span>
+<span style="position: absolute; left: 20px; right: 20px; bottom: 18px; color: #FFFFFF; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px">Look de ville</span><span style="font-size: 13px; font-weight: 600; color: #E6CF9C">Voir des modèles proches</span></span>
+</a>
+
+
+<a href="#modeles" style="scroll-snap-align: start; position: relative; display: block; border-radius: 20px; overflow: hidden; aspect-ratio: 9 / 14; text-decoration: none; background: #1B2A4A">
+
+<img class="kb" src="img/essayage.jpg" alt="Femme qui essaie une monture écaille" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(27,42,74,0) 60%, rgba(27,42,74,.8) 100%)"></span>
+<span style="position: absolute; left: 20px; right: 20px; bottom: 18px; color: #FFFFFF; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Cormorant Garamond', serif; font-size: 28px">L'essayage</span><span style="font-size: 13px; font-weight: 600; color: #E6CF9C">Voir des modèles proches</span></span>
+</a>
+
+</div>
+</section>
+
+<section id="essai" aria-labelledby="t-essai" class="reveal" style="margin-top: 88px; background: #1B2A4A; color: #FFFFFF; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: center; gap: 40px; padding: clamp(40px, 6vw, 96px) clamp(20px, 6vw, 96px); overflow: hidden">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 540px">
+<span style="font-size: 12px; letter-spacing: .18em; font-weight: 700; color: #C5A059">ESSAI EN LIGNE</span>
+<h2 id="t-essai" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(40px, 4.4vw, 64px); line-height: 1.02">Essayez <em style="color: #C5A059">avant</em> d'acheter</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.65; color: #DCE0E8">Ajoutez une photo de votre visage : la monture s'affiche sur vous, comme devant le miroir de la boutique. Changez de modèle en un geste.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+
+<button data-essai-btn="0" type="button" data-on="essai:0" aria-pressed="true" style="padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid rgba(255,255,255,.5); background: #C5A059; color: #1B2A4A">Ferragamo papillon</button>
+
+
+<button data-essai-btn="1" type="button" data-on="essai:1" aria-pressed="false" style="padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid rgba(255,255,255,.5); background: transparent; color: #FFFFFF">Dior hexagonale</button>
+
+
+<button data-essai-btn="2" type="button" data-on="essai:2" aria-pressed="false" style="padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid rgba(255,255,255,.5); background: transparent; color: #FFFFFF">Cartier carrée</button>
+
+
+<button data-essai-btn="3" type="button" data-on="essai:3" aria-pressed="false" style="padding: 9px 16px; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid rgba(255,255,255,.5); background: transparent; color: #FFFFFF">Cartier soleil ronde</button>
+
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px"><a href="#" style="background: #C5A059; color: #1B2A4A; font-weight: 700; text-decoration: none; padding: 16px 28px; border-radius: 999px; font-size: 15px">Essayer avec ma photo</a><span style="font-size: 13px; color: #B9C0CE">Votre photo n'est pas gardée.</span></div>
+</div>
+<div style="display: flex; justify-content: center">
+<div style="position: relative; width: 300px; height: 610px; border-radius: 48px; background: #0E1626; padding: 12px; box-shadow: 0 40px 80px rgba(0,0,0,.4)">
+<div style="position: relative; width: 100%; height: 100%; border-radius: 38px; overflow: hidden; background: #F7F4EE">
+<div style="position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 90px; height: 26px; border-radius: 999px; background: #0E1626; z-index: 3"></div>
+<div style="position: absolute; left: 0; right: 0; top: 0; height: 64%; overflow: hidden">
+
+<img data-essai="0" src="img/porte-ferragamo-papillon.jpg" alt="Visage avec la monture Ferragamo papillon" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 1; transition: opacity .7s ease">
+
+
+<img data-essai="1" src="img/porte-dior-hexagonale.jpg" alt="Visage avec la monture Dior hexagonale" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .7s ease">
+
+
+<img data-essai="2" src="img/porte-cartier-carree.jpg" alt="Visage avec la monture Cartier carrée" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .7s ease">
+
+
+<img data-essai="3" src="img/porte-cartier-soleil-ronde.jpg" alt="Visage avec la monture Cartier soleil ronde" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .7s ease">
+
+<span class="scan" aria-hidden="true" style="position: absolute; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, rgba(197,160,89,0), #C5A059, rgba(197,160,89,0))"></span>
+<span style="position: absolute; left: 12px; top: 46px; font-size: 11px; font-weight: 700; color: #1B2A4A; background: rgba(255,255,255,.9); padding: 5px 10px; border-radius: 999px">Essai photo</span>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 36%; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #5B6472">Monture essayée</span>
+<span data-essai-nom style="font-family: 'Cormorant Garamond', serif; font-size: 26px; color: #1B2A4A">Ferragamo papillon</span>
+<span data-essai-prix style="font-size: 15px; font-weight: 700; color: #1B2A4A">25 000 FCFA</span>
+<span style="margin-top: auto; text-align: center; background: #1B2A4A; color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 12px; border-radius: 999px">Choisir cette monture</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-label="Nos marques" style="border-bottom: 1px solid #E4DCCB; overflow: hidden; padding: 26px 0; background: #FFFFFF">
+<div class="ticker" style="display: flex; width: max-content; gap: 72px; font-family: 'Cormorant Garamond', serif; font-size: 34px; color: #6B6455; letter-spacing: .04em">
+<span>Maybach</span><span>Boss</span><span>Prada</span><span>Cartier</span><span>Dior</span><span>Gucci</span><span>Ferragamo</span><span>Maybach</span><span>Boss</span><span>Prada</span><span>Cartier</span><span>Dior</span><span>Gucci</span><span>Ferragamo</span>
+<span>Maybach</span><span>Boss</span><span>Prada</span><span>Cartier</span><span>Dior</span><span>Gucci</span><span>Ferragamo</span><span>Maybach</span><span>Boss</span><span>Prada</span><span>Cartier</span><span>Dior</span><span>Gucci</span><span>Ferragamo</span>
+</div>
+</section>
+
+<section aria-labelledby="t-etapes" class="reveal" style="padding: 88px clamp(16px, 3vw, 40px) 0">
+<div style="background: #FFFFFF; border-radius: 28px; padding: clamp(32px, 5vw, 64px); display: flex; flex-direction: column; gap: 36px">
+<h2 id="t-etapes" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(34px, 4vw, 48px); text-align: center">Lunettes de vue en <em style="color: #A8842F">3 étapes</em></h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="width: 52px; height: 52px; border-radius: 999px; background: #1B2A4A; color: #C5A059; font-family: 'Cormorant Garamond', serif; font-size: 28px; display: flex; align-items: center; justify-content: center">1</span><div style="font-weight: 700; font-size: 18px">Choisissez la monture</div><div style="font-size: 15px; line-height: 1.6; color: #5B6472">Filtrez par prix et par forme, essayez-la si vous voulez.</div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="width: 52px; height: 52px; border-radius: 999px; background: #1B2A4A; color: #C5A059; font-family: 'Cormorant Garamond', serif; font-size: 28px; display: flex; align-items: center; justify-content: center">2</span><div style="font-weight: 700; font-size: 18px">Envoyez l'ordonnance</div><div style="font-size: 15px; line-height: 1.6; color: #5B6472">Une photo suffit, l'opticien la vérifie.</div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><span style="width: 52px; height: 52px; border-radius: 999px; background: #1B2A4A; color: #C5A059; font-family: 'Cormorant Garamond', serif; font-size: 28px; display: flex; align-items: center; justify-content: center">3</span><div style="font-weight: 700; font-size: 18px">Recevez le devis</div><div style="font-size: 15px; line-height: 1.6; color: #5B6472">Vous acceptez, payez l'avance de 25 000 FCFA, on prépare vos lunettes.</div></div>
+</div>
+</div>
+</section>
+
+<section id="boutique" aria-labelledby="t-boutique" class="reveal" style="margin-top: 88px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr))">
+<div data-picture-slot="" style="position: relative; min-height: 480px; background: #E9E3D6; display: flex; align-items: center; justify-content: center; color: #6B6455; font-size: 15px">Photo de la boutique</div>
+<div style="background: #FFFFFF; padding: clamp(32px, 6vw, 88px); display: flex; flex-direction: column; justify-content: center; gap: 18px">
+<span style="font-size: 12px; letter-spacing: .18em; font-weight: 700; color: #8A6A22">DEPUIS FIN 2021</span>
+<h2 id="t-boutique" style="margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: clamp(38px, 4.2vw, 58px); line-height: 1.02">Venez nous voir <em style="color: #A8842F">à Pikine</em></h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #5B6472">Pikine, en face Saf Bar, Dakar. Essayez vos montures, déposez votre ordonnance ou faites ajuster vos lunettes. Ou laissez votre numéro : on vous rappelle.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Votre prénom<input type="text" placeholder="Ex. Aïssatou" style="font: inherit; font-size: 15px; font-weight: 400; padding: 13px 14px; border: 1.5px solid #D9D2C3; border-radius: 12px; background: #FBFAF7"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Votre téléphone<input type="tel" placeholder="77 000 00 00" style="font: inherit; font-size: 15px; font-weight: 400; padding: 13px 14px; border: 1.5px solid #D9D2C3; border-radius: 12px; background: #FBFAF7"></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px"><button type="button" style="font: inherit; background: #1B2A4A; color: #FFFFFF; font-weight: 700; border: 0; padding: 15px 26px; border-radius: 999px; font-size: 15px; cursor: pointer">Être rappelé</button><a href="#" style="color: #1B2A4A; font-weight: 700; text-decoration: none; padding: 14px 24px; border-radius: 999px; font-size: 15px; border: 1.5px solid #1B2A4A">Itinéraire</a></div>
+</div>
+</section>
+
+<footer style="background: #1B2A4A; color: #DCE0E8">
+<div style="padding: 64px clamp(16px, 3vw, 40px) 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 14px"><img src="img/logo-fila-optique-blanc.png" alt="Fila Optique" style="height: 44px; width: auto; align-self: flex-start"><span style="font-size: 14px; line-height: 1.6">Votre opticien à Pikine, Dakar.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px"><span style="font-weight: 700; color: #C5A059">Boutique</span><a href="#modeles" style="color: #DCE0E8; text-decoration: none">Catalogue</a><a href="#essai" style="color: #DCE0E8; text-decoration: none">Essai photo</a><a href="#" style="color: #DCE0E8; text-decoration: none">Suivre ma commande</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px"><span style="font-weight: 700; color: #C5A059">Aide</span><a href="#" style="color: #DCE0E8; text-decoration: none">Livraison et retrait</a><a href="#" style="color: #DCE0E8; text-decoration: none">Paiement Wave et Orange Money</a><a href="#" style="color: #DCE0E8; text-decoration: none">Envoyer mon ordonnance</a></div>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px"><span style="font-weight: 700; color: #C5A059">Nous suivre</span><span>Instagram, TikTok, WhatsApp</span><span>WhatsApp : 77 000 00 00</span></div>
+</div>
+<div style="text-align: center; font-size: 13px; color: #9AA3B5; padding: 0 24px 32px">Fila Optique, Pikine, Dakar, Sénégal</div>
+</footer>
+
+<a href="#" aria-label="Écrire à l'opticien sur WhatsApp" class="pulse" style="position: fixed; right: 24px; bottom: 24px; z-index: 50; width: 60px; height: 60px; border-radius: 999px; background: #1F7A4D; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.2)"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"></path></svg></a>
+</div>
+<script>
+var ESSAIS=[["Ferragamo papillon", "25 000 FCFA"], ["Dior hexagonale", "15 000 FCFA"], ["Cartier carrée", "15 000 FCFA"], ["Cartier soleil ronde", "15 000 FCFA"]];
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var st = { slide: 0, tab: 'femme', essai: 0, clips: true }, t1, t2;
+  function $all(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function showSlide(i) {
+    st.slide = i;
+    $all('[data-slide]').forEach(function (el) { var on = +el.getAttribute('data-slide') === i; el.style.opacity = on ? 1 : 0; el.style.pointerEvents = (on || el.getAttribute('data-slide') === '0') ? 'auto' : 'none'; if (el.getAttribute('data-slide') === '0') el.style.pointerEvents = on ? 'auto' : 'none'; });
+    $all('[data-dot]').forEach(function (b) {
+      var on = +b.getAttribute('data-dot') === i;
+      b.style.width = on ? '56px' : '10px'; b.setAttribute('aria-current', on ? 'true' : 'false');
+      var bar = b.querySelector('.bar'); if (bar) bar.remove();
+      if (on) { var s = document.createElement('span'); s.className = 'bar'; s.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:100%;background:#C5A059'; b.appendChild(s); }
+    });
+  }
+  function showTab(k) {
+    st.tab = k;
+    $all('[data-tab]').forEach(function (c) { c.hidden = c.getAttribute('data-tab') !== k; });
+    $all('[data-tabbtn]').forEach(function (b) { var on = b.getAttribute('data-tabbtn') === k; b.style.background = on ? '#1B2A4A' : '#FFFFFF'; b.style.color = on ? '#FFFFFF' : '#1B2A4A'; b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    var row = document.querySelector('[data-ref="row"]'); if (row) row.scrollLeft = 0;
+  }
+  function showEssai(i) {
+    st.essai = i;
+    $all('[data-essai]').forEach(function (im) { im.style.opacity = +im.getAttribute('data-essai') === i ? 1 : 0; });
+    $all('[data-essai-btn]').forEach(function (b) { var on = +b.getAttribute('data-essai-btn') === i; b.style.background = on ? '#C5A059' : 'transparent'; b.style.color = on ? '#1B2A4A' : '#FFFFFF'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    var n = document.querySelector('[data-essai-nom]'), p = document.querySelector('[data-essai-prix]');
+    if (n) n.textContent = ESSAIS[i][0]; if (p) p.textContent = ESSAIS[i][1];
+  }
+  function start() {
+    clearInterval(t1); clearInterval(t2);
+    if (reduce) { $all('video').forEach(function (v) { v.pause(); }); return; }
+    t1 = setInterval(function () { showSlide((st.slide + 1) % 3); }, 6000);
+    t2 = setInterval(function () { showEssai((st.essai + 1) % 4); }, 2600);
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-on]'); if (!el) return;
+    var a = el.getAttribute('data-on').split(':');
+    if (a[0] === 'slide') { showSlide(+a[1]); start(); }
+    else if (a[0] === 'tab') { showTab(a[1]); }
+    else if (a[0] === 'essai') { showEssai(+a[1]); start(); }
+    else if (a[0] === 'prod') { e.preventDefault(); var row = document.querySelector('[data-ref="row"]'); if (row) row.scrollBy({ left: +a[1] * row.clientWidth * 0.8, behavior: reduce ? 'auto' : 'smooth' }); }
+    else if (a[0] === 'clips') {
+      st.clips = !st.clips;
+      $all('[data-ref="clip"]').forEach(function (v) { st.clips ? v.play() : v.pause(); });
+      el.setAttribute('aria-label', st.clips ? 'Mettre les vidéos en pause' : 'Lancer les vidéos');
+      el.lastChild.textContent = st.clips ? 'Pause' : 'Lecture';
+      var svg = el.querySelector('path'); if (svg) svg.setAttribute('d', st.clips ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5l11 7-11 7z');
+    }
+  });
+  showSlide(0); showTab('femme'); showEssai(0); start();
+})();
+
+</script>
+</body>
+</html>
