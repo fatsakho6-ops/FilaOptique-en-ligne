@@ -35,7 +35,7 @@ export function MonPanierPage({
     <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[20px] px-[16px] pt-[16px] pb-[112px] md:px-[24px] lg:gap-[24px] lg:px-[40px] lg:py-[32px]">
       {/* Fil d'Ariane (Desktop) */}
       <nav
-        aria-label="Fil d’Ariane"
+        aria-label="Fil d'Ariane"
         className="hidden items-center gap-2 font-sans text-[13px] font-normal leading-[1.4] text-[#49556e] lg:flex"
       >
         <button

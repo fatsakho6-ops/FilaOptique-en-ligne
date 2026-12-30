@@ -459,7 +459,7 @@ export function Real360Turntable({
                 aria-label="Fermer la planche"
                 className="flex size-[34px] cursor-pointer items-center justify-center rounded-full bg-[#F8F9FA] text-[20px] text-[#1B2A4A] hover:bg-[#E5E7EB]"
               >
-                ×
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
               </button>
             </div>
             <div className="flex flex-1 items-center justify-center overflow-auto bg-white p-4">

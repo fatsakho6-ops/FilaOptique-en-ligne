@@ -151,7 +151,7 @@ export function MonOrdonnancePage({
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       stopCamera()
       setCameraError(
-        'Votre navigateur ne permet pas d’ouvrir la caméra. Choisissez un document ou une photo déjà enregistrée.',
+        'Votre navigateur ne permet pas d\'ouvrir la caméra. Choisissez un document ou une photo déjà enregistrée.',
       )
       return
     }
@@ -272,7 +272,7 @@ export function MonOrdonnancePage({
     event.preventDefault()
 
     if (!fileName) {
-      setFormError('Veuillez prendre en photo ou importer votre ordonnance avant d’envoyer.')
+      setFormError('Veuillez prendre en photo ou importer votre ordonnance avant d\'envoyer.')
       return
     }
     if (!fullName.trim()) {
@@ -307,7 +307,7 @@ export function MonOrdonnancePage({
 
       {/* Fil d'Ariane (Desktop) */}
       <nav
-        aria-label="Fil d’Ariane"
+        aria-label="Fil d'Ariane"
         className="hidden w-full flex-wrap items-center gap-[8px] font-sans text-[13px] font-normal leading-[1.4] text-[#49556e] lg:flex"
       >
         <button
@@ -425,7 +425,7 @@ export function MonOrdonnancePage({
                       >
                         {docClarity?.isClear
                           ? 'Document net et bien éclairé - Prêt à scanner'
-                          : docClarity?.summary ?? 'Cadrez toute l’ordonnance bien à plat'}
+                          : docClarity?.summary ?? 'Cadrez toute l\'ordonnance bien à plat'}
                       </span>
                       {docClarity && (
                         <div className="flex items-center gap-[6px]">
@@ -455,12 +455,12 @@ export function MonOrdonnancePage({
                   )}
 
                   <span className="pointer-events-none absolute bottom-[12px] left-1/2 -translate-x-1/2 rounded-[999px] bg-[#1b2a4a]/80 px-[14px] py-[5px] font-sans text-[11px] font-semibold text-white whitespace-nowrap">
-                    Posez l’ordonnance à plat - tous les chiffres doivent être visibles
+                    Posez l'ordonnance à plat - tous les chiffres doivent être visibles
                   </span>
 
                   {cameraStarting && (
                     <div className="absolute inset-0 flex items-center justify-center bg-[#1b2a4a]/60 font-sans text-[14px] font-semibold text-white">
-                      Ouverture du scanner d’ordonnance HD...
+                      Ouverture du scanner d'ordonnance HD...
                     </div>
                   )}
                 </div>
@@ -470,7 +470,7 @@ export function MonOrdonnancePage({
                     onClick={capturePrescriptionPhoto}
                     className="flex-1"
                   >
-                    Scanner l’ordonnance (net)
+                    Scanner l'ordonnance (net)
                   </BoutonPrincipal>
                   <BoutonSecondaire onClick={stopCamera}>Annuler</BoutonSecondaire>
                 </div>
@@ -575,7 +575,7 @@ export function MonOrdonnancePage({
                 </div>
 
                 <p className="w-full font-sans text-[13px] font-normal leading-[1.4] text-[#49556e]">
-                  Toute l’ordonnance doit être visible, nette et lisible.
+                  Toute l'ordonnance doit être visible, nette et lisible.
                 </p>
               </>
             )}
@@ -629,13 +629,13 @@ export function MonOrdonnancePage({
           )}
 
           <BoutonPrincipal type="submit" className="w-full">
-            Envoyer à l’opticien
+            Envoyer à l'opticien
           </BoutonPrincipal>
         </form>
 
         {/* Colonne droite : Vérification par l'opticien */}
         <aside
-          aria-label="Vérification par l’opticien"
+          aria-label="Vérification par l'opticien"
           className="flex w-full min-w-0 flex-1 flex-col items-start gap-[24px] rounded-[12px] bg-[#e1e8e4] p-[24px] sm:p-[32px]"
         >
           <h2 className="w-full font-serif text-[32px] font-bold leading-[1.15] text-[#1b2a4a]">
@@ -643,7 +643,7 @@ export function MonOrdonnancePage({
           </h2>
 
           <p className="w-full font-sans text-[14px] font-semibold leading-[1.4] text-[#1b2a4a]">
-            1. Photographiez toute l’ordonnance
+            1. Photographiez toute l'ordonnance
           </p>
 
           <p className="w-full font-sans text-[14px] font-semibold leading-[1.4] text-[#1b2a4a]">
@@ -655,11 +655,11 @@ export function MonOrdonnancePage({
           </p>
 
           <p className="w-full font-sans text-[16px] font-normal leading-[1.5] text-[#1b2a4a]">
-            L’opticien vérifie votre ordonnance et vous envoie un devis par SMS et WhatsApp.
+            L'opticien vérifie votre ordonnance et vous envoie un devis par SMS et WhatsApp.
           </p>
 
           <p className="w-full font-sans text-[14px] font-semibold leading-[1.4] text-[#1b2a4a]">
-            Je n’ai pas d’ordonnance : être rappelé
+            Je n'ai pas d'ordonnance : être rappelé
           </p>
 
           <BoutonSecondaire onClick={onOpenCallbackModal} className="w-full">

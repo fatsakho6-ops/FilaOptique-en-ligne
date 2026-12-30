@@ -102,7 +102,7 @@ export function VerifierOrdonnancePage({
                 La photo est nette et lisible
               </span>
               <p className="font-sans text-[16px] leading-[1.5] text-[#49556e]">
-                Toute l’ordonnance est visible, signée et lisible. L’opticien va la vérifier avant
+                Toute l'ordonnance est visible, signée et lisible. L'opticien va la vérifier avant
                 de préparer votre devis.
               </p>
               <button
@@ -174,7 +174,7 @@ export function VerifierOrdonnancePage({
             onClick={onChangeFrame}
             className="cursor-pointer self-start font-sans text-[14px] font-semibold text-[#7a5c1e] underline underline-offset-2 hover:text-[#1b2a4a]"
           >
-            Changer de monture (essayer d’autres lunettes de vue)
+            Changer de monture (essayer d'autres lunettes de vue)
           </button>
 
           {error && (
@@ -187,7 +187,7 @@ export function VerifierOrdonnancePage({
             type="submit"
             className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[16px] font-bold text-white drop-shadow-[0px_4px_6px_rgba(27,42,74,0.18)] transition-colors hover:bg-[#24375f]"
           >
-            Envoyer à l’opticien
+            Envoyer à l'opticien
           </button>
         </form>
 
@@ -200,8 +200,8 @@ export function VerifierOrdonnancePage({
           {[
             {
               code: '01',
-              title: 'Vérification par l’opticien',
-              desc: 'En quelques minutes pendant les horaires d’ouverture',
+              title: 'Vérification par l\'opticien',
+              desc: 'En quelques minutes pendant les horaires d\'ouverture',
               state: 'done',
             },
             {
@@ -279,7 +279,7 @@ export function OrdonnanceEnvoyeePage({
   const firstName = data.fullName.trim().split(/\s+/)[0] || 'Client'
   const hasProformaReady = Boolean(activeProforma)
   const opticianWhatsappUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(
-    `Bonjour Fila Optique, je viens d’envoyer mon ordonnance sur le site.\nNom : ${data.fullName || 'Client'}\nTéléphone : ${data.phone || '-'}\nMonture souhaitée : ${data.frame.name} (${formatFcfa(data.frame.priceNumeric)})\nRéférence : ${data.quoteNumber || 'En cours'}`,
+    `Bonjour Fila Optique, je viens d'envoyer mon ordonnance sur le site.\nNom : ${data.fullName || 'Client'}\nTéléphone : ${data.phone || '-'}\nMonture souhaitée : ${data.frame.name} (${formatFcfa(data.frame.priceNumeric)})\nRéférence : ${data.quoteNumber || 'En cours'}`,
   )}`
 
   return (
@@ -298,10 +298,10 @@ export function OrdonnanceEnvoyeePage({
 
       <section className="flex w-full flex-col gap-[8px] rounded-[12px] bg-[#e1e8e4] px-[28px] py-[28px] sm:px-[32px]">
         <h1 className="font-serif text-[38px] font-bold leading-[1.1] text-[#1b2a4a] sm:text-[48px]">
-          C’est envoyé, {firstName} !
+          C'est envoyé, {firstName} !
         </h1>
         <p className="font-sans text-[16px] leading-[1.5] text-[#49556e]">
-          L’opticien vérifie votre ordonnance. Vous recevez votre devis par SMS et WhatsApp.
+          L'opticien vérifie votre ordonnance. Vous recevez votre devis par SMS et WhatsApp.
         </p>
       </section>
 
@@ -358,7 +358,7 @@ export function OrdonnanceEnvoyeePage({
             <p className="font-sans text-[13px] text-[#49556e]">
               {hasProformaReady
                 ? `Établie par Magnone Biteye pour ${activeProforma?.firstName} ${activeProforma?.lastName}. Cliquez ci-dessous pour la consulter.`
-                : 'Votre photo d’ordonnance a bien été transmise à l’espace opticien. Cette page s’actualise automatiquement dès que votre facture proforma est prête.'}
+                : 'Votre photo d\'ordonnance a bien été transmise à l\'espace opticien. Cette page s\'actualise automatiquement dès que votre facture proforma est prête.'}
             </p>
           </div>
 
@@ -366,7 +366,7 @@ export function OrdonnanceEnvoyeePage({
             <PushOptInBanner
               orderRef={data.quoteNumber || 'DEVIS'}
               buttonLabel="Être prévenu quand mon devis est prêt"
-              helperText="Une notification apparaît sur votre téléphone dès que l’opticien envoie votre devis, sans stocker votre numéro."
+              helperText="Une notification apparaît sur votre téléphone dès que l'opticien envoie votre devis, sans stocker votre numéro."
             />
           )}
 
@@ -404,7 +404,7 @@ export function OrdonnanceEnvoyeePage({
               onClick={onNavigateHome}
               className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[24px] font-sans text-[16px] font-bold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
             >
-              Retour à l’accueil
+              Retour à l'accueil
             </button>
           </div>
         </section>
@@ -423,7 +423,7 @@ export function OrdonnanceEnvoyeePage({
             Monture choisie + verres correcteurs selon votre ordonnance
           </p>
           <p className="font-sans text-[13px] leading-[1.4] text-[#49556e]">
-            Le délai dépend de la commande après l’avance, puis livraison ou retrait à Pikine.
+            Le délai dépend de la commande après l'avance, puis livraison ou retrait à Pikine.
           </p>
         </aside>
       </div>
@@ -472,7 +472,7 @@ export function MonDevisPage({
             Mon devis n° {data.quoteNumber}
           </h1>
           <p className="font-sans text-[16px] text-[#49556e]">
-            Envoyé par l’opticien
+            Envoyé par l'opticien
           </p>
         </div>
         <span className="rounded-[999px] bg-[#e1e8e4] px-[14px] py-[6px] font-sans text-[13px] font-medium text-[#3d6b52]">
@@ -550,10 +550,10 @@ export function MonDevisPage({
 
           <div className="flex flex-col gap-[6px] rounded-[12px] bg-[#f8f9fa] p-[20px]">
             <p className="font-sans text-[14px] font-semibold text-[#1b2a4a]">
-              Message de l’opticien
+              Message de l'opticien
             </p>
             <p className="font-sans text-[16px] leading-[1.5] text-[#49556e]">
-              « Bonjour {firstName}, j’ai bien lu votre ordonnance. Pour la monture choisie, je vous
+              « Bonjour {firstName}, j'ai bien lu votre ordonnance. Pour la monture choisie, je vous
               propose des verres correcteurs photogray avec antireflet, adaptés à votre vue. »
             </p>
           </div>
@@ -592,7 +592,7 @@ export function MonDevisPage({
             onClick={onAcceptQuote}
             className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[20px] font-sans text-[15px] font-bold text-white drop-shadow-[0px_4px_6px_rgba(27,42,74,0.18)] transition-colors hover:bg-[#24375f]"
           >
-            Accepter et payer l’avance - {formatFcfa(lensPrice)}
+            Accepter et payer l'avance - {formatFcfa(lensPrice)}
           </button>
 
           <button
@@ -604,7 +604,7 @@ export function MonDevisPage({
           </button>
 
           <p className="font-sans text-[13px] leading-[1.4] text-[#49556e]">
-            Le délai dépend de la commande après l’avance, puis livraison (2 000 FCFA) ou retrait
+            Le délai dépend de la commande après l'avance, puis livraison (2 000 FCFA) ou retrait
             à Pikine.
           </p>
         </aside>
@@ -631,21 +631,21 @@ export function FactureProformaPage({
 }: FactureProformaPageProps) {
   if (!proforma) {
     const waitingWa = `${WHATSAPP_URL}?text=${encodeURIComponent(
-      `Bonjour Fila Optique, j’attends ma facture proforma pour mon ordonnance (${data.fullName || 'Client'} - ${data.phone || '-'}).`,
+      `Bonjour Fila Optique, j'attends ma facture proforma pour mon ordonnance (${data.fullName || 'Client'} - ${data.phone || '-'}).`,
     )}`
     return (
       <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center gap-[24px] px-[20px] py-[40px] md:px-[40px]">
         <section className="flex w-full max-w-[680px] flex-col items-center gap-[16px] rounded-[16px] border border-[#e2e8f0] bg-white p-[32px] text-center shadow-sm">
           <span className="rounded-full bg-[#f3ecde] px-[14px] py-[5px] font-sans text-[12.5px] font-semibold text-[#7a5c1e]">
-            En attente de l’opticien
+            En attente de l'opticien
           </span>
           <h1 className="font-serif text-[32px] font-bold leading-[1.15] text-[#1b2a4a]">
             Votre facture proforma est en cours de préparation
           </h1>
           <p className="font-sans text-[15px] leading-[1.55] text-[#49556e]">
-            Dès que l’opticien Magnone Biteye aura lu votre ordonnance et cliqué sur « Envoyer la
+            Dès que l'opticien Magnone Biteye aura lu votre ordonnance et cliqué sur « Envoyer la
             facture proforma au client », votre document officiel avec le cachet de la boutique
-            s’affichera automatiquement ici.
+            s'affichera automatiquement ici.
           </p>
           <div className="mt-2 flex w-full flex-col gap-[12px] sm:flex-row">
             <a
@@ -654,14 +654,14 @@ export function FactureProformaPage({
               rel="noreferrer"
               className="flex h-[48px] flex-1 items-center justify-center rounded-[12px] bg-[#16a34a] px-[20px] font-sans text-[15px] font-bold text-white transition-colors hover:bg-[#15803d]"
             >
-              Relancer l’opticien sur WhatsApp
+              Relancer l'opticien sur WhatsApp
             </a>
             <button
               type="button"
               onClick={onNavigateHome}
               className="flex h-[48px] flex-1 cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[20px] font-sans text-[15px] font-bold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
             >
-              Retour à l’accueil
+              Retour à l'accueil
             </button>
           </div>
         </section>

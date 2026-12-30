@@ -220,7 +220,7 @@ export function EquipeProformaView({
   const handleSubmitInvoice = (e: React.FormEvent) => {
     e.preventDefault()
     if (!draft.lastName.trim() && !draft.firstName.trim()) {
-      setFormError('Renseignez au moins le nom ou le prénom du client avant d’enregistrer.')
+      setFormError('Renseignez au moins le nom ou le prénom du client avant d\'enregistrer.')
       return
     }
     if (!draft.proformaNumber.trim()) {
@@ -236,8 +236,8 @@ export function EquipeProformaView({
       lastName: draft.lastName.trim().toUpperCase(),
       firstName: draft.firstName.trim().toUpperCase(),
       sentAtLabel: isDefinitiveMode
-        ? `Émise aujourd’hui à ${hh} h ${mm}`
-        : `Envoyée aujourd’hui à ${hh} h ${mm}`,
+        ? `Émise aujourd'hui à ${hh} h ${mm}`
+        : `Envoyée aujourd'hui à ${hh} h ${mm}`,
       status: 'Envoyée au client',
     }
     setDraft(finalized)
@@ -343,7 +343,7 @@ export function EquipeProformaView({
 
         <div className="flex flex-wrap items-center gap-[8px] border-t border-[#eef0f4] pt-[10px]">
           <span className="font-sans text-[12px] font-semibold text-[#475569]">
-            Ou partir d’une ordonnance reçue :
+            Ou partir d'une ordonnance reçue :
           </span>
           {prescriptions.map((rx) => {
             const active = selectedSourceId === rx.id

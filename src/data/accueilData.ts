@@ -615,7 +615,7 @@ export const MEN_CATALOG_FRAMES: FrameProduct[] = [
     inStock: true,
     image: '/assets/monture-photogray-carre.webp',
     description:
-      'Monture carrée équipée de verres photogray qui s’adaptent automatiquement à la luminosité extérieure.',
+      'Monture carrée équipée de verres photogray qui s\'adaptent automatiquement à la luminosité extérieure.',
     colors: ['Noir Mat', 'Gris Anthracite', 'Bleu Sport'],
     optical: {
       frameWidthMm: 143,

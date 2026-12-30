@@ -122,7 +122,7 @@ export function CommandePage({
       subtotal,
       shippingFee,
       total,
-      createdAtLabel: `Aujourd’hui, ${hh} h ${mm}`,
+      createdAtLabel: `Aujourd'hui, ${hh} h ${mm}`,
     }
 
     if (paymentMethod === 'wave' || paymentMethod === 'orange-money') {
@@ -449,7 +449,7 @@ export function CommandePage({
                 <path d="M12 8v4M12 16h.01" stroke="#B42318" strokeWidth="2" strokeLinecap="round" />
               </svg>
               <span>
-                {fieldError.message} Besoin d’aide ? Appelez notre boutique au 77 243 58 22.
+                {fieldError.message} Besoin d'aide ? Appelez notre boutique au 77 243 58 22.
               </span>
             </div>
           )}
@@ -661,7 +661,7 @@ export function CommandePage({
                     strokeLinejoin="round"
                   />
                 </svg>
-                J’ai validé sur{' '}
+                J'ai validé sur{' '}
                 {pendingMobileOrder.paymentMethod === 'wave' ? 'Wave' : 'Orange Money'} - Confirmer
               </button>
               <button

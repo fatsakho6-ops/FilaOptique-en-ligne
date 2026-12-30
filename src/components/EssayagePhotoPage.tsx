@@ -235,7 +235,7 @@ export function EssayagePhotoPage({
     if (!navigator.mediaDevices?.getUserMedia) {
       stopCamera()
       setCameraError(
-        'Le miroir en direct n’est pas disponible sur ce navigateur. Utilisez "Prendre un selfie" ou "Importer une photo".',
+        'Le miroir en direct n\'est pas disponible sur ce navigateur. Utilisez "Prendre un selfie" ou "Importer une photo".',
       )
       return
     }
@@ -404,7 +404,7 @@ export function EssayagePhotoPage({
         return
       }
       setCameraError(
-        'La caméra n’est pas disponible sur ce navigateur. Importez une photo depuis votre appareil.',
+        'La caméra n\'est pas disponible sur ce navigateur. Importez une photo depuis votre appareil.',
       )
       return
     }
@@ -575,7 +575,7 @@ export function EssayagePhotoPage({
   const handleCaptureSelfie = () => {
     const video = videoRef.current
     if (!video || video.videoWidth === 0 || video.videoHeight === 0) {
-      setCameraError('Patientez une seconde le temps que l’image de la caméra apparaisse.')
+      setCameraError('Patientez une seconde le temps que l\'image de la caméra apparaisse.')
       return
     }
 
@@ -716,7 +716,7 @@ export function EssayagePhotoPage({
         </h1>
 
         <p
-          aria-label="Étapes de l’essayage"
+          aria-label="Étapes de l'essayage"
           className="font-sans text-[14px] font-semibold leading-[1.4] text-[#49556e]"
         >
           <span className={currentStep === 1 ? 'text-[#1b2a4a]' : ''}>1 - Ma photo</span>
@@ -1017,7 +1017,7 @@ export function EssayagePhotoPage({
                     onClick={() => setShowOriginal((prev) => !prev)}
                     className="absolute right-[16px] bottom-[16px] cursor-pointer rounded-full bg-white/92 px-[16px] py-[8px] font-sans text-[12.5px] font-semibold text-[#1b2a4a] shadow-xs backdrop-blur-xs transition-colors hover:bg-white sm:right-[21.6px] sm:bottom-[21.6px]"
                   >
-                    {showOriginal ? 'Voir avec la monture' : 'Voir l’original'}
+                    {showOriginal ? 'Voir avec la monture' : 'Voir l\'original'}
                   </button>
                 )}
               </>
@@ -1360,17 +1360,17 @@ export function EssayagePhotoPage({
             </div>
 
             <p className="font-sans text-[13px] leading-[1.55] text-[#475569]">
-              Pour connaître votre taille, regardez ces 3 chiffres à l’intérieur de la branche de
+              Pour connaître votre taille, regardez ces 3 chiffres à l'intérieur de la branche de
               vos lunettes actuelles, ou{' '}
               <a
                 href={`${WHATSAPP_URL}?text=${encodeURIComponent(
-                  `Bonjour Fila Optique, j’ai besoin d’un conseil de taille pour la monture ${selectedFrame.name} (Monture ${selectedFrame.optical.sizeLabel} - ${selectedFrame.optical.frameWidthMm} mm).`,
+                  `Bonjour Fila Optique, j'ai besoin d'un conseil de taille pour la monture ${selectedFrame.name} (Monture ${selectedFrame.optical.sizeLabel} - ${selectedFrame.optical.frameWidthMm} mm).`,
                 )}`}
                 target="_blank"
                 rel="noreferrer"
                 className="font-semibold text-[#1b2a4a] underline underline-offset-2 hover:text-[#7a5c1e]"
               >
-                demandez conseil à l’opticien sur WhatsApp
+                demandez conseil à l'opticien sur WhatsApp
               </a>
               .
             </p>

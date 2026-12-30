@@ -228,7 +228,7 @@ export function CataloguePage({
       )}
 
       {/* Fil d'Ariane (desktop) */}
-      <nav aria-label="Fil d’Ariane" className="hidden w-full lg:block">
+      <nav aria-label="Fil d'Ariane" className="hidden w-full lg:block">
         <button
           type="button"
           onClick={onNavigateHome}

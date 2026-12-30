@@ -48,7 +48,7 @@ export function EquipeRappelsView({
             Clients à rappeler
           </h1>
           <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">
-            {pending.length} demande{pending.length > 1 ? 's' : ''} aujourd’hui
+            {pending.length} demande{pending.length > 1 ? 's' : ''} aujourd'hui
           </p>
         </div>
 
@@ -199,7 +199,7 @@ export function EquipeRappelsView({
           <IconHelpCircle size={17} />
         </span>
         <p>
-          Cliquez sur « Appeler », notez la réponse puis « Marquer rappelé » : toute l’équipe voit
+          Cliquez sur « Appeler », notez la réponse puis « Marquer rappelé » : toute l'équipe voit
           la note.
         </p>
       </div>
@@ -346,7 +346,7 @@ export function EquipeLivraisonsPaiementsView({
             <p className="font-sans text-[19px] font-bold leading-tight text-[#1b2a4a]">
               {formatFcfa(collectedTotal)}
             </p>
-            <p className="font-sans text-[13px] text-[#49556e]">Encaissé aujourd’hui</p>
+            <p className="font-sans text-[13px] text-[#49556e]">Encaissé aujourd'hui</p>
           </div>
         </div>
 
@@ -391,7 +391,7 @@ export function EquipeLivraisonsPaiementsView({
       <div className="flex flex-wrap items-center gap-[10px]">
         {(
           [
-            { id: 'aujourdhui', label: 'Aujourd’hui' },
+            { id: 'aujourdhui', label: 'Aujourd\'hui' },
             { id: 'semaine', label: 'Cette semaine' },
             { id: 'attente', label: 'Paiements en attente' },
           ] as const

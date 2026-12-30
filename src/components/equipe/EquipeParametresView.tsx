@@ -188,21 +188,21 @@ export function EquipeParametresView({
       setNewMemberRole('Opticien adjoint')
       setNewMemberPhone('')
       setNewMemberPassword('')
-      onShowToast('Nouveau membre ajouté à l’équipe.', 'check')
+      onShowToast('Nouveau membre ajouté à l\'équipe.', 'check')
     } else {
       setMemberError(res.error)
     }
   }
 
   const handleRemoveMember = async (member: TeamSettingsMember) => {
-    if (!window.confirm(`Retirer ${member.name} de l’équipe Fila Optique ?`)) return
+    if (!window.confirm(`Retirer ${member.name} de l'équipe Fila Optique ?`)) return
     setMemberError(null)
     setMemberBusy(true)
     const res = await removeTeamMemberServer(member.id)
     setMemberBusy(false)
     if (res.ok) {
       setTeamMembers(res.data.teamMembers)
-      onShowToast(`${member.name} retiré de l’équipe.`, 'check')
+      onShowToast(`${member.name} retiré de l'équipe.`, 'check')
     } else {
       setMemberError(res.error)
     }
@@ -226,7 +226,7 @@ export function EquipeParametresView({
             Paramètres
           </h1>
           <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">
-            Notifications, sécurité du compte, informations de la boutique et gestion de l’équipe.
+            Notifications, sécurité du compte, informations de la boutique et gestion de l'équipe.
           </p>
         </div>
 
@@ -294,8 +294,8 @@ export function EquipeParametresView({
         )}
 
         <div className="mt-[14px] rounded-[10px] border border-[#c5a059]/60 bg-[#fbf7ee] px-[14px] py-[10px] font-sans text-[13px] leading-[1.45] text-[#7a5c1e]">
-          <strong>Aide iPhone :</strong> Ajoutez le site à l’écran d’accueil (bouton Partager puis
-          « Sur l’écran d’accueil ») pour recevoir les notifications push.
+          <strong>Aide iPhone :</strong> Ajoutez le site à l'écran d'accueil (bouton Partager puis
+          « Sur l'écran d'accueil ») pour recevoir les notifications push.
         </div>
       </section>
 
@@ -307,7 +307,7 @@ export function EquipeParametresView({
         <div className="mb-[16px]">
           <h2 className="font-serif text-[22px] font-bold text-[#1b2a4a]">Infos de la boutique</h2>
           <p className="mt-[2px] font-sans text-[13.5px] text-[#475569]">
-            Ces informations s’affichent automatiquement sur le site client (en-tête, pied de page,
+            Ces informations s'affichent automatiquement sur le site client (en-tête, pied de page,
             fiche boutique et bouton WhatsApp).
           </p>
         </div>
@@ -393,7 +393,7 @@ export function EquipeParametresView({
         <div className="mb-[16px]">
           <h2 className="font-serif text-[22px] font-bold text-[#1b2a4a]">Règles de vente</h2>
           <p className="mt-[2px] font-sans text-[13.5px] text-[#475569]">
-            Montant de l’avance verres, tarif de livraison payé au livreur et message de délai
+            Montant de l'avance verres, tarif de livraison payé au livreur et message de délai
             affiché aux clients.
           </p>
         </div>
@@ -401,7 +401,7 @@ export function EquipeParametresView({
         <div className="grid grid-cols-1 gap-[14px] md:grid-cols-2">
           <label className="block space-y-[5px]">
             <span className="font-sans text-[13px] font-semibold text-[#1b2a4a]">
-              Montant de l’avance (FCFA)
+              Montant de l'avance (FCFA)
             </span>
             <input
               type="number"
@@ -542,7 +542,7 @@ export function EquipeParametresView({
             <div>
               <h2 className="font-serif text-[22px] font-bold text-[#1b2a4a]">Équipe</h2>
               <p className="mt-[2px] font-sans text-[13.5px] text-[#475569]">
-                Réservé au gérant. Ajoutez ou retirez les accès à l’espace équipe.
+                Réservé au gérant. Ajoutez ou retirez les accès à l'espace équipe.
               </p>
             </div>
             <span className="rounded-full border border-[#c5a059] bg-[#fbf7ee] px-[12px] py-[3px] font-sans text-[12px] font-semibold text-[#7a5c1e]">
@@ -591,7 +591,7 @@ export function EquipeParametresView({
             className="mt-[18px] rounded-[12px] border border-[#e2e8f0] bg-[#f8f9fa] p-[16px]"
           >
             <p className="mb-[12px] font-sans text-[14px] font-semibold text-[#1b2a4a]">
-              Ajouter un membre de l’équipe
+              Ajouter un membre de l'équipe
             </p>
             <div className="grid grid-cols-1 gap-[12px] sm:grid-cols-2">
               <input

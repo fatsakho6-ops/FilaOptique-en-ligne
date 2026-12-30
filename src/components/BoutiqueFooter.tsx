@@ -47,7 +47,7 @@ export function BoutiqueFooter({
           <button
             type="button"
             onClick={onNavigateHome}
-            aria-label="Fila Optique - Retour à l’accueil"
+            aria-label="Fila Optique - Retour à l'accueil"
             className="cursor-pointer rounded-[8px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c5a059]"
           >
             <img
@@ -209,7 +209,7 @@ export function BoutiqueFooter({
                 onClick={onOpenCallback}
                 className="cursor-pointer transition-colors hover:text-white"
               >
-                Être rappelé par l’opticien
+                Être rappelé par l'opticien
               </button>
             </li>
             <li>

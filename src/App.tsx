@@ -163,7 +163,7 @@ function createDefaultPrescriptionFlow(): PrescriptionFlowData {
     phone: '',
     previewUrl: '',
     frame: DEFAULT_TRYON_FRAME,
-    sentTimeLabel: 'Aujourd’hui',
+    sentTimeLabel: 'Aujourd\'hui',
     quoteNumber: `D-${Math.floor(1000 + Math.random() * 8999)}`,
     proformaNumber: '',
     lensPrice: 25000,
@@ -182,7 +182,7 @@ function createDefaultOrder(): PlacedOrder {
     subtotal: 0,
     shippingFee: 0,
     total: 0,
-    createdAtLabel: 'Aujourd’hui',
+    createdAtLabel: 'Aujourd\'hui',
   }
 }
 
@@ -1130,7 +1130,7 @@ export default function App() {
               phone: payload.phone || prev.phone,
               previewUrl: payload.previewUrl || prev.previewUrl,
               frame: payload.frame ?? prev.frame,
-              sentTimeLabel: `Aujourd’hui, ${hh} h ${mm}`,
+              sentTimeLabel: `Aujourd'hui, ${hh} h ${mm}`,
             }))
             navigateTo({ kind: 'ordonnance-verifier' })
           }}
@@ -1614,7 +1614,7 @@ export default function App() {
               rel="noreferrer"
               className="block rounded-[8px] transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b2a4a]"
             >
-              <p className="mb-0">Besoin d’un conseil ?</p>
+              <p className="mb-0">Besoin d'un conseil ?</p>
               <p className="mb-0">
                 Un opticien vous répond sur WhatsApp ({shopSettings.shopInfo.phonePrimary}) ou vous
                 rappelle.

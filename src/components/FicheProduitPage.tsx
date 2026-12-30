@@ -57,7 +57,7 @@ export function FicheProduitPage({
     : 'Prix complet - prêtes à porter (sans ordonnance)'
 
   const detailText = isPrescriptionFrame
-    ? 'Monture légère et solide. L’opticien pose vos verres de vue selon votre ordonnance.'
+    ? 'Monture légère et solide. L\'opticien pose vos verres de vue selon votre ordonnance.'
     : frame.description
 
   const primaryCtaLabel = isPrescriptionFrame
@@ -107,7 +107,7 @@ export function FicheProduitPage({
     <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-[20px] px-[16px] pt-[16px] pb-[112px] md:px-[24px] lg:gap-[24px] lg:px-[40px] lg:py-[32px]">
       {/* Fil d'Ariane (Desktop - sur mobile le retour est dans la barre du haut) */}
       <nav
-        aria-label="Fil d’Ariane"
+        aria-label="Fil d'Ariane"
         className="hidden w-full flex-wrap items-center gap-[6px] font-sans text-[13px] font-normal leading-[1.4] text-[#49556e] lg:flex"
       >
         <button
@@ -264,7 +264,7 @@ export function FicheProduitPage({
         href={WHATSAPP_URL}
         target="_blank"
         rel="noreferrer"
-        aria-label="Besoin d’aide sur WhatsApp"
+        aria-label="Besoin d'aide sur WhatsApp"
         className="fixed right-[14px] bottom-[88px] z-30 inline-flex h-[42px] items-center gap-[8px] rounded-full bg-[#6b8e78] px-[16px] font-sans text-[13px] font-semibold text-white shadow-[0_8px_20px_rgba(27,42,74,0.22)] transition-transform active:scale-95 lg:hidden"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -276,7 +276,7 @@ export function FicheProduitPage({
             strokeLinejoin="round"
           />
         </svg>
-        <span>Besoin d’aide ?</span>
+        <span>Besoin d'aide ?</span>
       </a>
 
       {/* Barre d'action fixe Mobile */}

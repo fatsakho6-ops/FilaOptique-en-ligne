@@ -54,8 +54,8 @@ export function PushOptInBanner({
 
       {iosNeedsHomeScreen && (
         <p className="rounded-[10px] border border-[#c5a059] bg-[#fbf7ee] px-[12px] py-[9px] font-sans text-[12.5px] font-medium leading-[1.45] text-[#7a5c1e]">
-          Sur iPhone : ajoutez le site à l’écran d’accueil pour recevoir les notifications
-          (touchez Partager puis « Sur l’écran d’accueil »).
+          Sur iPhone : ajoutez le site à l'écran d'accueil pour recevoir les notifications
+          (touchez Partager puis « Sur l'écran d'accueil »).
         </p>
       )}
 

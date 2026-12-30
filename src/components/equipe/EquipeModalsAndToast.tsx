@@ -121,7 +121,7 @@ export function EquipeCallModal({
               htmlFor="equipe-call-note"
               className="font-sans text-[12.5px] font-semibold text-[#49556e]"
             >
-              Réponse notée pour l’équipe
+              Réponse notée pour l'équipe
             </label>
             <span className="font-sans text-[12px] text-[#7a8396]">Partagée en boutique</span>
           </div>
@@ -214,7 +214,7 @@ export function EquipeNoteModal({
                 Rappelé par {callbackItem.recalledBy ?? 'Magnone Biteye'}
               </p>
               <p className="font-sans text-[12px] text-[#49556e]">
-                {callbackItem.recalledAtLabel ?? 'Aujourd’hui'}
+                {callbackItem.recalledAtLabel ?? 'Aujourd\'hui'}
               </p>
             </div>
           </div>
@@ -228,7 +228,7 @@ export function EquipeNoteModal({
         {/* Memo box */}
         <div className="mt-[18px] rounded-[14px] border border-[#f3ecde] bg-[#faf7f1] px-[18px] py-[16px]">
           <p className="font-sans text-[12px] font-semibold tracking-[0.9px] text-[#8e6e30] uppercase">
-            Compte-rendu d’appel
+            Compte-rendu d'appel
           </p>
           <p className="mt-[8px] font-sans text-[14.5px] leading-[1.6] text-[#1b2a4a]">
             {callbackItem.note}

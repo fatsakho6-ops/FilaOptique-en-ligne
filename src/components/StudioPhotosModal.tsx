@@ -129,7 +129,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
           face360: studioWhiteFaceJpg,
         })
         setStatusMessage(
-          `Vue de face détourée automatiquement et activée sur l’essayage + 360° pour ${selectedFrame.name} !`,
+          `Vue de face détourée automatiquement et activée sur l'essayage + 360° pour ${selectedFrame.name} !`,
         )
       } else if (slot === 'trois-quarts') {
         await saveCustomFrameAssets(selectedFrame.id, { troisQuarts360: optimizedDataUrl })
@@ -206,7 +206,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
             aria-label="Fermer le studio"
             className="flex size-[36px] cursor-pointer items-center justify-center rounded-full bg-white/10 text-[20px] text-white transition-colors hover:bg-white/20"
           >
-            ×
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
         </div>
 
@@ -269,7 +269,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
                 </h3>
                 <p className="font-sans text-[12px] text-[#49556e]">
                   Astuce boutique : posez la monture sur une feuille blanche A4 bien éclairée et
-                  importez Face, Côté et Arrière. Les changements s’appliquent instantanément !
+                  importez Face, Côté et Arrière. Les changements s'appliquent instantanément !
                 </p>
               </div>
               {customAssets && (
@@ -406,7 +406,7 @@ export function StudioPhotosModal({ initialFrameId, onClose }: StudioPhotosModal
         <div className="flex items-center justify-between border-t border-[#e5e7eb] bg-[#f8f9fa] px-6 py-3.5">
           <p className="font-sans text-[12px] text-[#49556e]">
             Les photos ajoutées sont sauvegardées dans ce navigateur (IndexedDB) et visibles
-            immédiatement dans l’Essayage et la Vue 360°.
+            immédiatement dans l'Essayage et la Vue 360°.
           </p>
           <div className="flex gap-2">
             <BoutonSecondaire onClick={onClose} className="h-[40px] px-5 text-[14px]">

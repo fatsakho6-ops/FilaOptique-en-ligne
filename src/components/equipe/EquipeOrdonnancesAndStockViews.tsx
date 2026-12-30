@@ -89,7 +89,7 @@ export function EquipeOrdonnancesView({
             Aucune ordonnance reçue pour le moment
           </p>
           <p className="mt-[8px] max-w-[440px] font-sans text-[14px] text-[#49556e]">
-            Dès qu’un client envoie la photo de son ordonnance depuis la boutique en ligne, elle
+            Dès qu'un client envoie la photo de son ordonnance depuis la boutique en ligne, elle
             apparaîtra automatiquement ici avec une alerte sonore.
           </p>
         </div>
@@ -166,7 +166,7 @@ export function EquipeOrdonnancesView({
                 type="button"
                 onClick={() => setZoomPhoto((z) => !z)}
                 className="group relative cursor-zoom-in overflow-hidden rounded-[8px]"
-                title="Cliquer pour agrandir ou réduire l’ordonnance"
+                title="Cliquer pour agrandir ou réduire l'ordonnance"
               >
                 <ProtectedRxImage
                   src={selected.photoUrl}
@@ -184,7 +184,7 @@ export function EquipeOrdonnancesView({
             {/* Optical values table */}
             <div className="mt-[20px]">
               <h3 className="font-sans text-[14px] font-bold text-[#1b2a4a]">
-                Valeurs lues par l’opticien
+                Valeurs lues par l'opticien
               </h3>
 
               <div className="mt-[10px] overflow-hidden rounded-[12px] border border-[#e6e8ec]">
@@ -227,7 +227,7 @@ export function EquipeOrdonnancesView({
                 className="inline-flex h-[46px] cursor-pointer items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[14.5px] font-bold text-white shadow-[0_4px_10px_rgba(27,42,74,0.18)] transition-colors hover:bg-[#24365c]"
               >
                 {selected.status === 'À vérifier'
-                  ? 'Valider l’ordonnance'
+                  ? 'Valider l\'ordonnance'
                   : 'Préparer / modifier le devis'}
               </button>
 
@@ -301,7 +301,7 @@ export function EquipeFaireDevisView({
   const [delayLabel, setDelayLabel] = useState('Selon la commande')
   const [channel, setChannel] = useState<'SMS' | 'WhatsApp'>('WhatsApp')
   const [message, setMessage] = useState(
-    `Bonjour ${rx.clientName.split(' ')[0]}, j’ai bien lu votre ordonnance (OD ${rx.odSphere} - OG ${rx.ogSphere}). Je vous propose des verres ${rx.recommendedLens.toLowerCase()} avec antireflet, adaptés à votre vue.`,
+    `Bonjour ${rx.clientName.split(' ')[0]}, j'ai bien lu votre ordonnance (OD ${rx.odSphere} - OG ${rx.ogSphere}). Je vous propose des verres ${rx.recommendedLens.toLowerCase()} avec antireflet, adaptés à votre vue.`,
   )
   const [sent, setSent] = useState(false)
 
@@ -367,7 +367,7 @@ export function EquipeFaireDevisView({
           <p className="mt-[8px] font-sans text-[15px] leading-[1.55] text-[#49556e]">
             Le devis de <strong className="text-[#1b2a4a]">{formatFcfa(total)}</strong> (avance
             verres {formatFcfa(advance)}) a été envoyé par <strong className="text-[#1b2a4a]">{channel}</strong>{' '}
-            au {rx.phone}. Dès que l’avance Wave est réglée, la commande passe automatiquement en
+            au {rx.phone}. Dès que l'avance Wave est réglée, la commande passe automatiquement en
             préparation.
           </p>
 
@@ -489,7 +489,7 @@ export function EquipeFaireDevisView({
             {/* Lens pills */}
             <div className="mt-[18px]">
               <p className="font-sans text-[13px] font-semibold text-[#1b2a4a]">
-                Verres correcteurs (selon l’ordonnance)
+                Verres correcteurs (selon l'ordonnance)
               </p>
               <div className="mt-[8px] flex flex-wrap gap-[10px]">
                 {lensChoices.map((choice) => {
@@ -908,7 +908,7 @@ export function EquipeAjouterModeleView({
             {editingProduct ? `Modifier - ${editingProduct.name}`: 'Ajouter un modèle'}
           </h1>
           <p className="mt-[4px] font-sans text-[14.5px] text-[#49556e]">
-            Le modèle apparaît dans le catalogue dès qu’il est enregistré.
+            Le modèle apparaît dans le catalogue dès qu'il est enregistré.
           </p>
         </div>
 

@@ -133,7 +133,7 @@ async function ensureBrowserSubscription(): Promise<
       outcome: {
         ok: false,
         reason: 'ios-install-required',
-        message: 'Ajoutez le site à l’écran d’accueil pour recevoir les notifications sur iPhone.',
+        message: 'Ajoutez le site à l\'écran d\'accueil pour recevoir les notifications sur iPhone.',
       },
     }
   }
@@ -184,7 +184,7 @@ async function ensureBrowserSubscription(): Promise<
       outcome: {
         ok: false,
         reason: 'error',
-        message: 'Impossible d’enregistrer le service de notifications.',
+        message: 'Impossible d\'enregistrer le service de notifications.',
       },
     }
   }
@@ -209,7 +209,7 @@ export async function subscribeTeamWebPush(): Promise<PushSubscribeOutcome> {
     return {
       ok: false,
       reason: 'error',
-      message: 'Connectez-vous à l’espace équipe pour activer les notifications.',
+      message: 'Connectez-vous à l\'espace équipe pour activer les notifications.',
     }
   }
 
@@ -235,7 +235,7 @@ export async function subscribeTeamWebPush(): Promise<PushSubscribeOutcome> {
       return {
         ok: false,
         reason: 'error',
-        message: 'Impossible d’enregistrer les notifications sur le serveur.',
+        message: 'Impossible d\'enregistrer les notifications sur le serveur.',
       }
     }
     return { ok: true }
@@ -243,7 +243,7 @@ export async function subscribeTeamWebPush(): Promise<PushSubscribeOutcome> {
     return {
       ok: false,
       reason: 'error',
-      message: 'Une erreur est survenue lors de l’activation des notifications.',
+      message: 'Une erreur est survenue lors de l\'activation des notifications.',
     }
   }
 }
@@ -271,7 +271,7 @@ export async function subscribeClientWebPush(orderRef: string): Promise<PushSubs
       return {
         ok: false,
         reason: 'error',
-        message: 'Impossible d’enregistrer votre alerte pour le moment.',
+        message: 'Impossible d\'enregistrer votre alerte pour le moment.',
       }
     }
     return { ok: true }
@@ -279,7 +279,7 @@ export async function subscribeClientWebPush(orderRef: string): Promise<PushSubs
     return {
       ok: false,
       reason: 'error',
-      message: 'Une erreur est survenue lors de l’activation des alertes.',
+      message: 'Une erreur est survenue lors de l\'activation des alertes.',
     }
   }
 }

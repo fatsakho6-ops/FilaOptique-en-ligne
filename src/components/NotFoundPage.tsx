@@ -24,13 +24,13 @@ export function NotFoundPage({
           Page <span className="italic text-[#8e6e30]">introuvable</span>
         </h1>
         <p className="max-w-[480px] font-sans text-[15px] leading-[1.6] text-[#475569]">
-          L’adresse <code className="rounded bg-[#f1f5f9] px-[6px] py-[2px] text-[13.5px] text-[#1b2a4a]">{path}</code> ne
+          L'adresse <code className="rounded bg-[#f1f5f9] px-[6px] py-[2px] text-[13.5px] text-[#1b2a4a]">{path}</code> ne
           correspond à aucune page de la boutique Fila Optique.
         </p>
 
         <div className="mt-[8px] flex w-full flex-col justify-center gap-[12px] sm:flex-row">
           <BoutonPrimaire onClick={onNavigateHome} className="w-full sm:w-auto">
-            Retour à l’accueil
+            Retour à l'accueil
           </BoutonPrimaire>
           <BoutonSecondaire onClick={onOpenCatalog} className="w-full sm:w-auto">
             Voir le catalogue

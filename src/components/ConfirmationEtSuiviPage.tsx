@@ -54,7 +54,7 @@ export function ConfirmationEtSuiviPage({
           title: hasPrescriptionFrame ? 'Montage des verres' : 'Contrôle et mise en étui',
           subtitle: hasPrescriptionFrame ? 'Atelier optique - Le délai dépend de la commande' : 'Étui rigide et microfibre',
           opticianNote: hasPrescriptionFrame
-            ? 'Magnone contrôle le centrage de vos verres correcteurs et ajuste l’équilibre des branches avant l’emballage.'
+            ? 'Magnone contrôle le centrage de vos verres correcteurs et ajuste l\'équilibre des branches avant l\'emballage.'
             : 'Magnone vérifie les charnières, nettoie les verres et prépare votre étui rigide Fila Optique avec sa chiffonnette.',
         },
         {
@@ -201,7 +201,7 @@ export function ConfirmationEtSuiviPage({
           {/* Cachet / Référence bon façon comptoir optique */}
           <div className="flex shrink-0 flex-row items-center justify-between gap-[16px] rounded-[14px] border border-[#e6dcc4] bg-white px-[18px] py-[14px] md:flex-col md:items-end md:gap-[4px]">
             <span className="font-sans text-[11.5px] font-semibold tracking-[0.06em] text-[#8e6e30] uppercase">
-              Bon d’atelier
+              Bon d'atelier
             </span>
             <span className="font-serif text-[26px] font-bold leading-none text-[#1b2a4a]">
               {order.orderNumber}
@@ -219,7 +219,7 @@ export function ConfirmationEtSuiviPage({
         <section className="flex w-full min-w-0 flex-1 flex-col gap-[22px] rounded-[18px] border border-[#eceef2] bg-white p-[20px] sm:p-[28px]">
           <div className="flex flex-wrap items-baseline justify-between gap-[12px]">
             <h2 className="font-serif text-[28px] font-bold leading-[1.15] text-[#1b2a4a] sm:text-[32px]">
-              Carnet <span className="italic text-[#8e6e30]">d’atelier</span>
+              Carnet <span className="italic text-[#8e6e30]">d'atelier</span>
             </h2>
             <span className="font-sans text-[12.5px] font-medium text-[#49556e]">
               {mode === 'suivi'
@@ -481,7 +481,7 @@ export function ConfirmationEtSuiviPage({
               onClick={onNavigateHome}
               className="flex h-[46px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[24px] font-sans text-[15px] font-bold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
             >
-              Retour à l’accueil
+              Retour à l'accueil
             </button>
           </div>
         </aside>

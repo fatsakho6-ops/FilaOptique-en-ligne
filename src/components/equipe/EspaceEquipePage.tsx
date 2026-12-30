@@ -563,14 +563,14 @@ export function EspaceEquipePage({
               status: 'Rappelé',
               note,
               recalledBy: teamMember?.name || 'Magnone Biteye',
-              recalledAtLabel: 'Aujourd’hui à l’instant',
+              recalledAtLabel: 'Aujourd\'hui à l\'instant',
             }
           : c,
       ),
     )
     setActiveCallModal(null)
     if (target) {
-      showToast(`${target.clientName} marqué rappelé - note visible par l’équipe.`, 'check')
+      showToast(`${target.clientName} marqué rappelé - note visible par l'équipe.`, 'check')
     }
   }
 
@@ -657,7 +657,7 @@ export function EspaceEquipePage({
                 Connexion
               </h2>
               <p className="mt-[6px] font-sans text-[15.5px] text-[#49556e]">
-                Accès sécurisé réservé à l’équipe de la boutique.
+                Accès sécurisé réservé à l'équipe de la boutique.
               </p>
             </div>
 
@@ -939,7 +939,7 @@ export function EspaceEquipePage({
           </button>
           {iosNeedsHomeScreen && !teamPushActive && (
             <p className="rounded-[8px] bg-white/10 px-[10px] py-[7px] font-sans text-[11px] leading-[1.4] text-[#f3ecde]">
-              iPhone : ajoutez le site à l’écran d’accueil pour recevoir les notifications.
+              iPhone : ajoutez le site à l'écran d'accueil pour recevoir les notifications.
             </p>
           )}
           <div className="font-sans text-[12.5px] leading-[1.45] text-white/85">
@@ -1001,7 +1001,7 @@ export function EspaceEquipePage({
                 </p>
                 {iosNeedsHomeScreen && (
                   <p className="mt-[2px] font-sans text-[12px] text-[#7a5c1e]">
-                    Sur iPhone : ajoutez le site à l’écran d’accueil (Partager puis Sur l’écran d’accueil) pour recevoir les notifications.
+                    Sur iPhone : ajoutez le site à l'écran d'accueil (Partager puis Sur l'écran d'accueil) pour recevoir les notifications.
                   </p>
                 )}
               </div>

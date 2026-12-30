@@ -109,7 +109,7 @@ export function getTryOnFrontPngUrl(frameId: string): string {
 
 /**
  * Returns lossless high-definition PNG 360° views for every model (zero JPEG compression):
- * - 16 full studio 3×3 sheet models: 5 seamless white-studio angles (Face, Trois-quarts, Côté, Arrière, Dessus)
+ * - 16 full studio 3x3 sheet models: 5 seamless white-studio angles (Face, Trois-quarts, Côté, Arrière, Dessus)
  * - 6 remaining models: 4 lossless PNG angles (overridable via Studio Photos Boutique).
  */
 export function getFrame360Views(frame: FrameProduct): Frame360Angle[] {

@@ -95,7 +95,7 @@ export async function loginTeamServer(
   } catch {
     return {
       ok: false,
-      error: 'Impossible de joindre le serveur d’authentification. Réessayez.',
+      error: 'Impossible de joindre le serveur d\'authentification. Réessayez.',
     }
   }
 }
@@ -340,7 +340,7 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     address: isDelivery ? order.address : 'Retrait à la boutique - Pikine, en face Saf Bar',
     cityShort: isDelivery ? (order.address.split(',')[0]?.trim() || 'Dakar') : 'Pikine',
     dateShort: formatNowDateShort(),
-    createdAtLabel: `aujourd’hui à ${timeStr}`,
+    createdAtLabel: `aujourd'hui à ${timeStr}`,
     modelName,
     modelSubtitle: primary ? `${primary.frame.brand} - ${primary.frame.type}`: undefined,
     modelImage: primary?.frame.image ?? '/assets/cartier-soleil-ronde.webp',
@@ -356,7 +356,7 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     remainingLabel: isPaidOnline ? undefined : `À encaisser (${paymentMethodLabel})`,
     items: [
       ...order.items.map((it) => ({
-        label: `${it.frame.name}${it.quantity > 1 ? `× ${it.quantity}`: ''}`,
+        label: `${it.frame.name}${it.quantity > 1 ? `x ${it.quantity}`: ''}`,
         subtitle: `${it.frame.brand} - ${it.frame.type}`,
         amount: it.frame.priceNumeric * it.quantity,
       })),
@@ -369,7 +369,7 @@ export async function syncClientOrderToTeam(order: PlacedOrder): Promise<void> {
     id: `notif-ord-${order.orderNumber}-${Date.now()}`,
     title: `Nouvelle commande - ${order.orderNumber}`,
     body: `${order.fullName} - ${modelName} (${formatFcfa(order.total)})`,
-    timeLabel: `À l’instant (${timeStr})`,
+    timeLabel: `À l'instant (${timeStr})`,
     unread: true,
     kind: 'payment',
     targetSection: 'commandes',
@@ -407,7 +407,7 @@ export async function syncClientPrescriptionToTeam(params: {
     clientToken,
     clientName: params.fullName || 'Client boutique',
     phone: params.phone || '77 000 00 00',
-    receivedLabel: `Aujourd’hui, ${timeStr}`,
+    receivedLabel: `Aujourd'hui, ${timeStr}`,
     frameName: params.frameName || 'Cartier carrée',
     framePrice: params.framePrice || 15000,
     status: 'À vérifier',
@@ -420,7 +420,7 @@ export async function syncClientPrescriptionToTeam(params: {
     ogAxis: '-',
     pupillaryDistance: 'À lire',
     recommendedLens: 'Correcteurs antireflet',
-    recommendedLensNote: 'Ordonnance reçue en ligne - lecture directe par l’opticien',
+    recommendedLensNote: 'Ordonnance reçue en ligne - lecture directe par l\'opticien',
     clinicLabel: `Reçue en ligne - ${formatNowDateShort()}`,
     defaultLensPrice: 25000,
   }
@@ -429,7 +429,7 @@ export async function syncClientPrescriptionToTeam(params: {
     id: `notif-rx-${Date.now()}`,
     title: `Nouvelle ordonnance reçue`,
     body: `${teamRx.clientName} - ${teamRx.frameName} (${teamRx.phone})`,
-    timeLabel: `À l’instant (${timeStr})`,
+    timeLabel: `À l'instant (${timeStr})`,
     unread: true,
     kind: 'prescription',
     targetSection: 'ordonnances',
@@ -453,7 +453,7 @@ export async function syncClientCallbackToTeam(params: {
     id: cbId,
     clientName: params.fullName,
     phone: params.phone,
-    requestedAtLabel: `Aujourd’hui, ${timeStr}`,
+    requestedAtLabel: `Aujourd'hui, ${timeStr}`,
     moment: params.moment,
     question: params.question || 'Demande de conseil monture / verres',
     status: 'À rappeler',
@@ -464,7 +464,7 @@ export async function syncClientCallbackToTeam(params: {
     id: `notif-cb-${Date.now()}`,
     title: `Nouvelle demande de rappel`,
     body: `${params.fullName} (${params.phone}) - ${params.moment}`,
-    timeLabel: `À l’instant (${timeStr})`,
+    timeLabel: `À l'instant (${timeStr})`,
     unread: true,
     kind: 'callback',
     targetSection: 'rappels',

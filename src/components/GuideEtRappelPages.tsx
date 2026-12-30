@@ -125,7 +125,7 @@ export function GuideDesVerresPage({
           <div className="w-full rounded-[12px] border border-[#cbd5e1] bg-[#e1e8e4] p-[20px]">
             <p className="font-sans text-[15px] leading-[1.5] text-[#1e293b]">
               Lunettes de vue : vous choisissez la monture, vous envoyez votre ordonnance et
-              l’opticien vous envoie un devis.
+              l'opticien vous envoie un devis.
             </p>
           </div>
 
@@ -238,7 +238,7 @@ export function EtreRappelePage({
             </svg>
           </div>
           <h1 className="font-serif text-[40px] font-bold leading-[1.1] text-[#1b2a4a] sm:text-[48px]">
-            C’est noté, {firstName.trim()} !
+            C'est noté, {firstName.trim()} !
           </h1>
           <p className="font-sans text-[16px] leading-[1.5] text-[#49556e]">
             Un opticien vous appelle {momentPhrase} au {phone.trim()}.
@@ -256,7 +256,7 @@ export function EtreRappelePage({
               onClick={onNavigateHome}
               className="flex h-[48px] w-full cursor-pointer items-center justify-center rounded-[12px] border-[1.5px] border-[#1b2a4a] bg-white px-[24px] font-sans text-[16px] font-bold text-[#1b2a4a] transition-colors hover:bg-[#f8f9fa]"
             >
-              Retour à l’accueil
+              Retour à l'accueil
             </button>
           </div>
         </section>

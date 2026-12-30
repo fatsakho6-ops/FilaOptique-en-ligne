@@ -201,7 +201,7 @@ export function createDefaultClientProforma(): ProformaInvoiceData {
     verre: 'Traiter Anti-Lumière Bleu',
     dateLivraison: 'Maximum 05 jours',
     gerantName: 'MAGNONE BITEYE',
-    sentAtLabel: 'Établie par l’opticien Fila Optique',
+    sentAtLabel: 'Établie par l\'opticien Fila Optique',
     status: 'Envoyée au client',
   }
 }

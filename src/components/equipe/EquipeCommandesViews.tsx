@@ -666,14 +666,14 @@ export function EquipeCommandeDetailView({
                 <p className="text-[14.5px] font-medium text-[#1b2a4a]">
                   {order.prescriptionStatus === 'Vérifiée'
                     ? `Vérifiée par ${order.prescriptionVerifiedBy ?? 'Magnone Biteye'}`
-                    : 'À vérifier par l’opticien'}
+                    : 'À vérifier par l\'opticien'}
                 </p>
                 <button
                   type="button"
                   onClick={() => onOpenPrescription(order.id)}
                   className="mt-[4px] cursor-pointer text-[13px] font-semibold text-[#8e6e30] underline underline-offset-4 hover:text-[#1b2a4a]"
                 >
-                  Voir l’ordonnance
+                  Voir l'ordonnance
                 </button>
               </div>
             )}

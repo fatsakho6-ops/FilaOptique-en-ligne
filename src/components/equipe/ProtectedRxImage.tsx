@@ -52,7 +52,7 @@ export function ProtectedRxImage({ src, alt, className, onClick }: ProtectedRxIm
   if (loading) {
     return (
       <div className="flex h-[180px] w-full items-center justify-center rounded-[10px] bg-[#f8f9fa] font-sans text-[13px] text-[#49556e]">
-        Déchiffrement sécurisé de l’ordonnance...
+        Déchiffrement sécurisé de l'ordonnance...
       </div>
     )
   }
@@ -60,7 +60,7 @@ export function ProtectedRxImage({ src, alt, className, onClick }: ProtectedRxIm
   if (!resolvedUrl) {
     return (
       <div className="flex h-[140px] w-full items-center justify-center rounded-[10px] border border-dashed border-[#cbd5e1] bg-[#f8f9fa] px-4 text-center font-sans text-[13px] text-[#49556e]">
-        Photo d’ordonnance protégée non disponible (demandez une nouvelle photo au client).
+        Photo d'ordonnance protégée non disponible (demandez une nouvelle photo au client).
       </div>
     )
   }

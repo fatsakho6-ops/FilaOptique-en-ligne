@@ -106,7 +106,7 @@ async function postTeamSettingsAction<T>(
     })
     const json = (await resp.json().catch(() => ({}))) as T & { error?: string }
     if (!resp.ok) {
-      return { ok: false, error: json.error || 'Échec de l’enregistrement.' }
+      return { ok: false, error: json.error || 'Échec de l\'enregistrement.' }
     }
     return { ok: true, data: json }
   } catch {

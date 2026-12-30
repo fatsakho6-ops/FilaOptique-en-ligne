@@ -213,7 +213,7 @@ export function AccueilModals({
             aria-label="Fermer la fenêtre"
             className="absolute top-[16px] right-[16px] flex size-[36px] cursor-pointer items-center justify-center rounded-full bg-[#f8f9fa] font-sans text-[18px] font-semibold text-[#1b2a4a] transition-colors hover:bg-[#e1e8e4]"
           >
-            ×
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
           </button>
         )}
 
@@ -221,7 +221,7 @@ export function AccueilModals({
           <div className="flex flex-col items-start gap-[16px]">
             <div className="flex w-full items-start justify-between gap-[16px] text-[#1b2a4a]">
               <h2 className="font-serif text-[24px] font-semibold leading-[1.2]">
-                Demande transmise à l’opticien
+                Demande transmise à l'opticien
               </h2>
               <button
                 type="button"
@@ -280,7 +280,7 @@ export function AccueilModals({
               }}
               className="w-full"
             >
-              Revenir à l’accueil
+              Revenir à l'accueil
             </BoutonSecondaire>
 
             <BoutonSecondaire
@@ -304,7 +304,7 @@ export function AccueilModals({
             {callbackSent ? (
               <>
                 <p className="font-sans text-[15px] leading-[1.55] text-[#1b2a4a]">
-                  C’est noté ! Notre opticien de Pikine vous rappellera rapidement au{' '}
+                  C'est noté ! Notre opticien de Pikine vous rappellera rapidement au{' '}
                   <strong>{callbackPhone}</strong> pour vous conseiller et planifier un examen ou
                   un essai en boutique.
                 </p>
@@ -315,7 +315,7 @@ export function AccueilModals({
             ) : (
               <>
                 <p className="font-sans text-[15px] leading-[1.55] text-[#49556e]">
-                  Vous n’avez pas encore d’ordonnance ? Laissez votre numéro et notre opticien vous
+                  Vous n'avez pas encore d'ordonnance ? Laissez votre numéro et notre opticien vous
                   rappelle.
                 </p>
                 <label className="flex flex-col gap-[6px]">
@@ -341,7 +341,7 @@ export function AccueilModals({
                   </BoutonPrincipal>
                   <a
                     href={`${WHATSAPP_URL}?text=${encodeURIComponent(
-                      'Bonjour Fila Optique, je n’ai pas d’ordonnance et je souhaite être rappelé par un opticien.',
+                      'Bonjour Fila Optique, je n\'ai pas d\'ordonnance et je souhaite être rappelé par un opticien.',
                     )}`}
                     target="_blank"
                     rel="noreferrer"
@@ -371,7 +371,7 @@ export function AccueilModals({
             </div>
 
             <p className="w-full font-sans text-[16px] font-normal leading-[1.5] text-[#1b2a4a]">
-              Choisissez l’ordre d’affichage.
+              Choisissez l'ordre d'affichage.
             </p>
 
             {(
@@ -493,7 +493,7 @@ export function AccueilModals({
                 rel="noreferrer"
                 className="inline-flex h-[48px] items-center justify-center rounded-[12px] bg-[#1b2a4a] px-[24px] font-sans text-[15px] font-semibold text-white shadow-[0_4px_12px_rgba(27,42,74,0.16)] transition-colors hover:bg-[#111c33]"
               >
-                Contacter l’opticien sur WhatsApp
+                Contacter l'opticien sur WhatsApp
               </a>
               <BoutonSecondaire onClick={onClose}>Fermer</BoutonSecondaire>
             </div>
@@ -544,20 +544,20 @@ export function AccueilModals({
             </h2>
             <div className="flex flex-col gap-[12px] font-sans text-[14px] leading-[1.6] text-[#475569]">
               <p>
-                <strong className="text-[#1b2a4a]">1. Photo d’essayage virtuel :</strong> votre
-                photo sert uniquement à générer votre aperçu avec la monture choisie. Elle n’est
+                <strong className="text-[#1b2a4a]">1. Photo d'essayage virtuel :</strong> votre
+                photo sert uniquement à générer votre aperçu avec la monture choisie. Elle n'est
                 jamais conservée sur nos serveurs et est effacée dès la fin de votre visite.
               </p>
               <p>
                 <strong className="text-[#1b2a4a]">2. Ordonnance optique :</strong> la photo de
-                votre ordonnance est chiffrée lors de l’envoi et reste strictement accessible à
-                l’opticien et au gérant de Fila Optique pour préparer votre devis et vos verres.
+                votre ordonnance est chiffrée lors de l'envoi et reste strictement accessible à
+                l'opticien et au gérant de Fila Optique pour préparer votre devis et vos verres.
               </p>
               <p>
                 <strong className="text-[#1b2a4a]">3. Coordonnées client :</strong> votre nom,
                 numéro de téléphone et adresse de livraison servent uniquement à traiter votre
                 commande, vous appeler quand vos lunettes sont prêtes et assurer la livraison partout
-                au Sénégal. Aucune donnée n’est vendue ni partagée à des tiers.
+                au Sénégal. Aucune donnée n'est vendue ni partagée à des tiers.
               </p>
             </div>
             <div className="pt-[4px]">
@@ -620,7 +620,7 @@ export function AccueilModals({
             </h2>
             {cartItems.length === 0 ? (
               <p className="font-sans text-[15px] text-[#49556e]">
-                Votre panier est vide. Sélectionnez une monture dans la collection pour l’ajouter.
+                Votre panier est vide. Sélectionnez une monture dans la collection pour l'ajouter.
               </p>
             ) : (
               <>
@@ -777,7 +777,7 @@ export function AccueilModals({
 
             <div className="flex flex-wrap items-center gap-[10px] pt-[4px]">
               <BoutonPrincipal type="submit" className="flex-1">
-                Voir l’avancement
+                Voir l'avancement
               </BoutonPrincipal>
               <BoutonSecondaire onClick={onClose}>Fermer</BoutonSecondaire>
             </div>
